@@ -100,7 +100,15 @@ Repeat `--model NAME PREDICTION SCORE` two or more times. Quote names with space
 
 ### Measure a backend change before adding checks
 
-[Open the offline log experiment](../site/static/log-checks.html) after downloading it, or regenerate it from the saved synthetic results.
+[Open the offline log experiment](../site/static/log-checks.html) after downloading it. From a checkout, build the same self-contained HTML from saved results without running either model.
+
+```sh
+uv run python -m trials.log_report --out study.html
+```
+
+The study adds a [direct JEV control](LOG-TRIAL.md#what-did-jev-do-on-its-own) and a separate [incident review](INCIDENT-TRIAL.md) to the standard comparison. Open `study.html#incidents` for the 36-claim handoff or `study.html#incident-14` for a particular error. The two views use separate samples and export separate summaries. The study’s optional evidence downloads include the synthetic source text.
+
+To create just the standard two-configuration comparison from any compatible CSV, run the following command.
 
 ```sh
 uv run jjm report examples/log-comparison.csv --model "AutoTrust JEV" jev jev_gap --model "Qwen3-4B" default default_gap --jjm-baseline default --check-answer verifier --check-context "Both versions judged the same 24 synthetic claims about event order and quantities. These scores come before any review." --slice topic --title "JJM backend upgrade" --include-text

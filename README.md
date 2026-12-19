@@ -25,7 +25,9 @@ For your own UTF-8 CSV, use columns `message,label` and run `uv run --extra text
 
 ## What changed for JJM with AutoTrust JEV?
 
-[JJM accuracy rose from **62.5% to 79.2%**](site/static/log-checks.html) on 24 synthetic claims about timing and quantities. Compare the original Qwen3-4B setup with JJM backed by AutoTrust JEV. See the seven gains and three regressions, one claim at a time. [See the method and limits](docs/LOG-TRIAL.md).
+[JJM accuracy rose from **62.5% to 79.2%**](site/static/log-checks.html) on 24 synthetic claims about timing and quantities. Direct JEV scored **87.5%**. Inspect the one line of input that flipped two answers and the [limits of the test](docs/LOG-TRIAL.md).
+
+[Which seven incident claims would you double-check?](site/static/log-checks.html#incidents) On a separate synthetic handoff, JEV gave identical verdicts in both setups. Reviewing the seven smallest score gaps caught three errors. JJM’s built-in rules caught all seven. The same rules applied outside JJM tied that result. [Reproduce the comparison](docs/INCIDENT-TRIAL.md).
 
 ## Compare models on the same cases
 

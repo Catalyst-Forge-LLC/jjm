@@ -1,0 +1,33 @@
+<section id="handoff" aria-labelledby="handoffTitle" hidden>
+<div class="intro">
+<div class="eyebrow">Incident handoff · 36 synthetic claims</div>
+<h1 id="handoffTitle">Seven reviews. JJM caught <em>all seven errors.</em> Score ranking caught three.</h1>
+<p>AutoTrust JEV gave the same 36 answers alone and inside JJM. Both got 29 right. We compared two ways to pick seven claims for an engineer to check before the next shift.</p>
+</div>
+<div class="card" id="reviewDemo">
+<div class="matrix">
+<div class="rowNames"><small>Explore an error</small><strong>JEV by score</strong><strong>JJM + JEV</strong></div>
+<div id="mistakes" role="group" aria-label="Inspect one of the seven wrong answers"></div>
+<div class="totals"><small>Missed</small><b class="wrong">4</b><b class="right">0</b></div>
+</div>
+<div class="matrixKey"><span class="right">● Held for review</span><span class="wrong">× Slipped through</span></div>
+<article id="worked" aria-live="polite">
+<div class="eyebrow" id="incidentCase"></div>
+<h2 id="assertion"></h2>
+<p id="sourceLog"></p>
+<div class="verdicts">
+<div id="byScore"><strong id="scoreGate"></strong><div id="scoreReason"></div></div>
+<div class="right"><strong>JJM + JEV · Held</strong><div id="checkReason"></div></div>
+</div>
+</article>
+</div>
+<p id="takeaway">JJM checked times and counts with local rules and left the notes to JEV. Giving direct JEV those same rules tied JJM. Flagged answers still need a human decision.</p>
+<details id="protocol">
+<summary>Method, controls and case data</summary>
+<p>We froze 12 event sequences, 12 counter comparisons and 12 on-call notes before scoring. Each group had four true, four false and four undetermined claims. The structured records fit the existing checker by design. JEV got all 12 notes right. This small test cannot predict production error rates.</p>
+<p>JJM held every disagreement with its local rules. We gave the direct model the same number of reviews, taking the smallest gaps between its top two scores first. The scores are model weights. They have no probability calibration here. All 36 pairs repeated exactly in reverse case order.</p>
+<table aria-label="Errors outside review by policy"><thead><tr><th scope="col">Review strategy</th><th scope="col">Reviews</th><th scope="col">Missed</th></tr></thead><tbody id="strategies"></tbody></table>
+<p>The last two rows simulate a fixed six slots. JJM prioritizes disagreements, then small score gaps. In the live run all seven disagreements stayed on hold.</p>
+<button class="quiet" id="saveIncidents">Download 36 cases and scores · JSON</button>
+</details>
+</section>

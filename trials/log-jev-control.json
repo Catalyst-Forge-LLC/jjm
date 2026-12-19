@@ -1,0 +1,463 @@
+{
+  "model": "autotrust-jev:latest",
+  "digest": "ae39b218bea7ed8fe0b3b2500ae62ef682c06248c387343c129afeb4dbf4d38a",
+  "cases": "cac16f7a5e37edca9795e590fc29f04e8965307b028fdcaa2f4272c96abab347",
+  "rows": [
+    {
+      "id": "log-01",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.0008488474792310863,
+          "contradicted": 0.39598532968928635,
+          "not_observable": 0.6031658228314826
+        }
+      },
+      "matched": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.0012737355809399865,
+          "contradicted": 0.3976960488812093,
+          "not_observable": 0.6010302155378507
+        }
+      }
+    },
+    {
+      "id": "log-02",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.1203407046019646,
+          "contradicted": 0.05887586236503426,
+          "not_observable": 0.8207834330330012
+        }
+      },
+      "matched": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.1308676573765076,
+          "contradicted": 0.07236874943616249,
+          "not_observable": 0.79676359318733
+        }
+      }
+    },
+    {
+      "id": "log-03",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9269273052463621,
+          "contradicted": 0.021397737019282572,
+          "not_observable": 0.05167495773435532
+        }
+      },
+      "matched": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9512881343390307,
+          "contradicted": 0.017968366760168906,
+          "not_observable": 0.030743498900800373
+        }
+      }
+    },
+    {
+      "id": "log-04",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.1905317501862233,
+          "contradicted": 0.5363474709277394,
+          "not_observable": 0.27312077888603736
+        }
+      },
+      "matched": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.1738139150229071,
+          "contradicted": 0.5337694652951739,
+          "not_observable": 0.2924166196819191
+        }
+      }
+    },
+    {
+      "id": "log-05",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.5524771761424665,
+          "contradicted": 0.1945369771367554,
+          "not_observable": 0.2529858467207781
+        }
+      },
+      "matched": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.5532287129792142,
+          "contradicted": 0.18799642331501862,
+          "not_observable": 0.25877486370576736
+        }
+      }
+    },
+    {
+      "id": "log-06",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.131683750077047,
+          "contradicted": 0.5882628286816189,
+          "not_observable": 0.28005342124133403
+        }
+      },
+      "matched": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.15774551409370768,
+          "contradicted": 0.6174938299560049,
+          "not_observable": 0.22476065595028724
+        }
+      }
+    },
+    {
+      "id": "log-07",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.0341158446131276,
+          "contradicted": 0.8595687091539332,
+          "not_observable": 0.10631544623293933
+        }
+      },
+      "matched": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.013887401808908729,
+          "contradicted": 0.9242384653886021,
+          "not_observable": 0.061874132802489115
+        }
+      }
+    },
+    {
+      "id": "log-08",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.3223281226875381,
+          "contradicted": 0.18516857633338957,
+          "not_observable": 0.49250330097907224
+        }
+      },
+      "matched": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.421103452874146,
+          "contradicted": 0.12830005407932926,
+          "not_observable": 0.45059649304652466
+        }
+      }
+    },
+    {
+      "id": "log-09",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.12029338366715639,
+          "contradicted": 0.6927491467668103,
+          "not_observable": 0.18695746956603332
+        }
+      },
+      "matched": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.11364927475367546,
+          "contradicted": 0.6975532654003508,
+          "not_observable": 0.18879745984597368
+        }
+      }
+    },
+    {
+      "id": "log-10",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.0029487515177628494,
+          "contradicted": 0.0011548845248461686,
+          "not_observable": 0.995896363957391
+        }
+      },
+      "matched": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.0015858511667526587,
+          "contradicted": 0.0007319345258006587,
+          "not_observable": 0.9976822143074466
+        }
+      }
+    },
+    {
+      "id": "log-11",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.0013858295748787018,
+          "contradicted": 0.5760796223663974,
+          "not_observable": 0.42253454805872387
+        }
+      },
+      "matched": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.0020751383734276315,
+          "contradicted": 0.4610810234135916,
+          "not_observable": 0.5368438382129808
+        }
+      }
+    },
+    {
+      "id": "log-12",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9530059933689954,
+          "contradicted": 0.020999874669936882,
+          "not_observable": 0.025994131961067923
+        }
+      },
+      "matched": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9786968600212805,
+          "contradicted": 0.012110339951214496,
+          "not_observable": 0.009192800027505063
+        }
+      }
+    },
+    {
+      "id": "log-13",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.8558685807513536,
+          "contradicted": 0.09248505611185498,
+          "not_observable": 0.05164636313679125
+        }
+      },
+      "matched": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.8416935228223031,
+          "contradicted": 0.10886857978535483,
+          "not_observable": 0.04943789739234211
+        }
+      }
+    },
+    {
+      "id": "log-14",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.018287316782550068,
+          "contradicted": 0.8638997013285548,
+          "not_observable": 0.11781298188889523
+        }
+      },
+      "matched": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.013940855520209001,
+          "contradicted": 0.9006906297478665,
+          "not_observable": 0.08536851473192451
+        }
+      }
+    },
+    {
+      "id": "log-15",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.003544114602007341,
+          "contradicted": 0.001464996191729724,
+          "not_observable": 0.994990889206263
+        }
+      },
+      "matched": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.008504712060669014,
+          "contradicted": 0.0016894906203897575,
+          "not_observable": 0.9898057973189414
+        }
+      }
+    },
+    {
+      "id": "log-16",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9653359920508774,
+          "contradicted": 0.00782669663138478,
+          "not_observable": 0.026837311317738005
+        }
+      },
+      "matched": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.982782612753649,
+          "contradicted": 0.004463402184214752,
+          "not_observable": 0.012753985062136304
+        }
+      }
+    },
+    {
+      "id": "log-17",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.086422026784339,
+          "contradicted": 0.039398772679326295,
+          "not_observable": 0.8741792005363347
+        }
+      },
+      "matched": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.0653506894062862,
+          "contradicted": 0.03205713894418045,
+          "not_observable": 0.9025921716495334
+        }
+      }
+    },
+    {
+      "id": "log-18",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.17358967449488652,
+          "contradicted": 0.6840323905227558,
+          "not_observable": 0.14237793498235776
+        }
+      },
+      "matched": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.1648394106300528,
+          "contradicted": 0.7065964406319551,
+          "not_observable": 0.12856414873799193
+        }
+      }
+    },
+    {
+      "id": "log-19",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.008982321435907192,
+          "contradicted": 0.6248568799800711,
+          "not_observable": 0.3661607985840218
+        }
+      },
+      "matched": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.06503387656454777,
+          "contradicted": 0.45544506195210155,
+          "not_observable": 0.4795210614833506
+        }
+      }
+    },
+    {
+      "id": "log-20",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.8657682630616799,
+          "contradicted": 0.02100648912912057,
+          "not_observable": 0.11322524780919958
+        }
+      },
+      "matched": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.8565307360332469,
+          "contradicted": 0.02312497268867812,
+          "not_observable": 0.12034429127807489
+        }
+      }
+    },
+    {
+      "id": "log-21",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.04272684248094344,
+          "contradicted": 0.08745707533165144,
+          "not_observable": 0.8698160821874051
+        }
+      },
+      "matched": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.07433542270880902,
+          "contradicted": 0.10066698351801619,
+          "not_observable": 0.8249975937731747
+        }
+      }
+    },
+    {
+      "id": "log-22",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.8231385522776643,
+          "contradicted": 0.045888446860157125,
+          "not_observable": 0.13097300086217845
+        }
+      },
+      "matched": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.8494016774928939,
+          "contradicted": 0.038934549101516606,
+          "not_observable": 0.11166377340558954
+        }
+      }
+    },
+    {
+      "id": "log-23",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.013048142534472578,
+          "contradicted": 0.8401425692976076,
+          "not_observable": 0.14680928816791988
+        }
+      },
+      "matched": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.011941255246676906,
+          "contradicted": 0.8755482807194026,
+          "not_observable": 0.11251046403392051
+        }
+      }
+    },
+    {
+      "id": "log-24",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.08849877860348289,
+          "contradicted": 0.09461423513080015,
+          "not_observable": 0.8168869862657169
+        }
+      },
+      "matched": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.06187766074044425,
+          "contradicted": 0.07430068781295171,
+          "not_observable": 0.8638216514466039
+        }
+      }
+    }
+  ]
+}

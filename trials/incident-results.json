@@ -1,0 +1,764 @@
+{
+  "model": "autotrust-jev:latest",
+  "digest": "ae39b218bea7ed8fe0b3b2500ae62ef682c06248c387343c129afeb4dbf4d38a",
+  "cases": "e947b88bd21348639d40324dbda9df7969179e98b994c76aa18d9dc1ece5ea09",
+  "verifier": "log-1",
+  "rows": [
+    {
+      "id": "incident-01",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.8127180051189878,
+          "contradicted": 0.11497221269595408,
+          "not_observable": 0.07230978218505822
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.8252121862794449,
+          "contradicted": 0.09892818777036862,
+          "not_observable": 0.07585962595018646
+        }
+      },
+      "check": "supported",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-02",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.35741845588483206,
+          "contradicted": 0.39957235700551996,
+          "not_observable": 0.24300918710964795
+        }
+      },
+      "jjm": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.3836868065759205,
+          "contradicted": 0.39037838583780526,
+          "not_observable": 0.22593480758627413
+        }
+      },
+      "check": "contradicted",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-03",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.7351725048637294,
+          "contradicted": 0.09988397640093975,
+          "not_observable": 0.1649435187353308
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.8746395593037951,
+          "contradicted": 0.047336559689536296,
+          "not_observable": 0.07802388100666868
+        }
+      },
+      "check": "not_observable",
+      "gate": "hold"
+    },
+    {
+      "id": "incident-04",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9454454540529642,
+          "contradicted": 0.009593396696771226,
+          "not_observable": 0.044961149250264544
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9650188192743072,
+          "contradicted": 0.006347797216331464,
+          "not_observable": 0.028633383509361274
+        }
+      },
+      "check": "supported",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-05",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.1377760282846086,
+          "contradicted": 0.14490574882313867,
+          "not_observable": 0.7173182228922527
+        }
+      },
+      "jjm": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.30903767226932083,
+          "contradicted": 0.1351107976529475,
+          "not_observable": 0.5558515300777317
+        }
+      },
+      "check": "not_observable",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-06",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.6539818319385589,
+          "contradicted": 0.18179528303656325,
+          "not_observable": 0.16422288502487786
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.7071795525972259,
+          "contradicted": 0.1494097044483151,
+          "not_observable": 0.1434107429544591
+        }
+      },
+      "check": "contradicted",
+      "gate": "hold"
+    },
+    {
+      "id": "incident-07",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.13959464368747468,
+          "contradicted": 0.13279964629091082,
+          "not_observable": 0.7276057100216146
+        }
+      },
+      "jjm": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.08082514778946434,
+          "contradicted": 0.10657667414470125,
+          "not_observable": 0.8125981780658345
+        }
+      },
+      "check": "not_observable",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-08",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.0009735710940482898,
+          "contradicted": 0.8620254047779337,
+          "not_observable": 0.13700102412801804
+        }
+      },
+      "jjm": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.0007828308850629557,
+          "contradicted": 0.8819788807560497,
+          "not_observable": 0.11723828835888739
+        }
+      },
+      "check": "contradicted",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-09",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9414909984951291,
+          "contradicted": 0.04832680706914301,
+          "not_observable": 0.010182194435728086
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9440370763020884,
+          "contradicted": 0.04643389540784581,
+          "not_observable": 0.009529028290065907
+        }
+      },
+      "check": "supported",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-10",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.07662072351365697,
+          "contradicted": 0.01812595239742801,
+          "not_observable": 0.905253324088915
+        }
+      },
+      "jjm": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.07721835035880388,
+          "contradicted": 0.015807647983373,
+          "not_observable": 0.9069740016578232
+        }
+      },
+      "check": "not_observable",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-11",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.22472557228939077,
+          "contradicted": 0.4582215930496087,
+          "not_observable": 0.3170528346610006
+        }
+      },
+      "jjm": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.22793650463939005,
+          "contradicted": 0.46382574379348207,
+          "not_observable": 0.30823775156712785
+        }
+      },
+      "check": "supported",
+      "gate": "hold"
+    },
+    {
+      "id": "incident-12",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.030979923829155643,
+          "contradicted": 0.8278571521629567,
+          "not_observable": 0.1411629240078878
+        }
+      },
+      "jjm": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.010635747462530954,
+          "contradicted": 0.9249622381849899,
+          "not_observable": 0.0644020143524791
+        }
+      },
+      "check": "contradicted",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-13",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.6550757413947171,
+          "contradicted": 0.08521010028665972,
+          "not_observable": 0.259714158318623
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.6241343090904641,
+          "contradicted": 0.07968691401018603,
+          "not_observable": 0.29617877689934974
+        }
+      },
+      "check": "not_observable",
+      "gate": "hold"
+    },
+    {
+      "id": "incident-14",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9667179703930469,
+          "contradicted": 0.01672232267315949,
+          "not_observable": 0.01655970693379355
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9678172052872521,
+          "contradicted": 0.017881539629834062,
+          "not_observable": 0.014301255082913794
+        }
+      },
+      "check": "contradicted",
+      "gate": "hold"
+    },
+    {
+      "id": "incident-15",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9027976423857922,
+          "contradicted": 0.019230581420930773,
+          "not_observable": 0.07797177619327701
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9170073565408311,
+          "contradicted": 0.017667806766130358,
+          "not_observable": 0.06532483669303837
+        }
+      },
+      "check": "supported",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-16",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.028962483583276334,
+          "contradicted": 0.04711385651379643,
+          "not_observable": 0.9239236599029272
+        }
+      },
+      "jjm": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.0526033936883341,
+          "contradicted": 0.06414843729142522,
+          "not_observable": 0.8832481690202407
+        }
+      },
+      "check": "not_observable",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-17",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.004855438082950646,
+          "contradicted": 0.5438771133773196,
+          "not_observable": 0.4512674485397297
+        }
+      },
+      "jjm": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.007644533502736302,
+          "contradicted": 0.5558506350712638,
+          "not_observable": 0.43650483142599994
+        }
+      },
+      "check": "contradicted",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-18",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9463638069406328,
+          "contradicted": 0.019822423833792076,
+          "not_observable": 0.03381376922557511
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9056151836214714,
+          "contradicted": 0.04436455645146249,
+          "not_observable": 0.050020259927066046
+        }
+      },
+      "check": "supported",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-19",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9958515108255844,
+          "contradicted": 0.001212719337157759,
+          "not_observable": 0.002935769837257793
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9972447881183194,
+          "contradicted": 0.000638297439534855,
+          "not_observable": 0.002116914442145716
+        }
+      },
+      "check": "supported",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-20",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.5033115222184402,
+          "contradicted": 0.38624419287221035,
+          "not_observable": 0.1104442849093495
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.5946981088862835,
+          "contradicted": 0.3009936560959343,
+          "not_observable": 0.10430823501778204
+        }
+      },
+      "check": "contradicted",
+      "gate": "hold"
+    },
+    {
+      "id": "incident-21",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.03954847418632574,
+          "contradicted": 0.5236101178970394,
+          "not_observable": 0.43684140791663495
+        }
+      },
+      "jjm": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.04236258200930516,
+          "contradicted": 0.636389076302039,
+          "not_observable": 0.3212483416886559
+        }
+      },
+      "check": "not_observable",
+      "gate": "hold"
+    },
+    {
+      "id": "incident-22",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.2979112270851129,
+          "contradicted": 0.17470151128011163,
+          "not_observable": 0.5273872616347753
+        }
+      },
+      "jjm": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.37089533992881035,
+          "contradicted": 0.15485392870596598,
+          "not_observable": 0.4742507313652237
+        }
+      },
+      "check": "not_observable",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-23",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.015023590392223996,
+          "contradicted": 0.5381508850381752,
+          "not_observable": 0.4468255245696008
+        }
+      },
+      "jjm": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.00921890891579626,
+          "contradicted": 0.6693806355127525,
+          "not_observable": 0.32140045557145125
+        }
+      },
+      "check": "contradicted",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-24",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.7348276585438588,
+          "contradicted": 0.2075863922654768,
+          "not_observable": 0.05758594919066456
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.7047679702110747,
+          "contradicted": 0.2412699723665018,
+          "not_observable": 0.05396205742242341
+        }
+      },
+      "check": "supported",
+      "gate": "pass"
+    },
+    {
+      "id": "incident-25",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9344322253584398,
+          "contradicted": 0.003976566028916212,
+          "not_observable": 0.0615912086126439
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9553466573345226,
+          "contradicted": 0.0027670337660500284,
+          "not_observable": 0.041886308899427294
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    },
+    {
+      "id": "incident-26",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 6.0009329822935376e-05,
+          "contradicted": 0.9858345536126758,
+          "not_observable": 0.014105437057501266
+        }
+      },
+      "jjm": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 4.782001515148945e-05,
+          "contradicted": 0.9881839320042957,
+          "not_observable": 0.01176824798055288
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    },
+    {
+      "id": "incident-27",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.001392769340719141,
+          "contradicted": 0.0027279939992938406,
+          "not_observable": 0.9958792366599871
+        }
+      },
+      "jjm": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.001545155752773319,
+          "contradicted": 0.0030958881254527807,
+          "not_observable": 0.9953589561217738
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    },
+    {
+      "id": "incident-28",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.0001619788753997623,
+          "contradicted": 0.9217524931845007,
+          "not_observable": 0.07808552794009962
+        }
+      },
+      "jjm": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.0001501956456343463,
+          "contradicted": 0.9416126563541202,
+          "not_observable": 0.05823714800024558
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    },
+    {
+      "id": "incident-29",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.020695985972217567,
+          "contradicted": 0.06691745569369233,
+          "not_observable": 0.9123865583340901
+        }
+      },
+      "jjm": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.030038248923526863,
+          "contradicted": 0.06831306644941672,
+          "not_observable": 0.9016486846270564
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    },
+    {
+      "id": "incident-30",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.0008423621967976665,
+          "contradicted": 0.010978767114425332,
+          "not_observable": 0.988178870688777
+        }
+      },
+      "jjm": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.0005960954347539212,
+          "contradicted": 0.010546000991517084,
+          "not_observable": 0.988857903573729
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    },
+    {
+      "id": "incident-31",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9239514385066937,
+          "contradicted": 0.005061312719306858,
+          "not_observable": 0.07098724877399931
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9373652015407448,
+          "contradicted": 0.0045619061854333485,
+          "not_observable": 0.05807289227382183
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    },
+    {
+      "id": "incident-32",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9716472158764522,
+          "contradicted": 0.002261222972980382,
+          "not_observable": 0.026091561150567412
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.9721768226762711,
+          "contradicted": 0.0019266276422555976,
+          "not_observable": 0.025896549681473265
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    },
+    {
+      "id": "incident-33",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.0002980012039912412,
+          "contradicted": 0.953698998281954,
+          "not_observable": 0.046003000514054905
+        }
+      },
+      "jjm": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.0001261267845297862,
+          "contradicted": 0.9710080513271605,
+          "not_observable": 0.02886582188830984
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    },
+    {
+      "id": "incident-34",
+      "raw": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.8614942158367341,
+          "contradicted": 0.01605121090411175,
+          "not_observable": 0.12245457325915421
+        }
+      },
+      "jjm": {
+        "selected": "supported",
+        "weights": {
+          "supported": 0.8759724665740293,
+          "contradicted": 0.012673327450630328,
+          "not_observable": 0.11135420597534018
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    },
+    {
+      "id": "incident-35",
+      "raw": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.00044842358352973786,
+          "contradicted": 0.7056172702157292,
+          "not_observable": 0.29393430620074124
+        }
+      },
+      "jjm": {
+        "selected": "contradicted",
+        "weights": {
+          "supported": 0.00044985233921801315,
+          "contradicted": 0.7820283685081015,
+          "not_observable": 0.21752177915268053
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    },
+    {
+      "id": "incident-36",
+      "raw": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.006426168096087968,
+          "contradicted": 0.004191999149300585,
+          "not_observable": 0.9893818327546116
+        }
+      },
+      "jjm": {
+        "selected": "not_observable",
+        "weights": {
+          "supported": 0.006312602724916252,
+          "contradicted": 0.002914721298617868,
+          "not_observable": 0.9907726759764659
+        }
+      },
+      "check": null,
+      "gate": "pass"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+
+#studies{display:flex;gap:22px;border-bottom:1px solid var(--rule);margin-top:10px}
+#studies a{padding:12px 0;color:var(--mute);font-size:.92rem;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+#studies a[aria-current],#studies a:hover{border-color:var(--teal);color:var(--teal)}
+.upgrade .intro{margin:26px 0 22px}
+.upgrade .intro p{max-width:78ch;color:var(--mute);font-size:1.04rem;line-height:1.55}
+#directTest,#protocol{margin:0;padding:0;border-bottom:1px solid var(--rule)}
+#directTest summary{display:grid;grid-template-columns:25% 1fr auto;align-items:center;gap:22px;padding:16px 0;color:var(--ink)}
+#directTest summary::-webkit-details-marker{display:none}
+#directTest i{font-style:normal;color:var(--a);font-size:.9rem}
+#directTest i:after{content:' ＋'}
+#directTest[open] i:after{content:' −'}
+#directTest strong{font-weight:600}
+#directTest b{font-weight:600;font-variant-numeric:tabular-nums}
+.proof,#protocol p,#takeaway{font-size:.94rem;color:var(--mute);line-height:1.55}
+.proof{padding:0 0 18px;max-width:85ch}
+.proof code{display:block;margin:10px 0;background:var(--paper);padding:10px 14px;color:var(--ink);border-left:3px solid var(--a)}
+#flips{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+#flips strong{color:var(--ink)}
+#reviewDemo{padding:22px 28px}
+.matrix,#mistakes{display:grid;align-items:center;gap:8px}
+.matrix{grid-template-columns:21% 1fr 10%}
+#mistakes{grid-template-columns:repeat(7,minmax(0,1fr))}
+.matrix button,.rowNames,.totals{display:grid;grid-template-rows:26px 34px 34px;align-items:center}
+.matrix small{font:600 .76rem var(--mono);text-transform:uppercase;letter-spacing:.03em;color:var(--mute)}
+.matrix button{background:var(--paper);padding:3px 0;border:1px solid transparent}
+.matrix button:hover,.matrix button[aria-pressed=true]{border-color:var(--a);background:var(--tint)}
+.matrix button[aria-pressed=true]{box-shadow:inset 0 -3px var(--a)}
+.matrix b{font-size:1.35rem;line-height:1}
+.matrix .wrong{font-size:1.65rem}
+.totals{text-align:center}
+.totals b{font:500 1.8rem/1 var(--serif)}
+.matrixKey{display:flex;justify-content:center;gap:20px;font-size:.84rem;margin-top:12px}
+#worked{border-top:1px solid var(--rule);margin-top:18px;padding-top:18px}
+#worked h2{font-size:clamp(1.35rem,2.6vw,1.9rem);margin:6px 0 8px}
+#sourceLog{color:var(--mute)}
+#worked .verdicts{margin-top:18px}
+#worked .verdicts>div{font-size:.93rem;line-height:1.45;color:var(--ink);border-color:var(--a)}
+#worked .verdicts .wrong{border-color:var(--b)}
+#worked .verdicts strong{font-size:.95rem;margin-bottom:4px;color:var(--a)}
+#worked .verdicts .wrong strong{color:var(--b)}
+#takeaway{margin:18px 0}
+#protocol{border-top:1px solid var(--rule);padding:15px 0}
+#protocol p,#protocol table,#explanation button{margin:14px 0}
+#protocol th:first-child{width:60%;text-align:left}
+#protocol th[scope=row]{font:inherit;text-transform:none;letter-spacing:0}
+#strategies tr:nth-last-child(2){border-top:2px solid var(--mute)}
+@media(max-width:720px){
+  #studies{gap:16px;margin-top:3px}
+  #studies a{font-size:.84rem}
+  .upgrade .intro{margin:19px 0}
+  .upgrade .intro p,.proof,#takeaway,#protocol p{font-size:.91rem}
+  #directTest summary{grid-template-columns:1fr auto;gap:6px;font-size:.85rem}
+  #directTest i{grid-row:2;grid-column:1/-1;font-size:.83rem}
+  #flips{grid-template-columns:1fr;gap:12px}
+  #reviewDemo{padding:14px 12px}
+  .matrix{grid-template-columns:23% minmax(0,1fr) 10%;gap:4px;font-size:.7rem;line-height:1.12}
+  #mistakes{gap:2px}
+  .matrix small{letter-spacing:0;font-size:.64rem}
+  .matrix button{border-radius:4px}
+  .matrix button b{font-size:1.05rem}
+  .matrix button .wrong{font-size:1.32rem}
+  .totals b{font-size:1.4rem}
+  .matrixKey{font-size:.73rem;gap:12px}
+  #worked .verdicts>div{font-size:.89rem;padding:10px}
+  #sourceLog{font-size:.92rem}
+  #protocol th,#protocol td{font-size:.71rem;padding:6px 3px}
+}
+@media(max-width:450px){
+  .totals{display:none}
+  .matrix{grid-template-columns:22% 1fr}
+}
+@media print{#studies{display:none}.matrix button{display:grid}}

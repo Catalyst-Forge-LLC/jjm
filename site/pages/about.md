@@ -66,7 +66,9 @@ Open `tickets.jjm.html` beside your CSV. The report works offline and omits the 
 
 ## JJM with AutoTrust JEV
 
-[JJM accuracy rose from **62.5% to 79.2%**](/log-checks.html) on 24 synthetic claims about times and quantities. Compare the original Qwen3-4B setup with AutoTrust JEV and inspect the seven answers that became correct and the three that went the other way.
+[JJM accuracy rose from **62.5% to 79.2%**](/log-checks.html) on 24 synthetic claims about times and quantities. Direct JEV scored 87.5%. One line of input changed two answers.
+
+[Try the incident handoff](/log-checks.html#incidents). In a separate synthetic test, JEV made the same seven mistakes with and without JJM. Given seven reviews, JJM’s local rules caught all seven. Reviewing by score caught three.
 
 [How we tested](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/LOG-TRIAL.md) · [Earlier 90-claim experiment](/judges.html) · [Compare your own saved predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md#compare-models)
 

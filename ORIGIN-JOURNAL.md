@@ -43,3 +43,7 @@ On the [24 log cases](docs/LOG-TRIAL.md), checking the bounds and the timeline c
 ## December 19, 2026 · What did the backend change for JJM?
 
 The first report compared two judges without showing where JJM started. We went back to the same 24 frozen claims and scored the original Qwen3-4B configuration. It got 15 right, the plain wording got 16, and AutoTrust JEV with that wording got 19. The [revised comparison](site/static/log-checks.html) shows the seven gains and three regressions behind that net improvement. The surprise was that the old setup got the nine-plus-ten ceiling right. What kinds of claims should still go to that earlier configuration?
+
+## December 19, 2026 · Which mistakes reach the next shift?
+
+Direct JEV beat the upgraded JJM configuration on our 24 examples. Adding just JJM’s record header reproduced the two lost answers. That led us to [freeze a new question](trials/incident-protocol.md) before the next run. Given the same review budget, which mistakes would get through? On 36 synthetic incident claims both paths made the same seven mistakes. Ranking by score missed four. The local checks held all seven, and applying them directly to JEV tied JJM. [Claim 14](site/static/log-checks.html#incident-14) shows why. The model strongly backed a total above 100 when the two counts summed to exactly 100. How often could we catch something like that in records we didn’t write?

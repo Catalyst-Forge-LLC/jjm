@@ -134,19 +134,58 @@ def test_log_replay_matches_the_frozen_keys():
 
 
 def test_example_log_html_is_current():
-    args = build_parser().parse_args([
-        "report", str(ROOT / "examples/log-comparison.csv"),
-        "--model", "AutoTrust JEV", "jev", "jev_gap", "--model", "Qwen3-4B", "default", "default_gap",
-        "--jjm-baseline", "default", "--check-answer", "verifier",
-        "--check-context", "Both versions judged the same 24 synthetic claims about event order and quantities. "
-        "These scores come before any review.",
-        "--slice", "topic", "--title", "JJM backend upgrade", "--include-text",
-    ])
-    data = analyze(args)
+    from trials.log_report import build, report_data
+
+    data = report_data()
     assert [m["name"] for m in data["models"]] == ["AutoTrust JEV", "Qwen3-4B"]
     assert data["baseline"] == 1
     assert [m["errors"] for m in data["models"]] == [5, 9]
-    assert render(data) == (ROOT / "site/static/log-checks.html").read_text(encoding="utf8")
+    direct = data["control"]
+    assert direct["correct"] == 21 and direct["changed"] == ["log-11", "log-19"]
+    changed = [r for r in direct["rows"] if r["id"] in direct["changed"]]
+    assert all(r["raw"]["selected"] == r["label"] == "contradicted" and
+               r["matched"]["selected"] == "not_observable" for r in changed)
+    assert build() == (ROOT / "site/static/log-checks.html").read_text(encoding="utf8")
+
+
+def test_control_rejects_unmatched_inputs_and_margins():
+    from trials.log_report import controls, report_data
+
+    data = report_data()
+    saved = data["control"]
+    with pytest.raises(ValueError, match="Model or cases changed"):
+        controls(data, {**saved, "digest": "0" * 64})
+    with pytest.raises(ValueError, match="case order"):
+        controls(data, {**saved, "rows": saved["rows"][::-1]})
+    data["models"][0]["results"][0] = ("not_observable", 0.0)
+    with pytest.raises(ValueError, match="identical-input"):
+        controls(data, saved)
+
+
+def test_incident_trial_keeps_the_same_verdicts_and_measures_escaped_errors():
+    from trials import incident
+
+    saved = json.loads(incident.SAVED.read_bytes())
+    queues = incident.summarize(saved)
+    rows = saved["rows"]
+    cases = incident.cases()
+    assert len(rows) == 36
+    for topic in ("time", "quantity", "note"):
+        for label in ("supported", "contradicted", "not_observable"):
+            assert sum(c["topic"] == topic and c["label"] == label for c in cases) == 4
+    assert all(r["raw"]["selected"] == r["jjm"]["selected"] for r in rows)
+    assert all((r["check"] is None) == (c["topic"] == "note") for c, r in zip(cases, rows))
+    assert queues["direct"]["wrong"] == [f"incident-{i:02}" for i in (3, 6, 11, 13, 14, 20, 21)]
+    assert queues["direct"]["escaped"] == [f"incident-{i:02}" for i in (3, 6, 13, 14)]
+    assert set(queues["jjm"]["held"]) == {r["id"] for r in rows if r["gate"] == "hold"}
+    assert queues["directRules"]["held"] and set(queues["directRules"]["held"]) == set(queues["jjm"]["held"])
+    assert {k: (len(q["held"]), len(q["escaped"])) for k, q in queues.items()} == {
+        "direct": (7, 4), "jjm": (7, 0), "matched": (7, 4), "top": (7, 4),
+        "directRules": (7, 0), "sixDirect": (6, 4), "sixJJM": (6, 1),
+    }
+    rows[0]["gate"] = "hold"
+    with pytest.raises(ValueError, match="does not replay"):
+        incident.summarize(saved)
 
 
 def test_report_context_is_optional_and_rendered_as_text(tmp_path):
