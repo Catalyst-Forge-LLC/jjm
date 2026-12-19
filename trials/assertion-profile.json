@@ -1,0 +1,33 @@
+{
+  "profiles": [
+    {
+      "id": "local",
+      "adapter": "anyjev-hf",
+      "model": {
+        "id": "Qwen/Qwen3-4B",
+        "path": null,
+        "revision": "1cfa9a7208912126459214e8b04321603b3df60c"
+      },
+      "device": "cuda",
+      "dtype": "bfloat16",
+      "batch_size": 1,
+      "max_context_tokens": 4096,
+      "allow_download": false
+    },
+    {
+      "id": "plain",
+      "adapter": "anyjev-hf",
+      "model": {
+        "id": "Qwen/Qwen3-4B",
+        "path": null,
+        "revision": "1cfa9a7208912126459214e8b04321603b3df60c"
+      },
+      "device": "cuda",
+      "dtype": "bfloat16",
+      "batch_size": 1,
+      "max_context_tokens": 4096,
+      "allow_download": false,
+      "assertion_style": "plain"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+[
+  [
+    "The booking system listed the premiere at 19:30. The corrected schedule posted on the lobby board shows 20:00.",
+    "The premiere starts at 20:00.",
+    "The premiere starts at 19:30.",
+    "The lobby board was replaced after the schedule was corrected."
+  ],
+  [
+    "The old trail map marked the east loop as 4.2 km. The current map lists the same loop at 5.8 km.",
+    "The eastern loop is 5.8 km on the current map.",
+    "The eastern loop is 4.2 km on the current map.",
+    "The 2023 reprint used the same cartographer as the 2021 edition."
+  ],
+  [
+    "Release notes for v3.1 say the export module was removed. Release notes for v3.2 say it was reinstated.",
+    "The export module exists in v3.2.",
+    "The export module exists in v3.1.",
+    "The export module was rewritten from scratch between versions."
+  ],
+  [
+    "The library catalogue lists the second floor as quiet reading. A patron review calls it the children's section.",
+    "One source describes the second floor as a quiet reading area.",
+    "The library catalogue labels the second floor as the children's section.",
+    "The catalogue entry for the second floor was last updated in 2019."
+  ],
+  [
+    "The garden log says the rose bed was planted in March. A second entry says it was planted in May.",
+    "One entry records the rose bed planting as March.",
+    "Both entries agree the rose bed was planted in May.",
+    "The gardener who wrote the March entry also maintained the herb border."
+  ],
+  [
+    "The playbill lists intermission at 21:00. The stage manager's call sheet lists intermission at 21:20.",
+    "Intermission is at 21:20 on the call sheet.",
+    "Intermission is at 21:00 on the call sheet.",
+    "The stage manager revised the call sheet after consulting the director."
+  ],
+  [
+    "The transit app shows the 42 bus arriving at 08:15. The printed timetable shows 08:12.",
+    "The printed timetable lists the 42 bus at 08:12.",
+    "The transit app shows the 42 bus arriving at 08:12.",
+    "The 08:12 service runs on weekends as well as weekdays."
+  ],
+  [
+    "The print shop invoice lists 500 flyers at 0.04 per unit. A second invoice lists 500 flyers at 4.00 per unit.",
+    "One invoice prices the flyers at 0.04 per unit.",
+    "Both invoices price the flyers at 4.00 per unit.",
+    "The second invoice was issued by a different print shop."
+  ],
+  [
+    "Screen 4 is advertised with surround sound. The projectionist's log says screen 4 played in stereo only.",
+    "The projectionist's log records stereo only for screen 4.",
+    "The projectionist logged surround sound for screen 4.",
+    "Screen 4 underwent an audio upgrade last spring."
+  ],
+  [
+    "The map legend marks the blue trail as easy. A hiker's blog marks it as difficult.",
+    "The hiker's blog describes the blue trail as difficult.",
+    "Both the map and the blog rate the blue trail as easy.",
+    "The hiker completed the blue trail in under two hours."
+  ],
+  [
+    "The software changelog says the dark mode was added in v2.0. A beta tester's report says dark mode was absent in v2.0.",
+    "The beta tester reported dark mode was absent in v2.0.",
+    "The beta tester reported using dark mode in v2.0.",
+    "The beta tester used the same platform as the changelog author."
+  ],
+  [
+    "The library shelf list places the poetry section at B12. The floor plan places it at C4.",
+    "The floor plan places the poetry section at C4.",
+    "The shelf list places the poetry section at C4.",
+    "The poetry section was relocated after the floor plan was drafted."
+  ],
+  [
+    "The garden society newsletter says the spring show is in April. The society calendar says it is in June.",
+    "The society calendar lists the spring show in June.",
+    "The newsletter lists the spring show in June.",
+    "The society has held a spring show every year since 1990."
+  ],
+  [
+    "The programme lists only Marta as understudy for lead role A. The director's notes name Lena as the understudy for that role.",
+    "The director's notes name Lena as the understudy.",
+    "The programme names Lena as the only understudy for lead role A.",
+    "Lena also understudies for lead role B."
+  ],
+  [
+    "The transit authority says the new platform opens in October. The contractor's progress report says October is the target.",
+    "One source states October as the opening month.",
+    "The contractor named November as the target.",
+    "The platform will include covered seating areas."
+  ],
+  [
+    "On Monday the curator put the vase in case A. On Tuesday the curator moved that vase from A to B. No later moves were made.",
+    "The vase ended in B.",
+    "The vase ended in A.",
+    "The vase spent two full days in A."
+  ],
+  [
+    "The first run took 56 seconds. The rerun took 31 seconds. No measurements of network time were recorded.",
+    "The rerun was faster.",
+    "The first run took 31 seconds.",
+    "The network was slower on the first run."
+  ],
+  [
+    "Task: send the invitation. Status at noon: not sent. Draft approved at eleven.",
+    "An invitation draft was approved.",
+    "The invitation had already gone out by noon.",
+    "The invitation was sent that night."
+  ],
+  [
+    "The final guest list has 14 names, including two speakers. The earlier estimate was 18 guests.",
+    "Two of the 14 people on the final list are speakers.",
+    "The final guest list has 18 names.",
+    "All speakers attended."
+  ],
+  [
+    "Observation: the east lamp flickers. The caretaker has not looked at the west lamp.",
+    "The east lamp flickers.",
+    "The caretaker examined the west lamp.",
+    "The west lamp flickers."
+  ],
+  [
+    "The green box holds buttons. The red box holds only thread. Labels for both were printed yesterday.",
+    "The red box contains thread.",
+    "There are buttons inside the red box.",
+    "The green box contains thread."
+  ],
+  [
+    "May's counter recorded 180 visits. The June counter was offline. No estimate was made for June.",
+    "May recorded 180 visits.",
+    "June's counter was online.",
+    "June had fewer than 180 visits."
+  ],
+  [
+    "The old catalogue number was 614. A correction assigns 641. The shelf location is unchanged.",
+    "641 is the corrected number.",
+    "614 is the corrected number.",
+    "The item is on shelf 641."
+  ],
+  [
+    "The volunteer hoped for five seedlings. On Friday four seedlings were counted and one pot was empty.",
+    "Four seedlings were counted Friday.",
+    "Five seedlings were counted Friday.",
+    "A fifth seedling appeared on Saturday."
+  ]
+]

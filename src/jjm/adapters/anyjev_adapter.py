@@ -16,7 +16,7 @@ from anyjev.readout import LabelTokenError, build_prompt, render_chat_parts, res
 
 from jjm import errors
 from jjm.adapters.base import AdapterOutput
-from jjm.compile import SYSTEM_PROMPT, CompiledCriterion
+from jjm.compile import PLAIN_ASSERTION, SYSTEM_PROMPT, CompiledCriterion
 
 ANYJEV_VERSION = "0.2.0"
 METHOD = "anyjev:L0-permutation"
@@ -61,8 +61,11 @@ def settings_identity(shared_prefix: str = "auto") -> dict[str, Any]:
     return out
 
 
-def _question(compiled: CompiledCriterion) -> Question:
+def _question(compiled: CompiledCriterion, assertion_style: str = "default") -> Question:
     try:
+        if compiled.kind == "assertion" and assertion_style == "plain":
+            return Question.choice(PLAIN_ASSERTION["prefix"] + compiled.question_text,
+                                   tuple(PLAIN_ASSERTION[k] for k in compiled.outcome_ids), name=compiled.id)
         return Question.choice(compiled.question_text, compiled.option_texts, name=compiled.id)
     except QuestionError as exc:
         raise errors.AdapterError(errors.TOO_MANY_OPTIONS if "at most" in str(exc) else errors.INVALID_REQUEST,
@@ -88,7 +91,7 @@ class AnyJevAdapter:
 
     def __init__(self, backend: Any, *, execution_mode: str, model: dict[str, Any], runtime_id: str,
                  runtime_version: str, dtype: Optional[str], max_context_tokens: Optional[int],
-                 shared_prefix: str = "auto"):
+                 shared_prefix: str = "auto", assertion_style: str = "default"):
         if anyjev.__version__ != ANYJEV_VERSION:
             raise errors.ExecutionError(errors.BACKEND_UNAVAILABLE,
                                       f"JJM is pinned to anyjev {ANYJEV_VERSION}; found {anyjev.__version__}")
@@ -101,17 +104,23 @@ class AnyJevAdapter:
         self.max_context_tokens = max_context_tokens
         if shared_prefix not in SHARED_PREFIX_MODES:
             raise errors.RequestError(errors.INVALID_REQUEST, f"shared_prefix must be one of {sorted(SHARED_PREFIX_MODES)}")
+        if assertion_style not in ("default", "plain"):
+            raise errors.RequestError(errors.INVALID_REQUEST, "Invalid assertion_style")
+        self.assertion_style = assertion_style
         self.shared_prefix = shared_prefix
         self.decider_settings = {**DECIDER_SETTINGS, "shared_prefix": SHARED_PREFIX_MODES[shared_prefix]}
 
     def settings_identity(self) -> dict[str, Any]:
-        return settings_identity(self.shared_prefix)
+        identity = settings_identity(self.shared_prefix)
+        if self.assertion_style == "plain":
+            identity["assertion_rendering"] = dict(PLAIN_ASSERTION)
+        return identity
 
     def model_identity(self) -> dict[str, Any]:
         return dict(self._model)
 
     def context_tokens(self, state_text: str, compiled: CompiledCriterion) -> Optional[int]:
-        q = _question(compiled)
+        q = _question(compiled, self.assertion_style)
         tok = self.backend.tokenizer
         try:
             labels, _ = resolve_labels(tok, q)
@@ -125,7 +134,7 @@ class AnyJevAdapter:
         return longest
 
     def evaluate(self, state_text: str, compiled: CompiledCriterion) -> AdapterOutput:
-        q = _question(compiled)
+        q = _question(compiled, self.assertion_style)
         decider = Decider(self.backend, **self.decider_settings)
         fallbacks_before = getattr(self.backend, "shared_fallbacks", None)
         try:
@@ -160,6 +169,8 @@ class AnyJevAdapter:
             prefix_reuse=prefix_reuse,
             early_exit="not_used",
             diagnostics={
+                **({"assertion_style": self.assertion_style}
+                   if compiled.kind == "assertion" and self.assertion_style != "default" else {}),
                 "anyjev_version": ANYJEV_VERSION,
                 "permutations": int(diag.get("permutations", 0)),
                 "prior_method": str(diag.get("prior_method", "none")),

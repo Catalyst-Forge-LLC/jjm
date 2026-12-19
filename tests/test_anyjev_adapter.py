@@ -141,3 +141,34 @@ def test_shared_prefix_off_changes_identity_not_weights():
     assert a["prediction"]["weights"] == b["prediction"]["weights"]
     assert b["provenance"]["runtime"]["prefix_reuse"] == "not_used"
     assert a["provenance"]["effective_config_digest"] != b["provenance"]["effective_config_digest"]
+
+
+def test_plain_assertions_are_opt_in_and_bound_to_the_profile(tmp_path):
+    import json
+
+    from jjm import errors
+    from jjm.profiles import load_profiles
+
+    raw = {"id": "local", "adapter": "anyjev-hf", "model": {"id": "test/offline"}, "max_context_tokens": 4096}
+    path = tmp_path / "profiles.json"
+
+    def generation(**kwargs):
+        path.write_text(json.dumps({"profiles": [{**raw, **kwargs}]}))
+        return load_profiles(str(path))["local"].generation
+
+    assert generation() == generation(assertion_style="default")
+    assert generation() != generation(assertion_style="plain")
+    with pytest.raises(errors.RequestError):
+        generation(assertion_style="custom")
+    a = AnyJevAdapter(FakeBackend(lambda _, option: float(option.startswith("False.")) * 3),
+                      execution_mode="synthetic", model=MODEL, runtime_id="anyjev-fake",
+                      runtime_version="0.2.0", dtype=None, max_context_tokens=None, assertion_style="plain")
+    req = fixture_request("02-supported")
+    req["criteria"][0]["question"] = "The export failed."
+    result = run(req, a)["results"][0]
+    assert result["prediction"]["selected"] == "contradicted"
+    assert result["provenance"]["diagnostics"]["assertion_style"] == "plain"
+    assert result["provenance"]["effective_config_digest"] != (
+        run(req, adapter())["results"][0]["provenance"]["effective_config_digest"])
+    assert run(route_request(), a)["results"][0]["prediction"] == (
+        run(route_request(), adapter(lambda *_: 0.0))["results"][0]["prediction"])
