@@ -1,0 +1,10 @@
+{"state":{"observed_at":"2026-10-09T16:00:00Z","content":{"ticket":"Could you refund the extra charge?"}},"label":"billing"}
+{"state":{"observed_at":"2026-10-09T16:01:00Z","content":{"ticket":"I paid the same invoice twice."}},"label":"billing"}
+{"state":{"observed_at":"2026-10-09T16:02:00Z","content":{"ticket":"My subscription renewal amount is wrong."}},"label":"billing"}
+{"state":{"observed_at":"2026-10-09T16:03:00Z","content":{"ticket":"The charge on my card is for an extra month."}},"label":"billing"}
+{"state":{"observed_at":"2026-10-09T16:04:00Z","content":{"ticket":"My invoice lists two charges for settings access."}},"label":"billing"}
+{"state":{"observed_at":"2026-10-09T16:05:00Z","content":{"ticket":"I get an error trying to change the password."}},"label":"technical"}
+{"state":{"observed_at":"2026-10-09T16:06:00Z","content":{"ticket":"The app crashes every time I try to log in."}},"label":"technical"}
+{"state":{"observed_at":"2026-10-09T16:07:00Z","content":{"ticket":"Opening my inbox shows a blank page."}},"label":"technical"}
+{"state":{"observed_at":"2026-10-09T16:08:00Z","content":{"ticket":"Search fails with a timeout on large accounts."}},"label":"technical"}
+{"state":{"observed_at":"2026-10-09T16:09:00Z","content":{"ticket":"I click the invoice and the app freezes."}},"label":"technical"}

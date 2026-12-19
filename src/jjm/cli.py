@@ -71,6 +71,26 @@ def cmd_evaluate_batch(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_review(args: argparse.Namespace) -> int:
+    from jjm.replay import queue, replay
+
+    if args.request == args.examples == "-":
+        raise errors.RequestError(errors.INVALID_REQUEST, "Only one input can use stdin.")
+    template = load_request(_read_request(args.request))
+    lines = _read_request(args.examples).splitlines()
+    profiles = load_profiles(args.profiles)
+    if args.command == "queue":
+        report = queue(template, lines, profiles, args.review_percent)
+    else:
+        budgets = range(101) if args.curve else [args.review_percent]
+        report = replay(template, lines, profiles, budgets)
+    _emit(report)
+    if report["gates"]["reject"] or not report["gates"]["pass"]:
+        print("jjm: inspect gates and reasons (rejects or no passes)", file=sys.stderr)
+        return EXIT_EXECUTION
+    return EXIT_OK
+
+
 def cmd_models(args: argparse.Namespace) -> int:
     from jjm.discover import discover
 
@@ -279,6 +299,17 @@ def build_parser() -> argparse.ArgumentParser:
     batch = sub.add_parser("evaluate-batch", help="evaluate a JSONL file of requests; one envelope per line out")
     batch.add_argument("--requests", help="JSONL file, or - for stdin (default)")
     batch.set_defaults(func=cmd_evaluate_batch)
+    for name, purpose in (("replay", "measure errors at a review budget using labeled states"),
+                          ("queue", "list lines to review using unlabeled states")):
+        review = sub.add_parser(name, help=purpose)
+        review.add_argument("--request", required=True, help="one-criterion policy template")
+        review.add_argument("--examples", required=True, help="timestamped states in JSONL, labeled for replay")
+        budget = review.add_mutually_exclusive_group()
+        budget.add_argument("--review-percent", type=int, default=10, metavar="0..100",
+                            help="percent of passing cases to inspect, default 10")
+        if name == "replay":
+            budget.add_argument("--curve", action="store_true", help="report all 101 whole-percent budgets")
+        review.set_defaults(func=cmd_review)
     models = sub.add_parser("models", help="list local Hugging Face and Ollama models; loads nothing")
     models.add_argument("--ollama-host", default="http://localhost:11434")
     models.set_defaults(func=cmd_models)
