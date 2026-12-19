@@ -1,0 +1,26 @@
+{
+  "profiles": [
+    {
+      "id": "jev",
+      "adapter": "autotrust-jev",
+      "endpoint": "http://127.0.0.1:11434",
+      "model": "autotrust-jev:latest",
+      "digest": "ae39b218bea7ed8fe0b3b2500ae62ef682c06248c387343c129afeb4dbf4d38a"
+    },
+    {
+      "id": "plain",
+      "adapter": "anyjev-hf",
+      "model": {
+        "id": "Qwen/Qwen3-4B",
+        "path": null,
+        "revision": "1cfa9a7208912126459214e8b04321603b3df60c"
+      },
+      "device": "cuda",
+      "dtype": "bfloat16",
+      "batch_size": 1,
+      "max_context_tokens": 4096,
+      "allow_download": false,
+      "assertion_style": "plain"
+    }
+  ]
+}

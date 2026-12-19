@@ -42,6 +42,17 @@ def _read_request(source: Optional[str]) -> bytes:
                                   ) from None
 
 
+def _check_options(parser):
+    parser.add_argument("--check-with", metavar="PROFILE",
+                        help="also send eligible inputs to this real profile and hold on disagreement or failure")
+    parser.add_argument("--verify-facts", action="store_true",
+                        help="require log-1 time or quantity verification for each assertion (see docs/CHECKS.md)")
+
+
+def _checks(args):
+    return {"check_with": args.check_with, "verify_facts": args.verify_facts}
+
+
 def cmd_evaluate(args: argparse.Namespace) -> int:
     from jjm.engine import evaluate
 
@@ -50,7 +61,7 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
         raise errors.RequestError(errors.INVALID_REQUEST,
                                   f"--profile {args.profile!r} differs from the request's profile_id "
                                   f"{request['profile_id']!r}")
-    response = evaluate(request, load_profiles(args.profiles))
+    response = evaluate(request, load_profiles(args.profiles), **_checks(args))
     _emit(response)
     held = sum(1 for r in response["results"] if r["acceptance"]["status"] != "pass")
     print(f"jjm: {len(response['results'])} result(s), {held} not passed for consumption", file=sys.stderr)
@@ -62,7 +73,7 @@ def cmd_evaluate_batch(args: argparse.Namespace) -> int:
 
     lines = _read_request(args.requests).decode("utf-8").split("\n")
     requests = [load_request(line.encode("utf-8")) for line in lines if line.strip()]
-    responses = evaluate_batch(requests, load_profiles(args.profiles))
+    responses = evaluate_batch(requests, load_profiles(args.profiles), **_checks(args))
     for response in responses:
         sys.stdout.write(json.dumps(response, ensure_ascii=False) + "\n")
     sys.stdout.flush()
@@ -80,10 +91,10 @@ def cmd_review(args: argparse.Namespace) -> int:
     lines = _read_request(args.examples).splitlines()
     profiles = load_profiles(args.profiles)
     if args.command == "queue":
-        report = queue(template, lines, profiles, args.review_percent)
+        report = queue(template, lines, profiles, args.review_percent, **_checks(args))
     else:
         budgets = range(101) if args.curve else [args.review_percent]
-        report = replay(template, lines, profiles, budgets)
+        report = replay(template, lines, profiles, budgets, **_checks(args))
     _emit(report)
     if report["gates"]["reject"] or not report["gates"]["pass"]:
         print("jjm: inspect gates and reasons (rejects or no passes)", file=sys.stderr)
@@ -300,6 +311,7 @@ def build_parser() -> argparse.ArgumentParser:
     ev = sub.add_parser("evaluate", help="evaluate one request (JSON file or stdin)")
     ev.add_argument("--request", help="request file, or - for stdin (default)")
     ev.add_argument("--profile", help="refuse the request unless it names this profile")
+    _check_options(ev)
     ev.set_defaults(func=cmd_evaluate)
     cap = sub.add_parser("capabilities", help="print a profile's capability record")
     cap.add_argument("--profile", required=True)
@@ -308,6 +320,7 @@ def build_parser() -> argparse.ArgumentParser:
     doc.set_defaults(func=cmd_doctor)
     batch = sub.add_parser("evaluate-batch", help="evaluate a JSONL file of requests; one envelope per line out")
     batch.add_argument("--requests", help="JSONL file, or - for stdin (default)")
+    _check_options(batch)
     batch.set_defaults(func=cmd_evaluate_batch)
     for name, purpose in (("replay", "measure errors at a review budget using labeled states"),
                           ("queue", "list lines to review using unlabeled states")):
@@ -319,6 +332,7 @@ def build_parser() -> argparse.ArgumentParser:
                             help="percent of passing cases to inspect, default 10")
         if name == "replay":
             budget.add_argument("--curve", action="store_true", help="report all 101 whole-percent budgets")
+        _check_options(review)
         review.set_defaults(func=cmd_review)
     report = sub.add_parser("report", help="turn a labeled CSV into an offline review report",
                             description="Test a local CPU classifier on labeled examples, or audit saved predictions.")

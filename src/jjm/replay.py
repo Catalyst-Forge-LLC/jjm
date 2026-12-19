@@ -63,7 +63,7 @@ def review_curve(passed: list[tuple[float, bool]], budgets: Iterable[int]) -> li
 
 
 def _score(template: dict, lines: Iterable[bytes], profiles: dict[str, Profile],
-           budgets: Iterable[int], *, labeled: bool) -> dict[str, Any]:
+           budgets: Iterable[int], *, labeled: bool, checks: dict) -> dict[str, Any]:
     if len(template["criteria"]) != 1:
         raise invalid("Use one fixed criterion per request.")
     criterion = template["criteria"][0]
@@ -104,7 +104,7 @@ def _score(template: dict, lines: Iterable[bytes], profiles: dict[str, Profile],
     seen_head = False
     # Use single-request evaluation so preflight failures cannot trigger batch prefetch.
     for number, request, label in examples:
-        item = evaluate(request, profiles)["results"][0]
+        item = evaluate(request, profiles, **checks)["results"][0]
         prov = item["provenance"]
         identity = {k: prov[k] for k in ("effective_config_digest", "criterion_digest", "policy_digest")}
         if config is not None and identity != config:
@@ -146,12 +146,12 @@ def _score(template: dict, lines: Iterable[bytes], profiles: dict[str, Profile],
 
 
 def replay(template: dict, lines: Iterable[bytes], profiles: dict[str, Profile],
-           budgets: Iterable[int]) -> dict[str, Any]:
+           budgets: Iterable[int], **checks) -> dict[str, Any]:
     """Measure held-out labels without emitting texts or identifiers."""
-    return _score(template, lines, profiles, budgets, labeled=True)
+    return _score(template, lines, profiles, budgets, labeled=True, checks=checks)
 
 
 def queue(template: dict, lines: Iterable[bytes], profiles: dict[str, Profile],
-          review_percent: int) -> dict[str, Any]:
+          review_percent: int, **checks) -> dict[str, Any]:
     """Select additional reviews by one-based JSONL line number. Ignore any supplied labels."""
-    return _score(template, lines, profiles, [review_percent], labeled=False)
+    return _score(template, lines, profiles, [review_percent], labeled=False, checks=checks)

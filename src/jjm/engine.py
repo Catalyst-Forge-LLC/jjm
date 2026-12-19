@@ -16,7 +16,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Optional
 
-from jjm import ENGINE_VERSION, errors
+from jjm import ENGINE_VERSION, errors, facts
 from jjm.adapters.base import Adapter, AdapterOutput, check_weights
 from jjm.compile import RENDERING_DIGEST, CompiledCriterion, compile_criterion, policy_digest, render_state, state_digest
 from jjm.contract import validate_shape
@@ -76,7 +76,10 @@ def effective_config(adapter: Adapter, profile: Profile) -> dict[str, Any]:
 class Evaluation:
     """One request against one profile."""
 
-    def __init__(self, request: dict[str, Any], profile: Profile, *, clock: Callable[[], datetime] = utc_now):
+    def __init__(self, request: dict[str, Any], profile: Profile, *, clock: Callable[[], datetime] = utc_now,
+                 peer: Optional[Profile] = None, verify_facts: bool = False):
+        self.peer = peer
+        self.verify_facts = verify_facts
         self.request = request
         self.profile = profile
         self.clock = clock
@@ -88,6 +91,14 @@ class Evaluation:
         self.config_digest = digest(effective_config(self.adapter, profile))
         self.started = time.monotonic()
         self.deadline = self.started + request["timeout_ms"] / 1000.0
+
+    def _policy(self, compiled: CompiledCriterion) -> str:
+        base = policy_digest(self.request, compiled.criterion)
+        if not self.peer and not self.verify_facts:
+            return base
+        return digest({"base": base, "checks": "corroborate-1",
+                       "peer": [self.peer.id, self.peer.generation] if self.peer else None,
+                       "facts": facts.VERSION if self.verify_facts else None})
 
     # ---- provenance ---------------------------------------------------
     def _provenance(self, compiled: CompiledCriterion, *, ran: bool, output: Optional[AdapterOutput],
@@ -115,7 +126,7 @@ class Evaluation:
             "criterion_digest": compiled.criterion_digest,
             "rendering_digest": RENDERING_DIGEST,
             "effective_config_digest": self.config_digest,
-            "policy_digest": policy_digest(self.request, compiled.criterion),
+            "policy_digest": self._policy(compiled),
             "model": a.model_identity(),
             "method": a.method if output is not None else None,
             "upstream_level": a.upstream_level if output is not None else None,
@@ -290,14 +301,63 @@ class Evaluation:
         # Acceptance for evaluated results is finalized once evaluated_at is known.
         return compiled, self._result(compiled, "evaluated", prediction, [], prov, True), output
 
+    def _second_opinions(self, criteria: list[dict]) -> dict[str, dict]:
+        """A fresh judgment sees the original inputs only. Both calls share one deadline."""
+        if self.peer is None or not criteria:
+            return {}
+        other = {**self.request, "profile_id": self.peer.id, "criteria": criteria}
+        try:
+            if time.monotonic() >= self.deadline:
+                raise errors.ExecutionError(errors.BACKEND_TIMEOUT, "No remaining time for a second opinion.")
+            peer = Evaluation(other, self.peer, clock=self.clock)
+            peer.deadline = self.deadline
+            results = peer.run()["results"]
+        except errors.ExecutionError as exc:
+            if exc.code not in (errors.BACKEND_UNAVAILABLE, errors.BACKEND_TIMEOUT):
+                raise
+            return {c["id"]: {"profile_id": self.peer.id, "selected": None,
+                              "gate": "unavailable", "reasons": [exc.code]} for c in criteria}
+        opinions = {}
+        for row in results:
+            prov = row["provenance"]
+            pred = row["prediction"] or {}
+            opinions[row["criterion_id"]] = {
+                "profile_id": self.peer.id, "model": prov["model"], "method": prov["method"],
+                "effective_config_digest": prov["effective_config_digest"], "runtime": prov["runtime"],
+                "artifact_id": prov["validation"]["artifact_id"] or prov["diagnostics"].get("artifact_id"),
+                "selected": pred.get("selected"), "weights": pred.get("weights"), "margin": pred.get("margin"),
+                "gate": row["acceptance"]["status"], "reasons": row["acceptance"]["reason_codes"],
+            }
+        return opinions
+
+    def _corroborate(self, compiled, result, opinions):
+        selected = result["prediction"]["selected"]
+        diagnostics = result["provenance"]["diagnostics"]
+        checks = []
+        if self.peer:
+            other = opinions[compiled.id]
+            diagnostics["second_opinion"] = other
+            checks.append(_check("second-opinion", other["gate"] == "pass", errors.SECOND_OPINION_HELD))
+            if other["selected"] is not None:
+                checks.append(_check("agreement", selected == other["selected"], errors.MODEL_DISAGREEMENT))
+        if self.verify_facts and compiled.kind == "assertion":
+            proof = facts.verify_facts(self.state, compiled.question_text)
+            diagnostics["fact_check"] = {**proof, "version": facts.VERSION}
+            checks.append(_check("fact-check", selected == proof["selected"],
+                                 errors.FACT_CHECK_UNAVAILABLE if proof["selected"] is None else errors.FACT_DISAGREEMENT))
+        return checks
+
     def run(self) -> dict[str, Any]:
         pending = [self._criterion(c) for c in self.request["criteria"]]
+        opinions = self._second_opinions([c.criterion for c, r, _ in pending if r["status"] == "evaluated"])
+        extra = {c.id: self._corroborate(c, r, opinions) for c, r, _ in pending if r["status"] == "evaluated"}
         evaluated_at = self.clock()
         results = []
         manifests = []
         for compiled, result, output in pending:
             if result["status"] == "evaluated":
                 checks = self._postchecks(compiled, result["prediction"], evaluated_at)
+                checks.extend(extra[compiled.id])
                 result = self._result(compiled, "evaluated", result["prediction"], checks, result["provenance"], True)
                 prediction = result["prediction"]
                 accepted = (prediction is not None
@@ -346,13 +406,30 @@ def _profile(request: dict[str, Any], profiles: dict[str, Profile]) -> Profile:
     return profile
 
 
+def _peer(primary: Profile, profiles: dict[str, Profile], check_with: Optional[str]) -> Optional[Profile]:
+    if check_with is None:
+        return None
+    peer = profiles.get(check_with)
+    if peer is None or peer.execution_mode != "real" or primary.execution_mode != "real":
+        raise errors.RequestError(errors.INVALID_REQUEST, "Cross-checking requires two configured real profiles.")
+    if (primary.id == peer.id or primary.config == peer.config
+            or (primary.adapter_name == peer.adapter_name and primary.config.get("model") is not None
+                and primary.config["model"] == peer.config.get("model"))):
+        raise errors.RequestError(errors.INVALID_REQUEST, "Choose a different model for the second opinion.")
+    return peer
+
+
 def evaluate(request: dict[str, Any], profiles: dict[str, Profile], *,
-             clock: Callable[[], datetime] = utc_now) -> dict[str, Any]:
-    return Evaluation(request, _profile(request, profiles), clock=clock).run()
+             clock: Callable[[], datetime] = utc_now, check_with: Optional[str] = None,
+             verify_facts: bool = False) -> dict[str, Any]:
+    primary = _profile(request, profiles)
+    return Evaluation(request, primary, clock=clock, peer=_peer(primary, profiles, check_with),
+                      verify_facts=verify_facts).run()
 
 
 def evaluate_batch(requests: list[dict[str, Any]], profiles: dict[str, Profile], *,
-                   clock: Callable[[], datetime] = utc_now) -> list[dict[str, Any]]:
+                   clock: Callable[[], datetime] = utc_now, check_with: Optional[str] = None,
+                   verify_facts: bool = False) -> list[dict[str, Any]]:
     """Each request gets its own envelope, exactly as `evaluate` would return it.
 
     An adapter that can prefetch encodes every state first, in batches; per-request evaluation
@@ -360,11 +437,12 @@ def evaluate_batch(requests: list[dict[str, Any]], profiles: dict[str, Profile],
     """
     by_profile: dict[str, list[tuple[str, CompiledCriterion]]] = {}
     for req in requests:
-        _profile(req, profiles)
+        _peer(_profile(req, profiles), profiles, check_with)
         text = render_state(req["state"])
         by_profile.setdefault(req["profile_id"], []).extend((text, compile_criterion(c)) for c in req["criteria"])
     for pid, pairs in by_profile.items():
         prefetch = getattr(profiles[pid].adapter(), "prefetch", None)
         if prefetch:
             prefetch(pairs)
-    return [evaluate(req, profiles, clock=clock) for req in requests]
+    return [evaluate(req, profiles, clock=clock, check_with=check_with, verify_facts=verify_facts)
+            for req in requests]

@@ -43,6 +43,10 @@ uv run jjm --profiles examples/jev/profile.json evaluate --request examples/jev/
 
 Nineteen crates fall short of the required twenty. See why the threshold gets held while the cargo type passes in [the AutoTrust guide](docs/AUTOTRUST.md). The operator file controls where records go.
 
+### Catch a shared mistake
+
+Both judges missed that two counts capped at nine and ten cannot sum to twenty. Add `--verify-facts` for controlled time and quantity logs, or `--check-with plain` for a second opinion using a configured profile. [See the exact rules and examples](docs/CHECKS.md).
+
 ## Try a fitted judgment
 
 **Task:** assign “The settings screen closes itself as soon as it opens” to `billing` or `technical`, the two teams defined in the request.
