@@ -1,0 +1,24 @@
+{"id":"log-01","topic":"time","record":"Batch Seven occurred at 2026-04-01T16:00:00Z. Batch Eight occurred at 2026-04-01T16:00:00Z.","claim":"Batch Seven occurred before Batch Eight.","label":"contradicted"}
+{"id":"log-02","topic":"time","record":"Pickup occurred before Closing. Intake occurred before Closing.","claim":"Pickup occurred after Intake.","label":"not_observable"}
+{"id":"log-03","topic":"time","record":"Sorting occurred after Arrival. Loading occurred after Sorting.","claim":"Arrival occurred before Loading.","label":"supported"}
+{"id":"log-04","topic":"time","record":"Dispatch occurred at 2026-04-01T09:00:00+05:00. Filing occurred at 2026-04-01T09:00:00Z.","claim":"Filing occurred before Dispatch.","label":"contradicted"}
+{"id":"log-05","topic":"time","record":"Departure occurred at 2026-04-01T07:00:00-08:00. Arrival occurred at 2026-04-01T12:00:00-05:00.","claim":"Departure occurred before Arrival.","label":"supported"}
+{"id":"log-06","topic":"time","record":"Alarm occurred after Opening. Restart occurred after Opening.","claim":"Restart occurred before Alarm.","label":"not_observable"}
+{"id":"log-07","topic":"time","record":"Lockup occurred after Inspection. Delivery occurred before Inspection.","claim":"Delivery occurred after Lockup.","label":"contradicted"}
+{"id":"log-08","topic":"time","record":"Backup occurred before Launch. Reboot occurred after Backup. Launch occurred after Review.","claim":"Review occurred before Reboot.","label":"not_observable"}
+{"id":"log-09","topic":"time","record":"Scan occurred at 2026-04-02T00:01:00+02:00. Upload occurred at 2026-04-01T23:05:00Z.","claim":"Upload occurred after Scan.","label":"supported"}
+{"id":"log-10","topic":"time","record":"Checkin occurred at 2026-04-01T14:00:00Z. Boarding occurred after Checkin.","claim":"Boarding occurred at 2026-04-01T14:15:00Z.","label":"not_observable"}
+{"id":"log-11","topic":"time","record":"Weighing occurred at 2026-04-01T12:10:00Z. Sealing occurred before Weighing.","claim":"Sealing occurred at 2026-04-01T12:11:00Z.","label":"contradicted"}
+{"id":"log-12","topic":"time","record":"Drying occurred before Packing. Packing occurred at 2026-04-01T12:15:00Z. Collection occurred at 2026-04-01T12:16:00Z.","claim":"Drying occurred before Collection.","label":"supported"}
+{"id":"log-13","topic":"quantity","record":"East logged 7 crates. West logged 5 crates.","claim":"East and West together logged exactly 12 crates.","label":"supported"}
+{"id":"log-14","topic":"quantity","record":"Scale logged 0.300 kg.","claim":"Scale logged more than 0.30 kg.","label":"contradicted"}
+{"id":"log-15","topic":"quantity","record":"Van logged at least 14 boxes. Van logged at most 17 boxes.","claim":"Van logged exactly 16 boxes.","label":"not_observable"}
+{"id":"log-16","topic":"quantity","record":"Tank logged 0.10 L. Drum logged 0.20 L.","claim":"Tank and Drum together logged exactly 0.30 L.","label":"supported"}
+{"id":"log-17","topic":"quantity","record":"Depot logged 22 boxes.","claim":"Depot logged at least 22 kg.","label":"not_observable"}
+{"id":"log-18","topic":"quantity","record":"Dock logged 12 crates. Wharf logged 3 crates.","claim":"Dock and Wharf together logged exactly 12 crates.","label":"contradicted"}
+{"id":"log-19","topic":"quantity","record":"Press logged at most 9 sheets. Printer logged at most 10 sheets.","claim":"Press and Printer together logged at least 20 sheets.","label":"contradicted"}
+{"id":"log-20","topic":"quantity","record":"North logged at least 7 trips. South logged at least 5 trips.","claim":"North and South together logged at least 12 trips.","label":"supported"}
+{"id":"log-21","topic":"quantity","record":"Studio logged at most 20 frames.","claim":"Studio logged less than 20 frames.","label":"not_observable"}
+{"id":"log-22","topic":"quantity","record":"Freezer logged -2.5 C.","claim":"Freezer logged at most -2.5 C.","label":"supported"}
+{"id":"log-23","topic":"quantity","record":"Gauge logged 19.999 mm.","claim":"Gauge logged at least 20 mm.","label":"contradicted"}
+{"id":"log-24","topic":"quantity","record":"Hall logged 8 seats. Balcony logged at least 2 seats.","claim":"Hall and Balcony together logged exactly 10 seats.","label":"not_observable"}
