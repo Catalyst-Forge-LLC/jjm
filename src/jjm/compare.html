@@ -6,17 +6,23 @@
 <p id="lede"></p>
 </section>
 <section class="card" id="baseline" aria-label="JJM backend comparison before review" hidden>
-<table id="setups">
-<thead><tr><th scope="col">JJM configuration</th><th scope="col">Correct</th><th scope="col">Accuracy</th><th scope="col">vs. original</th></tr></thead>
-<tbody id="setupsBody"></tbody>
-</table>
+<div id="setups" role="list"></div>
 <div class="changes">
-<span id="netResult"></span>
-<button class="link" id="gains" aria-expanded="false" aria-controls="changedCases"></button>
-<button class="link" id="losses" aria-expanded="false" aria-controls="changedCases"></button>
+<h2>Which answers changed?</h2>
+<div class="change-picks">
+<button id="gains" aria-expanded="false" aria-controls="changedCases"></button>
+<button id="losses" aria-expanded="false" aria-controls="changedCases"></button>
 </div>
-<div id="changedCases" hidden></div>
+</div>
+<div id="changedCases" hidden>
+<div class="between">
+<span id="caseCount" aria-live="polite"></span>
+<div class="paging"><button id="priorChange" class="quiet">Previous</button><button id="nextChange" class="quiet">Next</button></div>
+</div>
+<article id="changeDetail" aria-live="polite"></article>
+</div>
 </section>
+<details id="analysis"><summary>Explore review settings and all cases</summary>
 <section class="card" id="policy" aria-labelledby="primaryScore" hidden>
 <h2 id="primaryScore"></h2>
 <p id="policyGuide"></p>
@@ -78,7 +84,8 @@
 <div class="pagination"><span id="showing" role="status"></span><div><button id="prev" class="quiet">Previous</button><button id="next" class="quiet">Next</button></div></div></div>
 <p class="note" id="privacy"></p>
 </section>
-<details class="card"><summary>Data &amp; method</summary><div id="explanation">
+</details>
+<details class="card" id="method"><summary>Data &amp; method</summary><div id="explanation">
 <p>Each CSV row contains one known answer and every model’s saved prediction and score. All supplied rows count, including duplicates. Use held-out examples. Errors are disagreements with the supplied answers. These results describe this sample.</p>
 <p>Rank 1 is the first case a model would send to review. The lowest scores go first. The file order breaks display ties only. A tie crossing the budget boundary stays outside the queue. The chart shows error counts left outside review at each whole percentage. Scores are rounded for display. Hover over a score for full precision. Review by itself makes no corrections. Scores from different systems need not use the same scale.</p>
 <p>A model can disagree with the other even when both are wrong. The two exclusive wins, shared errors and shared successes always add to the full case count. Changing filters only changes the case list. Export summary saves aggregates for the selected pair, including model and group names.</p>
@@ -132,49 +139,90 @@ function download(file,text,type){
 let backendComparison;
 function showBackends(){
   const base=models[data.baseline],current=models[0];
-  const delta=base.errors-current.errors;
-  const change=delta===0?'matched the original score':'got '+num(Math.abs(delta))+(delta>0?' more':' fewer')+
-    (Math.abs(delta)===1?' answer right':' answers right');
-  set('headline','JJM '+change+' with '+current.name+'.');
+  const before=n-base.errors,after=n-current.errors;
+  const first=pct(before/n),last=pct(after/n);
+  const headline=$('headline');
+  if(first===last){
+    set('headline','JJM scored '+first+' with both configurations.');
+  }else{
+    set('headline','JJM accuracy '+(after>before?'rose':'fell')+' from '+first+' to ');
+    add(headline,'em',last);
+    headline.append(' with '+current.name+'.');
+  }
   $('baseline').hidden=false;
-  const order=[base,...models.filter(m=>m!==base&&m!==current),current];
-  const setups=order.map(m=>{
-    const row=add($('setupsBody'),'tr');
-    const label=add(row,'th','JJM + '+m.name);
-    label.scope='row';
-    const correct=n-m.errors, net=base.errors-m.errors;
-    add(row,'td',num(correct)+' / '+num(n));
-    const accuracy=add(row,'td');
-    const meter=add(accuracy,'div',undefined,'setup-meter');
-    add(meter,'span').style.width=(100*correct/n)+'%';
-    add(accuracy,'span',pct(correct/n));
-    add(row,'td',m===base?'Original':(net>0?'+':'')+num(net));
-    return {name:m.name,correct,accuracy:correct/n,change:net};
+  document.querySelector('main').classList.add('upgrade');
+  const setups=[base,current].map((m,j)=>{
+    const correct=n-m.errors;
+    const row=add($('setups'),'div',undefined,'setup');
+    row.setAttribute('role','listitem');
+    const name=add(row,'div');
+    add(name,'span',j?'Upgrade':'Original','eyebrow');
+    add(name,'strong','JJM + '+m.name);
+    const meter=add(row,'div',undefined,'setup-meter');
+    meter.setAttribute('aria-hidden','true');
+    if(n<=40){
+      for(let k=0;k<n;k++)add(meter,'span',undefined,k<correct?'filled':'');
+    }else{
+      meter.classList.add('continuous');
+      add(meter,'span',undefined,'filled').style.width=(100*correct/n)+'%';
+    }
+    const score=add(row,'div',undefined,'score');
+    add(score,'b',pct(correct/n));
+    add(score,'span',num(correct)+' of '+num(n)+' correct');
+    return {name:m.name,correct,accuracy:correct/n,change:correct-before};
   });
   const gains=idx.filter(i=>base.results[i][0]!==rows[i][1] && current.results[i][0]===rows[i][1]);
   const losses=idx.filter(i=>base.results[i][0]===rows[i][1] && current.results[i][0]!==rows[i][1]);
   backendComparison={original:base.name,updated:current.name,setups,gains:gains.length,losses:losses.length};
-  set('netResult',num(n-base.errors)+' → '+num(n-current.errors)+' correct');
+  const holder=$('changedCases');
+  const names=new Map([['supported','Supported'],['contradicted','Contradicted'],['not_observable','Not enough evidence']]);
+  const readable=value=>names.get(value)??value;
+  let active=[],position=0;
+  function display(){
+    const i=active[position];
+    const [line,label,segment,text]=rows[i];
+    set('caseCount',num(position+1)+' of '+num(active.length)+(segment?' · '+segment:'')+
+      (data.includesText?'':' · CSV line '+num(line)));
+    $('priorChange').disabled=position===0;
+    $('nextChange').disabled=position===active.length-1;
+    const detail=$('changeDetail');
+    detail.replaceChildren();
+    if(data.includesText){
+      // The log trial stores "id / record Claim: … Check basis: …" in its message column.
+      // Keep arbitrary CSV messages intact and leave the full source in the case list.
+      const log=/^[\w-]+ \/ (.+) Claim: (.+) Check basis: [\w ]+\.$/.exec(text);
+      if(log){
+        add(detail,'div','Claim','eyebrow');
+        add(detail,'p',log[2],'claim');
+        add(detail,'p','Record · '+log[1],'observation');
+      }else add(detail,'p',text,'change-text');
+    }
+    const verdicts=add(detail,'div',undefined,'verdicts');
+    for(const m of [base,current]){
+      const answer=m.results[i][0], correct=answer===label;
+      const box=add(verdicts,'div',undefined,correct?'right':'wrong');
+      add(box,'span','JJM + '+m.name);
+      add(box,'strong',readable(answer));
+      add(box,'span',correct?'Correct':'Incorrect');
+    }
+  }
+  $('priorChange').onclick=()=>{position--;display();};
+  $('nextChange').onclick=()=>{position++;display();};
   for(const [key,items,title] of [['gains',gains,'newly correct'],['losses',losses,'newly wrong']]){
-    const button=$(key),holder=$('changedCases');
-    button.textContent=num(items.length)+' '+title+' ›';
+    const button=$(key);
+    button.textContent=num(items.length)+' '+title;
     button.disabled=!items.length;
     button.onclick=()=>{
       const open=button.getAttribute('aria-expanded')==='false';
       for(const id of ['gains','losses'])$(id).setAttribute('aria-expanded',String(open&&id===key));
       holder.hidden=!open;
-      holder.replaceChildren();
-      if(!open)return;
-      add(holder,'h3',base.name+' → '+current.name);
-      for(const i of items){
-        const article=add(holder,'article',undefined,'record');
-        const [line,label,,text]=rows[i];
-        add(article,'b','Case '+num(i+1)+' · CSV line '+num(line)+' · Known answer · '+label);
-        if(data.includesText)add(article,'p',text,'text');
-        add(article,'div',base.results[i][0]+' → '+current.results[i][0],'verdict-change');
-      }
+      if(open){active=items;position=0;display();}
     };
   }
+  const method=add($('explanation'),'p','The headline compares '+base.name+' with '+current.name+
+    ' on the same cases before review. It measures the complete configurations, including their instructions. The review settings simulate decisions using saved answers and leave these scores unchanged.');
+  $('explanation').prepend(method);
+  $('analysis').addEventListener('toggle',()=>{if($('analysis').open)draw();});
 }
 function updatePair() {
   pair=pick.map(i=>models[i]);
@@ -309,7 +357,7 @@ let experiment,policies,selection=3;
 function buildPolicies(){
   const [a,b]=pair;
   const primary=data.baseline?'JJM + '+a.name:a.name;
-  set('primaryScore','Review options for '+primary);
+  set('primaryScore','Simulate review for '+primary);
   set('policyGuide','Each row starts with the same '+num(n)+' answers ('+num(n-a.errors)+' correct). If a second opinion or a verifier disagrees, JJM holds the answer for review without changing it.');
   $('policies').replaceChildren();
   const combinations=['No extra checks',b.name+' as a second opinion','Verifier only',b.name+' + verifier'];
@@ -416,10 +464,11 @@ function listCases(next){
 }
 
 if(data.baseline)showBackends();
-const reportName=data.baseline?'Backend comparison':data.checks?'Decision checks':'Model comparison';
-document.title=(data.title?data.title+' · ':'')+reportName+' · JJM';
+else $('analysis').replaceWith(...Array.from($('analysis').children).slice(1));
+const reportName=data.baseline?'Accuracy report':data.checks?'Decision checks':'Model comparison';
+document.title=data.baseline?$('headline').textContent:(data.title?data.title+' · ':'')+reportName+' · JJM';
 document.querySelector('.identity span').textContent=reportName;
-set('subtitle',data.checks?(data.title||num(n)+' matched cases')+' · Saved results':
+set('subtitle',data.baseline?(data.title||num(n)+' matched cases'):data.checks?(data.title||num(n)+' matched cases')+' · Saved results':
     (data.title?data.title+' / ':'')+num(n)+' matched cases · '+models.length+' models');
 set('version',data.engine);
 set('hint','Rank 1 goes to review first. Filtering the list keeps both full queues intact.');

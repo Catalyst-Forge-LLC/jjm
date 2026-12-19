@@ -2,7 +2,7 @@
 
 [Interactive comparison](../site/static/log-checks.html) · [Frozen records and labels](../trials/log-cases.jsonl) · [Saved predictions and scores](../examples/log-comparison.csv) · [How the checks work](CHECKS.md)
 
-JJM got **four more answers right** with AutoTrust JEV than with its original default Qwen3-4B configuration on the same 24 synthetic claims. All three configurations ran through JJM.
+JJM accuracy rose from **62.5% to 79.2%** with AutoTrust JEV on the same 24 synthetic claims. The interactive report compares the two complete configurations. Both the model and the instructions changed. To separate those effects, the table below includes the intermediate wording test.
 
 | Configuration before checks | Time | Quantity | Correct | Accuracy |
 | --- | ---: | ---: | ---: | ---: |
@@ -14,7 +14,7 @@ The first two rows isolate the change in wording on one checkpoint. The last two
 
 ## What did the extra review buy?
 
-Here the primary answers come from JJM with AutoTrust JEV. The second opinion uses the plain Qwen3-4B profile. They disagreed eight times. They were both wrong three times, twice with the same answer.
+This development run used AutoTrust JEV as primary and the plain Qwen3-4B profile for a second opinion. The public report’s optional simulation instead compares the original and upgraded configurations. [Reproduce the development run](REPORT.md#measure-a-backend-change-before-adding-checks). They disagreed eight times. They were both wrong three times, twice with the same answer.
 
 | Required for JEV to pass | Held | JEV errors caught | Correct JEV answers held | Errors among passes |
 | --- | ---: | ---: | ---: | ---: |
@@ -46,5 +46,5 @@ To score again, first follow the [two-profile setup](CHECKS.md). Use a fresh out
 ```sh
 uv run --extra hf python trials/log_trial.py --profiles examples/jev/combined.json --out log-repeat.csv
 uv run --extra hf python trials/log_trial.py --profiles trials/assertion-profile.json --add-default log-repeat.csv --out log-all.csv
-uv run jjm report examples/log-comparison.csv --model "AutoTrust JEV" jev jev_gap --model "Qwen3-4B (plain)" plain plain_gap --model "Qwen3-4B (default)" default default_gap --jjm-baseline default --check-answer verifier --check-context "The original JJM setup used Qwen3-4B through AnyJev. Plain instructions added one correct answer. With those same instructions, AutoTrust JEV added three more. These scores exclude the time and quantity checks below." --slice topic --title "24 synthetic log claims" --include-text
+uv run jjm report examples/log-comparison.csv --model "AutoTrust JEV" jev jev_gap --model "Qwen3-4B" default default_gap --jjm-baseline default --check-answer verifier --check-context "Both versions judged the same 24 synthetic claims about event order and quantities. These scores come before any review." --slice topic --title "JJM backend upgrade" --include-text
 ```

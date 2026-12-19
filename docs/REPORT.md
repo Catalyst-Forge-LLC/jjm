@@ -103,12 +103,12 @@ Repeat `--model NAME PREDICTION SCORE` two or more times. Quote names with space
 [Open the offline log experiment](../site/static/log-checks.html) after downloading it, or regenerate it from the saved synthetic results.
 
 ```sh
-uv run jjm report examples/log-comparison.csv --model "AutoTrust JEV" jev jev_gap --model "Qwen3-4B (plain)" plain plain_gap --model "Qwen3-4B (default)" default default_gap --jjm-baseline default --check-answer verifier --check-context "The original JJM setup used Qwen3-4B through AnyJev. Plain instructions added one correct answer. With those same instructions, AutoTrust JEV added three more. These scores exclude the time and quantity checks below." --slice topic --title "24 synthetic log claims" --include-text
+uv run jjm report examples/log-comparison.csv --model "AutoTrust JEV" jev jev_gap --model "Qwen3-4B" default default_gap --jjm-baseline default --check-answer verifier --check-context "Both versions judged the same 24 synthetic claims about event order and quantities. These scores come before any review." --slice topic --title "JJM backend upgrade" --include-text
 ```
 
-The top table compares all three JJM configurations before review. Choose **7 newly correct** or **3 newly wrong** to inspect the differences between the original Qwen3-4B profile and AutoTrust JEV. The table stays fixed when you explore a different pair below.
+The report compares original JJM with JJM backed by AutoTrust JEV on the same 24 synthetic claims. Choose **7 newly correct** or **3 newly wrong** and use **Next** to inspect the claims, records and answers for both configurations.
 
-In **Review options**, select the Qwen3-4B second opinion, then open **Errors passed** to see where the judges agreed on a mistake. Select **Verifier only** and compare the number held with the last row, which requires both checks. Changing the primary in **Compare two configurations** replays these checks on another set of answers. Export summary includes the original comparison, all four scenarios and the selected option.
+**Explore review settings and all cases** opens a separate simulation. It uses the two displayed configurations, so the second opinion is the original Qwen3-4B setup. The [development trial](LOG-TRIAL.md) used different instructions for its second opinion. To reproduce that analysis, add `--model "Qwen3-4B (revised instructions)" plain plain_gap` directly after the AutoTrust model in the command above. The headline always compares the first model with the specified original. Review settings leave those scores unchanged.
 
 For your own JJM experiment, put the new configuration first with `--model`. Pass the original configuration's prediction column to `--jjm-baseline`. That column must belong to a later `--model`. The first two models form the initial pair for review. Only use this option for configurations run through JJM. Omit it for general comparisons.
 

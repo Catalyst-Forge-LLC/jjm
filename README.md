@@ -25,7 +25,7 @@ For your own UTF-8 CSV, use columns `message,label` and run `uv run --extra text
 
 ## What changed for JJM with AutoTrust JEV?
 
-[Compare JJM configurations on the same 24 synthetic claims](site/static/log-checks.html). The original Qwen3-4B setup through AnyJev got **15 of 24** right. Using plain instructions brought that to **16**. Switching to AutoTrust JEV with those instructions brought it to **19**. Explore the seven gains and three regressions against the original setup, then try the separate review checks. [See the method and limits](docs/LOG-TRIAL.md).
+[JJM accuracy rose from **62.5% to 79.2%**](site/static/log-checks.html) on 24 synthetic claims about timing and quantities. Compare the original Qwen3-4B setup with JJM backed by AutoTrust JEV. See the seven gains and three regressions, one claim at a time. [See the method and limits](docs/LOG-TRIAL.md).
 
 ## Compare models on the same cases
 
@@ -49,7 +49,7 @@ Nineteen crates fall short of the required twenty. See why the threshold gets he
 
 ### Catch a shared mistake
 
-Both judges missed that two counts capped at nine and ten cannot sum to twenty. [Try the interactive review experiment](site/static/log-checks.html) offline. On [24 deliberately constrained synthetic claims](docs/LOG-TRIAL.md), the local checks caught all five JEV errors with five holds. Requiring the second judge too doubled that queue.
+In the [second-opinion experiment](docs/LOG-TRIAL.md#what-did-the-extra-review-buy), two judges missed that counts capped at nine and ten cannot sum to twenty. The local rule caught that mistake. The [interactive report](site/static/log-checks.html) also lets you simulate review with the original and upgraded configurations.
 
 Add `--verify-facts` for controlled time and quantity logs, or `--check-with plain` for a second opinion using a configured profile. [See the exact rules and examples](docs/CHECKS.md).
 

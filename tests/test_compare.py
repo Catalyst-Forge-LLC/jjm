@@ -136,14 +136,17 @@ def test_log_replay_matches_the_frozen_keys():
 def test_example_log_html_is_current():
     args = build_parser().parse_args([
         "report", str(ROOT / "examples/log-comparison.csv"),
-        "--model", "AutoTrust JEV", "jev", "jev_gap", "--model", "Qwen3-4B (plain)", "plain", "plain_gap",
-        "--model", "Qwen3-4B (default)", "default", "default_gap", "--jjm-baseline", "default",
-        "--check-context", "The original JJM setup used Qwen3-4B through AnyJev. Plain instructions added "
-        "one correct answer. With those same instructions, AutoTrust JEV added three more. "
-        "These scores exclude the time and quantity checks below.",
-        "--check-answer", "verifier", "--slice", "topic", "--title", "24 synthetic log claims", "--include-text",
+        "--model", "AutoTrust JEV", "jev", "jev_gap", "--model", "Qwen3-4B", "default", "default_gap",
+        "--jjm-baseline", "default", "--check-answer", "verifier",
+        "--check-context", "Both versions judged the same 24 synthetic claims about event order and quantities. "
+        "These scores come before any review.",
+        "--slice", "topic", "--title", "JJM backend upgrade", "--include-text",
     ])
-    assert render(analyze(args)) == (ROOT / "site/static/log-checks.html").read_text(encoding="utf8")
+    data = analyze(args)
+    assert [m["name"] for m in data["models"]] == ["AutoTrust JEV", "Qwen3-4B"]
+    assert data["baseline"] == 1
+    assert [m["errors"] for m in data["models"]] == [5, 9]
+    assert render(data) == (ROOT / "site/static/log-checks.html").read_text(encoding="utf8")
 
 
 def test_report_context_is_optional_and_rendered_as_text(tmp_path):

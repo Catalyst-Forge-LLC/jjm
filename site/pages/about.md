@@ -64,17 +64,11 @@ uv run --extra text jjm report tickets.csv
 
 Open `tickets.jjm.html` beside your CSV. The report works offline and omits the original messages by default. It includes row numbers, labels and predictions, so keep it private. You can also [audit an existing model’s predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md) without training anything.
 
-## How JJM improves with AutoTrust JEV
+## JJM with AutoTrust JEV
 
-[See JJM with three backend configurations](/log-checks.html). On 24 synthetic claims about times and quantities, **JJM went from 15 correct answers to 19**. The original setup used Qwen3-4B through AnyJev. Plain wording brought it to 16. Using the same wording with AutoTrust JEV brought it to 19.
+[JJM accuracy rose from **62.5% to 79.2%**](/log-checks.html) on 24 synthetic claims about times and quantities. Compare the original Qwen3-4B setup with AutoTrust JEV and inspect the seven answers that became correct and the three that went the other way.
 
-Open **7 newly correct** and **3 newly wrong** to see what changed. The next table shows how many answers JJM would hold if you added a second opinion, exact checks or both. These counts describe this small test. [Read how we ran it](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/LOG-TRIAL.md).
-
-## Compare two models
-
-In an earlier [comparison on 90 fictional claims](/judges.html), standalone AutoTrust JEV got 88 right. JJM using the plain assertion profile on Qwen3-4B got 80. Choose **Both wrong** to see a case where the two systems agreed on a conclusion the records could not support. Move the budget to see when each would have asked for review.
-
-This small synthetic test uses model-generated and edited cases. [Read the method, results and limits](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/PAIRED.md) or [compare your own saved predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md#compare-models).
+[How we tested](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/LOG-TRIAL.md) · [Earlier 90-claim experiment](/judges.html) · [Compare your own saved predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md#compare-models)
 
 ## Replay a queue
 
