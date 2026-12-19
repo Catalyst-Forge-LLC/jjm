@@ -123,6 +123,9 @@ def test_log_replay_matches_the_frozen_keys():
         check = verify_facts({"content": case["record"], "evidence": []}, case["claim"])
         assert row["verifier"] == check["selected"]
     assert len(rows) == 24
+    assert [sum(r[k] == r["label"] for r in rows) for k in ("default", "plain", "jev")] == [15, 16, 19]
+    assert sum(r["default"] != r["label"] == r["jev"] for r in rows) == 7
+    assert sum(r["default"] == r["label"] != r["jev"] for r in rows) == 3
     for peer, rule, counts in [(False, False, (0, 5)), (True, False, (8, 2)),
                                (False, True, (5, 0)), (True, True, (10, 0))]:
         passed = [r for r in rows if (not peer or r["jev"] == r["plain"])
@@ -133,9 +136,11 @@ def test_log_replay_matches_the_frozen_keys():
 def test_example_log_html_is_current():
     args = build_parser().parse_args([
         "report", str(ROOT / "examples/log-comparison.csv"),
-        "--model", "AutoTrust JEV", "jev", "jev_gap", "--model", "Qwen3-4B", "plain", "plain_gap",
-        "--check-context", "In the original run, JJM used AutoTrust JEV as its primary backend and "
-        "Qwen3-4B via AnyJev for a second opinion. The verifier checked event order and quantities using exact rules.",
+        "--model", "AutoTrust JEV", "jev", "jev_gap", "--model", "Qwen3-4B (plain)", "plain", "plain_gap",
+        "--model", "Qwen3-4B (default)", "default", "default_gap", "--jjm-baseline", "default",
+        "--check-context", "The original JJM setup used Qwen3-4B through AnyJev. Plain instructions added "
+        "one correct answer. With those same instructions, AutoTrust JEV added three more. "
+        "These scores exclude the time and quantity checks below.",
         "--check-answer", "verifier", "--slice", "topic", "--title", "24 synthetic log claims", "--include-text",
     ])
     assert render(analyze(args)) == (ROOT / "site/static/log-checks.html").read_text(encoding="utf8")
@@ -149,3 +154,14 @@ def test_report_context_is_optional_and_rendered_as_text(tmp_path):
     assert "checkContext" not in inspect_data(tmp_path, *A, *B)
     with pytest.raises(errors.RequestError, match="--check-answer"):
         inspect_data(tmp_path, *A, *B, "--check-context", "No rule supplied")
+
+
+def test_jjm_baseline_requires_a_distinct_saved_configuration(tmp_path):
+    data = inspect_data(tmp_path, *A, *B, "--check-answer", "pred_c", "--jjm-baseline", "pred_b")
+    assert data["baseline"] == 1
+    assert "baseline" not in inspect_data(tmp_path, *A, *B, "--check-answer", "pred_c")
+    for key in ("pred_a", "gap_b", "actual", "missing"):
+        with pytest.raises(errors.RequestError, match="--jjm-baseline"):
+            inspect_data(tmp_path, *A, *B, "--check-answer", "pred_c", "--jjm-baseline", key)
+    with pytest.raises(errors.RequestError, match="--jjm-baseline"):
+        inspect_data(tmp_path, *A, *B, "--jjm-baseline", "pred_b")

@@ -98,15 +98,19 @@ Repeat `--model NAME PREDICTION SCORE` two or more times. Quote names with space
 * The CLI prints aggregate results for all pairs. The browser exports the selected pair and group counts. Neither export includes source text. Model names, labels and groups can still reveal sensitive information.
 * The [90-claim example](PAIRED.md) includes former model outputs, a frozen scoring protocol and known limitations. It tests only this particular exercise.
 
-### Test a second opinion and a verifier
+### Measure a backend change before adding checks
 
 [Open the offline log experiment](../site/static/log-checks.html) after downloading it, or regenerate it from the saved synthetic results.
 
 ```sh
-uv run jjm report examples/log-comparison.csv --model "AutoTrust JEV" jev jev_gap --model "Qwen3-4B" plain plain_gap --check-answer verifier --check-context "In the original run, JJM used AutoTrust JEV as its primary backend and Qwen3-4B via AnyJev for a second opinion. The verifier checked event order and quantities using exact rules." --slice topic --title "24 synthetic log claims" --include-text
+uv run jjm report examples/log-comparison.csv --model "AutoTrust JEV" jev jev_gap --model "Qwen3-4B (plain)" plain plain_gap --model "Qwen3-4B (default)" default default_gap --jjm-baseline default --check-answer verifier --check-context "The original JJM setup used Qwen3-4B through AnyJev. Plain instructions added one correct answer. With those same instructions, AutoTrust JEV added three more. These scores exclude the time and quantity checks below." --slice topic --title "24 synthetic log claims" --include-text
 ```
 
-Start with the four rows at the top. All four replay the same AutoTrust JEV answers through JJM. Choose **Second opinion only**, then open **Errors passed** to see the two mistakes both models made. Choose **Verifier only** and compare the number held for review with **Both checks**. The model scores below show the original answers. Change the primary there to replay the same checks on Qwen3-4B. Export summary includes all four scenarios and your selection.
+The top table compares all three JJM configurations before review. Choose **7 newly correct** or **3 newly wrong** to inspect the differences between the original Qwen3-4B profile and AutoTrust JEV. The table stays fixed when you explore a different pair below.
+
+In **Review options**, select the Qwen3-4B second opinion, then open **Errors passed** to see where the judges agreed on a mistake. Select **Verifier only** and compare the number held with the last row, which requires both checks. Changing the primary in **Compare two configurations** replays these checks on another set of answers. Export summary includes the original comparison, all four scenarios and the selected option.
+
+For your own JJM experiment, put the new configuration first with `--model`. Pass the original configuration's prediction column to `--jjm-baseline`. That column must belong to a later `--model`. The first two models form the initial pair for review. Only use this option for configurations run through JJM. Omit it for general comparisons.
 
 For your own CSV, `--check-answer COLUMN` takes one independently derived verdict per row in the same vocabulary as the predictions. A separate header is required. Never copy the answer key into this column or use a verifier that saw the labels. Use `--check-context` to describe the backends and the verifier in the report. The simulator holds the primary answer whenever an enabled check gives a different answer. It only uses the known label to count errors. It assumes complete judgments and omits unavailable checks, timeouts and other operational gates. The review budget below it measures a separate, score-ranked queue. HTML embeds the verifier's answers even with message text hidden.
 

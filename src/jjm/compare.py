@@ -20,7 +20,10 @@ def comparison(args, rows, columns):
             "curve": [{key: point[key] for key in ("review", "errors_in_review", "remaining_errors")}
                       for point in curve],
         })
+    baseline = next((i for i, (_, pred, _) in enumerate(args.model)
+                     if args.jjm_baseline and pred.casefold() == args.jjm_baseline.casefold()), None)
     return {
+        **({"baseline": baseline} if baseline is not None else {}),
         "engine": ENGINE_VERSION, "title": args.title, "budget": args.review_percent,
         **({"checkContext": args.check_context.strip()} if args.check_context else {}),
         **({"checks": [row.check_answer for row in rows]} if args.check_answer else {}),

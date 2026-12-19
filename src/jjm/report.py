@@ -79,6 +79,9 @@ def _score(value, line):
 
 
 def _read(args):
+    if args.jjm_baseline is not None and (not args.check_answer or not args.model or
+                                          args.jjm_baseline.casefold() not in {p.casefold() for _, p, _ in args.model[1:]}):
+        raise invalid("--jjm-baseline needs --check-answer and a prediction column from a later --model.")
     if args.check_context is not None and (not args.check_answer or not args.check_context.strip()):
         raise invalid("Supply --check-answer and a nonempty explanation with --check-context.")
     if args.model:

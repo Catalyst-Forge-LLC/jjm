@@ -5,6 +5,18 @@
 <h1 id="headline" aria-live="polite"></h1>
 <p id="lede"></p>
 </section>
+<section class="card" id="baseline" aria-label="JJM backend comparison before review" hidden>
+<table id="setups">
+<thead><tr><th scope="col">JJM configuration</th><th scope="col">Correct</th><th scope="col">Accuracy</th><th scope="col">vs. original</th></tr></thead>
+<tbody id="setupsBody"></tbody>
+</table>
+<div class="changes">
+<span id="netResult"></span>
+<button class="link" id="gains" aria-expanded="false" aria-controls="changedCases"></button>
+<button class="link" id="losses" aria-expanded="false" aria-controls="changedCases"></button>
+</div>
+<div id="changedCases" hidden></div>
+</section>
 <section class="card" id="policy" aria-labelledby="primaryScore" hidden>
 <h2 id="primaryScore"></h2>
 <p id="policyGuide"></p>
@@ -21,7 +33,7 @@
 </div>
 </div>
 </section>
-<div class="section-title" id="rawIntro" hidden><div><h2>Model answers before checks</h2><p id="rawSummary"></p></div></div>
+<div class="section-title" id="rawIntro" hidden><div><h2>Compare two configurations</h2><p id="rawSummary"></p></div></div>
 <section class="scores" aria-label="Choose a pair">
 <article class="card model c0">
 <div class="between"><label for="model0"><span class="letter">A</span><span id="role0">Model A</span></label><select id="model0"></select></div>
@@ -116,12 +128,60 @@ function download(file,text,type){
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 }
+// The opening comparison is fixed. Exploring a different pair below cannot change the measured baseline.
+let backendComparison;
+function showBackends(){
+  const base=models[data.baseline],current=models[0];
+  const delta=base.errors-current.errors;
+  const change=delta===0?'matched the original score':'got '+num(Math.abs(delta))+(delta>0?' more':' fewer')+
+    (Math.abs(delta)===1?' answer right':' answers right');
+  set('headline','JJM '+change+' with '+current.name+'.');
+  $('baseline').hidden=false;
+  const order=[base,...models.filter(m=>m!==base&&m!==current),current];
+  const setups=order.map(m=>{
+    const row=add($('setupsBody'),'tr');
+    const label=add(row,'th','JJM + '+m.name);
+    label.scope='row';
+    const correct=n-m.errors, net=base.errors-m.errors;
+    add(row,'td',num(correct)+' / '+num(n));
+    const accuracy=add(row,'td');
+    const meter=add(accuracy,'div',undefined,'setup-meter');
+    add(meter,'span').style.width=(100*correct/n)+'%';
+    add(accuracy,'span',pct(correct/n));
+    add(row,'td',m===base?'Original':(net>0?'+':'')+num(net));
+    return {name:m.name,correct,accuracy:correct/n,change:net};
+  });
+  const gains=idx.filter(i=>base.results[i][0]!==rows[i][1] && current.results[i][0]===rows[i][1]);
+  const losses=idx.filter(i=>base.results[i][0]===rows[i][1] && current.results[i][0]!==rows[i][1]);
+  backendComparison={original:base.name,updated:current.name,setups,gains:gains.length,losses:losses.length};
+  set('netResult',num(n-base.errors)+' → '+num(n-current.errors)+' correct');
+  for(const [key,items,title] of [['gains',gains,'newly correct'],['losses',losses,'newly wrong']]){
+    const button=$(key),holder=$('changedCases');
+    button.textContent=num(items.length)+' '+title+' ›';
+    button.disabled=!items.length;
+    button.onclick=()=>{
+      const open=button.getAttribute('aria-expanded')==='false';
+      for(const id of ['gains','losses'])$(id).setAttribute('aria-expanded',String(open&&id===key));
+      holder.hidden=!open;
+      holder.replaceChildren();
+      if(!open)return;
+      add(holder,'h3',base.name+' → '+current.name);
+      for(const i of items){
+        const article=add(holder,'article',undefined,'record');
+        const [line,label,,text]=rows[i];
+        add(article,'b','Case '+num(i+1)+' · CSV line '+num(line)+' · Known answer · '+label);
+        if(data.includesText)add(article,'p',text,'text');
+        add(article,'div',base.results[i][0]+' → '+current.results[i][0],'verdict-change');
+      }
+    };
+  }
+}
 function updatePair() {
   pair=pick.map(i=>models[i]);
   const [a,b]=pair;
   buckets=count(idx);
   const diff=Math.abs(a.errors-b.errors);
-  set('headline',data.checks ? 'What JJM adds to '+a.name : diff ? (a.errors<b.errors?a.name:b.name)+' got '+num(diff)+' more '+(diff===1?'case':'cases')+' right.' :
+  if(!data.baseline)set('headline',data.checks ? 'How JJM reviews '+a.name+' answers' : diff ? (a.errors<b.errors?a.name:b.name)+' got '+num(diff)+' more '+(diff===1?'case':'cases')+' right.' :
     'Both models got '+num(n-a.errors)+' right.');
   set(data.checks?'rawSummary':'lede',num(buckets.disagree)+' disagreements across '+num(n)+' cases. They gave the same wrong answer on '+num(buckets.sameError)+(buckets.sameError===1?' case.':' cases.'));
   $('legend').replaceChildren();
@@ -248,11 +308,13 @@ const escaped=i=>!hold(i)&&bad(0,i);
 let experiment,policies,selection=3;
 function buildPolicies(){
   const [a,b]=pair;
-  set('primaryScore',a.name+' got '+num(n-a.errors)+' of '+num(n)+' right.');
-  set('policyGuide','Each row replays the same answers. If a check disagrees, JJM holds the answer for review without changing it. Select a row to inspect the results.');
+  const primary=data.baseline?'JJM + '+a.name:a.name;
+  set('primaryScore','Review options for '+primary);
+  set('policyGuide','Each row starts with the same '+num(n)+' answers ('+num(n-a.errors)+' correct). If a second opinion or a verifier disagrees, JJM holds the answer for review without changing it.');
   $('policies').replaceChildren();
-  policies=['No checks','Second opinion only','Verifier only','Both checks'].map((name,k)=>{
-    const option={name,requireB:k===1||k===3,requireVerifier:k>=2};
+  const combinations=['No extra checks',b.name+' as a second opinion','Verifier only',b.name+' + verifier'];
+  policies=combinations.map((name,k)=>{
+    const option={primary:a.name,name,requireB:k===1||k===3,requireVerifier:k>=2};
     const held=fold(idx,i=>wouldHold(option,i));
     const errorsCaught=fold(idx,i=>wouldHold(option,i)&&bad(0,i));
     Object.assign(option,{held,passed:n-held,errorsCaught,correctHeld:held-errorsCaught,errorsPassed:a.errors-errorsCaught});
@@ -261,8 +323,10 @@ function buildPolicies(){
     const label=add(cell,'label');
     const radio=add(label,'input');
     radio.type='radio';radio.name='scenario';radio.value=k;
-    const text=add(label,'span',name);
-    if(k===1)add(text,'small',b.name);
+    if(data.baseline){
+      const text=add(label,'span',primary);
+      add(text,'small',name);
+    }else add(label,'span',name);
     for(const value of [option.passed,held,errorsCaught,option.errorsPassed])add(row,'td',num(value));
     radio.onchange=()=>{selection=k;updatePolicy();listCases(0);};
     row.onclick=e=>{if(!e.target.closest('label'))radio.click();};
@@ -351,7 +415,8 @@ function listCases(next){
   set('showing',visible.length?num(start+1)+'–'+num(end)+' of '+num(visible.length):'0 cases');
 }
 
-const reportName=data.checks?'Decision checks':'Model comparison';
+if(data.baseline)showBackends();
+const reportName=data.baseline?'Backend comparison':data.checks?'Decision checks':'Model comparison';
 document.title=(data.title?data.title+' · ':'')+reportName+' · JJM';
 document.querySelector('.identity span').textContent=reportName;
 set('subtitle',data.checks?(data.title||num(n)+' matched cases')+' · Saved results':
@@ -396,7 +461,7 @@ for(const button of $('presets').children)button.onclick=()=>updateBudget(parseI
 plot.onclick=e=>updateBudget(Math.round(100*(e.clientX-plot.getBoundingClientRect().left-left)/(plot.clientWidth-left-right)));
 $('print').onclick=()=>window.print();
 $('export').onclick=()=>download('jjm-comparison.json',JSON.stringify({
-  engine:data.engine,budgetPercent:budget(),paired:buckets,experiment,policies,
+  engine:data.engine,budgetPercent:budget(),paired:buckets,experiment,policies,backendComparison,
   models:pair.map((m,j)=>({name:m.name,errors:m.errors,accuracy:1-m.errors/n,...point(j)})),
   dimension:$('dimension').value==='1'?'category':'slice',groups
 },null,2),'application/json');

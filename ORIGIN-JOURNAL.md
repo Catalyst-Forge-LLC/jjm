@@ -39,3 +39,7 @@ The model that led the first comparison became a [JJM backend](docs/AUTOTRUST.md
 A press could produce at most nine sheets, a printer at most ten. Both models said there was too little information to tell whether they reached twenty. The exact counts were missing, but the ceiling was enough. The same thing happened with a question about event order.
 
 On the [24 log cases](docs/LOG-TRIAL.md), checking the bounds and the timeline caught all five primary errors. Adding a second model held five more cases, all correct. The [interactive comparison](site/static/log-checks.html) lets anyone turn each requirement off and see which cases move. The next question is what that kind of precision buys on records supplied by an actual operator, including the records our small grammar cannot read.
+
+## December 19, 2026 · What did the backend change for JJM?
+
+The first report compared two judges without showing where JJM started. We went back to the same 24 frozen claims and scored the original Qwen3-4B configuration. It got 15 right, the plain wording got 16, and AutoTrust JEV with that wording got 19. The [revised comparison](site/static/log-checks.html) shows the seven gains and three regressions behind that net improvement. The surprise was that the old setup got the nine-plus-ten ceiling right. What kinds of claims should still go to that earlier configuration?

@@ -23,6 +23,10 @@ Open `examples/bike-shop.jjm.html`. Move the review slider, click a category and
 
 For your own UTF-8 CSV, use columns `message,label` and run `uv run --extra text jjm report tickets.csv`. Messages stay out of the HTML unless you explicitly include them. The report contains row-level results. Keep it private. [Column mapping, time and group splits, saved predictions, and exports](docs/REPORT.md).
 
+## What changed for JJM with AutoTrust JEV?
+
+[Compare JJM configurations on the same 24 synthetic claims](site/static/log-checks.html). The original Qwen3-4B setup through AnyJev got **15 of 24** right. Using plain instructions brought that to **16**. Switching to AutoTrust JEV with those instructions brought it to **19**. Explore the seven gains and three regressions against the original setup, then try the separate review checks. [See the method and limits](docs/LOG-TRIAL.md).
+
 ## Compare models on the same cases
 
 How many decisions did only one system get right? How many errors are left if a person can inspect just one in ten? [Open the offline comparison](site/static/judges.html) after downloading the HTML, or regenerate it from saved scores without loading any models.
@@ -31,7 +35,7 @@ How many decisions did only one system get right? How many errors are left if a 
 uv run jjm report examples/paired.csv --model "JJM plain" plain plain_gap --model "AutoTrust JEV" jev jev_gap --model "JJM default" local local_gap --slice topic --title "90 synthetic claims" --include-text
 ~~~
 
-[AutoTrust JEV got 88 of 90 right](docs/PAIRED.md), the JJM plain profile got 80 and the JJM default got 74. Try **Both wrong**, then check where each system ranked that case for review. [Use your own predictions](docs/REPORT.md#compare-models).
+[Standalone AutoTrust JEV got 88 of 90 right](docs/PAIRED.md), the JJM plain profile got 80 and the JJM default got 74. Try **Both wrong**, then check where each system ranked that case for review. [Use your own predictions](docs/REPORT.md#compare-models).
 
 ## Use AutoTrust JEV through JJM
 

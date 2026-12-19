@@ -346,6 +346,8 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--margin", help="saved score column, 0 to 1, lowest first (requires --prediction)")
     report.add_argument("--model", nargs=3, action="append", metavar=("NAME", "PREDICTION", "SCORE"),
                         help="compare saved results on the same rows, repeat for each named model")
+    report.add_argument("--jjm-baseline", metavar="PREDICTION",
+                        help="compare the first JJM backend with the original backend's prediction column")
     report.add_argument("--check-context", help="briefly explain the models and verifier in a --check-answer report")
     report.add_argument("--check-answer", metavar="COLUMN",
                         help="independent verifier answers for simulating holds in a model comparison")

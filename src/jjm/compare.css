@@ -137,3 +137,56 @@
   .paired #rawIntro h2,.paired #budgetIntro h2{font-size:1.45rem}
 }
 @media print{.jump{display:none}#scenarios tr.selected th::after{content:" (selected)"}}
+
+#baseline{overflow:hidden;margin-bottom:24px}
+#setups th:first-child{width:39%}
+#setups th:nth-child(2){width:16%}
+#setups th:nth-child(3){width:28%}
+#setups td,#setups th{padding:14px 26px}
+#setups tbody th{font:600 1rem/1.4 "Segoe UI",system-ui,sans-serif;text-transform:none;letter-spacing:0;background:transparent}
+#setups tbody tr:last-child{background:#e3f1e9;color:#075542;font-weight:700}
+#setups tbody tr:last-child th{box-shadow:inset 4px 0 var(--a)}
+#setups td:nth-child(3){font-weight:600}
+#setups td:nth-child(3)>span{display:inline-block;width:4em}
+.setup-meter{display:inline-block;height:8px;background:#d8dfd7;width:calc(100% - 5em);border-radius:5px;overflow:hidden;text-align:left;vertical-align:middle}
+.setup-meter span{display:block;height:100%;background:#7a8a81}
+#setups tr:last-child .setup-meter span{background:var(--a)}
+.changes{display:flex;align-items:center;flex-wrap:wrap;gap:0 24px;padding:7px 26px}
+#netResult{font-weight:650}
+.changes button[aria-expanded=true]{text-decoration:underline}
+#losses{color:var(--b)}
+#changedCases{border-top:1px solid var(--rule);max-height:440px;overflow:auto}
+#changedCases h3{position:sticky;top:0;font-size:.93rem;margin:0;background:var(--paper);padding:10px 24px}
+#changedCases article{font-size:.9rem}
+.verdict-change{font:600 .9rem var(--mono)}
+#scenarios small{margin-top:2px}
+@media(max-width:940px){
+  #setups td,#setups th{padding:12px}
+  #setups th:nth-child(3){width:25%}
+  .changes{padding:5px 12px}
+}
+@media(max-width:680px){
+  #setups td,#setups th{padding:10px 4px;text-align:center}
+  #setups th:first-child{width:38%;text-align:left;padding-left:10px}
+  #setups th:nth-child(2){width:20%}
+  #setups th:nth-child(3){width:22%}
+  #setups thead th{font:600 .7rem/1.2 "Segoe UI",system-ui,sans-serif;text-transform:none;letter-spacing:0}
+  #setups tbody th,#setups td{font-size:.8rem}
+  #setups td:nth-child(3)>span{width:auto}
+  .setup-meter{display:none}
+  .changes{justify-content:space-between;gap:0 6px}
+  .changes button{font-size:.8rem}
+  #netResult{font-size:.86rem;flex-basis:100%;padding-top:6px}
+  #changedCases h3{padding:8px 14px}
+  #scenarios tbody th{font-size:.78rem}
+  #scenarios small{font-size:.93em}
+}
+@media print{#changedCases{display:none}}
+
+@media(max-width:620px){
+  #scenarios th:first-child{width:39%}
+  #scenarios th:nth-child(2){width:15%}
+  #scenarios th:nth-child(3){width:12%}
+  #scenarios thead th{padding-inline:2px}
+  #policy h2{text-wrap:balance}
+}
