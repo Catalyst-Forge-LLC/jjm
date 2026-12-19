@@ -5,34 +5,37 @@
 <h1 id="headline" aria-live="polite"></h1>
 <p id="lede"></p>
 </section>
+<section class="card" id="policy" aria-labelledby="primaryScore" hidden>
+<h2 id="primaryScore"></h2>
+<p id="policyGuide"></p>
+<table id="scenarios" aria-label="Four ways to review the same saved answers" aria-describedby="policyGuide">
+<thead><tr><th scope="col">JJM checks</th><th scope="col">Passed</th><th scope="col">Held</th><th scope="col">Errors caught</th><th scope="col">Errors passed</th></tr></thead>
+<tbody id="policies"></tbody></table>
+<div class="policy-detail">
+<p id="explainPolicy" aria-live="polite"></p>
+<div class="jump" aria-label="Inspect the selected option">
+<button id="heldRows" class="link">Held <span id="heldCount"></span> ›</button>
+<button id="caughtRows" class="link">Errors caught <span id="caughtCount"></span> ›</button>
+<button id="extraRows" class="link">Correct but held <span id="extraCount"></span> ›</button>
+<button id="escapedRows" class="link">Errors passed <span id="escapedCount"></span> ›</button>
+</div>
+</div>
+</section>
+<div class="section-title" id="rawIntro" hidden><div><h2>Model answers before checks</h2><p id="rawSummary"></p></div></div>
 <section class="scores" aria-label="Choose a pair">
 <article class="card model c0">
-<div class="between"><label for="model0"><span class="letter">A</span>Model A</label><select id="model0"></select></div>
+<div class="between"><label for="model0"><span class="letter">A</span><span id="role0">Model A</span></label><select id="model0"></select></div>
 <div class="metric"><b id="acc0"></b><div><span id="count0"></span><span id="wrong0"></span></div></div>
 <div class="meter"><span id="bar0"></span></div>
 </article>
 <article class="card model c1">
-<div class="between"><label for="model1"><span class="letter">B</span>Model B</label><select id="model1"></select></div>
+<div class="between"><label for="model1"><span class="letter">B</span><span id="role1">Model B</span></label><select id="model1"></select></div>
 <div class="metric"><b id="acc1"></b><div><span id="count1"></span><span id="wrong1"></span></div></div>
 <div class="meter"><span id="bar1"></span></div>
 </article>
 </section>
 <div id="splits" aria-label="Jump to cases"></div>
-<section class="card" id="policy" aria-label="Simulate review checks" hidden>
-<div class="policy-top">
-<div><div class="eyebrow">Review experiment</div><h2 class="title">When should A hold a decision?</h2></div>
-<div class="switches">
-<label><input type="checkbox" id="checkPeer" checked>Require B to agree</label>
-<label><input type="checkbox" id="checkRule" checked>Require verifier to agree</label>
-</div></div>
-<div class="policy-stats" aria-live="polite">
-<button id="heldRows"><b id="heldCount"></b>Held for review ›</button>
-<button id="caughtRows"><b id="caughtCount"></b>Errors caught ›</button>
-<button id="extraRows"><b id="extraCount"></b>Correct but held ›</button>
-<button id="escapedRows"><b id="escapedCount"></b>Errors passed ›</button>
-</div>
-<p class="note" id="explainPolicy"></p>
-</section>
+<div class="section-title" id="budgetIntro" hidden><div><h2>Review by score</h2><p>This separate experiment sends each model’s lowest scores to review. Moving the budget leaves the checks above unchanged.</p></div></div>
 <section class="instrument card" aria-label="Compare review queues">
 <div class="settings">
 <div class="between"><label class="title" for="budget">Review budget</label><button class="link" id="reset">Reset</button></div>
@@ -118,9 +121,9 @@ function updatePair() {
   const [a,b]=pair;
   buckets=count(idx);
   const diff=Math.abs(a.errors-b.errors);
-  set('headline',diff ? (a.errors<b.errors?a.name:b.name)+' got '+num(diff)+' more '+(diff===1?'case':'cases')+' right.' :
+  set('headline',data.checks ? 'What JJM adds to '+a.name : diff ? (a.errors<b.errors?a.name:b.name)+' got '+num(diff)+' more '+(diff===1?'case':'cases')+' right.' :
     'Both models got '+num(n-a.errors)+' right.');
-  set('lede',num(buckets.disagree)+' disagreements across '+num(n)+' cases. They gave the same wrong answer on '+num(buckets.sameError)+(buckets.sameError===1?' case.':' cases.'));
+  set(data.checks?'rawSummary':'lede',num(buckets.disagree)+' disagreements across '+num(n)+' cases. They gave the same wrong answer on '+num(buckets.sameError)+(buckets.sameError===1?' case.':' cases.'));
   $('legend').replaceChildren();
   pair.forEach((m,j)=>{
     const select=$('model'+j);
@@ -139,7 +142,7 @@ function updatePair() {
     button.onclick=()=>inspect(k,'all');
   }
   groupTable();
-  updatePolicy();
+  if(data.checks)buildPolicies();
   updateBudget(budget());
 }
 function updateBudget(value){
@@ -235,23 +238,58 @@ function inspect(filter,group){
   $('caseTitle').focus({preventScroll:true});
   $('cases').scrollIntoView();
 }
-const hold=i=>($('checkPeer').checked && different(i)) ||
-  ($('checkRule').checked && pair[0].results[i][0]!==data.checks[i]);
+// Hold decisions use saved predictions only. Labels enter when we count errors.
+const ruleDiffers=i=>pair[0].results[i][0]!==data.checks[i];
+const wouldHold=(option,i)=>(option.requireB&&different(i))||(option.requireVerifier&&ruleDiffers(i));
+const hold=i=>wouldHold(experiment,i);
 const caught=i=>hold(i)&&bad(0,i);
 const extra=i=>hold(i)&&!bad(0,i);
 const escaped=i=>!hold(i)&&bad(0,i);
-let experiment;
+let experiment,policies,selection=3;
+function buildPolicies(){
+  const [a,b]=pair;
+  set('primaryScore',a.name+' got '+num(n-a.errors)+' of '+num(n)+' right.');
+  set('policyGuide','Each row replays the same answers. If a check disagrees, JJM holds the answer for review without changing it. Select a row to inspect the results.');
+  $('policies').replaceChildren();
+  policies=['No checks','Second opinion only','Verifier only','Both checks'].map((name,k)=>{
+    const option={name,requireB:k===1||k===3,requireVerifier:k>=2};
+    const held=fold(idx,i=>wouldHold(option,i));
+    const errorsCaught=fold(idx,i=>wouldHold(option,i)&&bad(0,i));
+    Object.assign(option,{held,passed:n-held,errorsCaught,correctHeld:held-errorsCaught,errorsPassed:a.errors-errorsCaught});
+    const row=add($('policies'),'tr');
+    const cell=add(row,'th');cell.scope='row';
+    const label=add(cell,'label');
+    const radio=add(label,'input');
+    radio.type='radio';radio.name='scenario';radio.value=k;
+    const text=add(label,'span',name);
+    if(k===1)add(text,'small',b.name);
+    for(const value of [option.passed,held,errorsCaught,option.errorsPassed])add(row,'td',num(value));
+    radio.onchange=()=>{selection=k;updatePolicy();listCases(0);};
+    row.onclick=e=>{if(!e.target.closest('label'))radio.click();};
+    return option;
+  });
+  updatePolicy();
+}
 function updatePolicy(){
-  if(!data.checks)return;
-  const held=fold(idx,hold), errorsCaught=fold(idx,caught);
-  experiment={requireB:$('checkPeer').checked,requireVerifier:$('checkRule').checked,
-    held,errorsCaught,correctHeld:held-errorsCaught,errorsPassed:pair[0].errors-errorsCaught};
-  set('heldCount',num(held)+' / '+num(n));
-  set('caughtCount',num(errorsCaught)+' / '+num(pair[0].errors));
-  set('extraCount',num(experiment.correctHeld));
-  set('escapedCount',num(experiment.errorsPassed));
-  set('explainPolicy',pair[0].name+' would pass '+num(n-held)+' of '+num(n)+
-    ' decisions. This simulation compares saved answers only. The review budget below is a separate experiment.');
+  experiment=policies[selection];
+  Array.from($('policies').rows).forEach((row,k)=>{
+    row.querySelector('input').checked=selection===k;
+    row.classList.toggle('selected',selection===k);
+  });
+  const stats={held:experiment.held,caught:experiment.errorsCaught,extra:experiment.correctHeld,escaped:experiment.errorsPassed};
+  for(const [key,value] of Object.entries(stats))set(key+'Count','('+num(value)+')');
+  const other=policies.filter(p=>p.held<experiment.held&&p.errorsCaught===experiment.errorsCaught)
+                      .sort((a,b)=>a.held-b.held)[0];
+  const fewer=other?experiment.held-other.held:0;
+  const total=pair[0].errors;
+  const flagged=total===experiment.errorsCaught?(total===1?'the only error':'all '+num(total)+' errors'):
+    num(experiment.errorsCaught)+' of '+num(total)+(total===1?' error':' errors');
+  const result=total ? 'JJM flagged '+flagged+
+    ' and held '+num(experiment.correctHeld)+' correct '+(experiment.correctHeld===1?'answer.':'answers.') :
+    'All answers were correct. JJM held '+num(experiment.held)+' for review.';
+  const alternative=other&&['Skipping both checks','The second opinion alone','The verifier alone'][policies.indexOf(other)];
+  set('explainPolicy',result+(other?' '+alternative+' would flag the same number of errors with '+num(fewer)+
+    (fewer===1?' fewer review.':' fewer reviews.'):''));
 }
 const filters={
   ...(data.checks?{held:['Held for review',hold],caught:['Errors caught',caught],
@@ -288,7 +326,14 @@ function listCases(next){
     add(meta,'span','Case '+(i+1)+' · CSV line '+line);
     if(segment)add(meta,'span',segment);
     add(meta,'b','Known answer · '+label);
-    if(data.checks)add(meta,'span','Verifier · '+data.checks[i]+' / A would '+(hold(i)?'hold':'pass'));
+    if(data.checks){
+      const reasons=[];
+      if(experiment.requireB&&different(i))reasons.push('second opinion');
+      if(experiment.requireVerifier&&ruleDiffers(i))reasons.push('verifier');
+      add(meta,'span','Verifier · '+data.checks[i]);
+      add(item,'p',experiment.name+' · '+(reasons.length?'JJM would hold this answer. The '+reasons.join(' and ')+
+        (reasons.length===2?' disagree':' disagrees')+' with '+pair[0].name+'.':'JJM would pass this answer.'),'case-gate');
+    }
     if(data.includesText)add(item,'p',text,'text');
     const choices=add(item,'div',undefined,'choices');
     pair.forEach((m,j)=>{
@@ -296,7 +341,7 @@ function listCases(next){
       const box=add(choices,'div',undefined,'c'+j);
       add(box,'b','AB'[j]+' · '+m.name);
       add(box,'div',guess+' · '+(bad(j,i)?'Wrong':'Correct'));
-      const note=add(box,'span','Score '+displayScore(gap)+' · Rank '+num(ranks[pick[j]][i])+' of '+num(n)+' · '+(queues[j].has(i)?'In review':'Outside review'));
+      const note=add(box,'span','Score '+displayScore(gap)+' · Rank '+num(ranks[pick[j]][i])+' of '+num(n)+' · '+(data.checks?'Score queue · ':'')+(queues[j].has(i)?'In review':'Outside review'));
       note.title='Full score '+gap;
     });
   });
@@ -306,15 +351,20 @@ function listCases(next){
   set('showing',visible.length?num(start+1)+'–'+num(end)+' of '+num(visible.length):'0 cases');
 }
 
-document.title=(data.title?data.title+' · ':'')+'Model comparison · JJM';
-document.querySelector('.identity span').textContent='Model comparison';
-set('subtitle',(data.title?data.title+' / ':'')+num(n)+' matched cases · '+models.length+' models');
+const reportName=data.checks?'Decision checks':'Model comparison';
+document.title=(data.title?data.title+' · ':'')+reportName+' · JJM';
+document.querySelector('.identity span').textContent=reportName;
+set('subtitle',data.checks?(data.title||num(n)+' matched cases')+' · Saved results':
+    (data.title?data.title+' / ':'')+num(n)+' matched cases · '+models.length+' models');
 set('version',data.engine);
 set('hint','Rank 1 goes to review first. Filtering the list keeps both full queues intact.');
 set('privacy',(data.includesText?'This file contains the original messages. ':'Original messages are omitted. ')+'The filtered CSV contains only line numbers from the source file.');
 if(data.checks){
-  $('policy').hidden=false;
-  $('checkPeer').onchange=$('checkRule').onchange=()=>{updatePolicy();listCases(0);};
+  for(const id of ['policy','rawIntro','budgetIntro'])$(id).hidden=false;
+  set('lede',data.checkContext||'Compare the same saved predictions with a second opinion, an independent verifier or both.');
+  set('role0','Primary');
+  set('role1','Second opinion');
+  set('hint','The selected checks determine holds. Ranks refer to the separate review budget.');
   for(const key of ['held','caught','extra','escaped']){
     $(key+'Rows').onclick=()=>inspect(key,'all');
   }
@@ -346,7 +396,7 @@ for(const button of $('presets').children)button.onclick=()=>updateBudget(parseI
 plot.onclick=e=>updateBudget(Math.round(100*(e.clientX-plot.getBoundingClientRect().left-left)/(plot.clientWidth-left-right)));
 $('print').onclick=()=>window.print();
 $('export').onclick=()=>download('jjm-comparison.json',JSON.stringify({
-  engine:data.engine,budgetPercent:budget(),paired:buckets,experiment,
+  engine:data.engine,budgetPercent:budget(),paired:buckets,experiment,policies,
   models:pair.map((m,j)=>({name:m.name,errors:m.errors,accuracy:1-m.errors/n,...point(j)})),
   dimension:$('dimension').value==='1'?'category':'slice',groups
 },null,2),'application/json');

@@ -289,25 +289,49 @@ body{background:white}.wrap{width:100%}.actions,.presets,input,.link#reset,.filt
 }
 @media print{.paired #cases,.paired button,#cost,.paired #splits{display:none}.paired .model select{appearance:none;border:none}.paired .card{box-shadow:none}}
 
-#policy{padding:22px 26px;margin-bottom:24px}
-.policy-top,.switches{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.policy-top{justify-content:space-between}
-.policy-top h2{margin:4px 0}
-.switches label{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:.9rem;font-weight:600;padding:7px}
-.switches input{width:18px;height:18px;accent-color:var(--a);margin:0}
-.policy-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}
-.policy-stats button{display:block;text-align:left;border:1px solid var(--rule);background:var(--paper);color:var(--ink2);font-size:.9rem;padding:12px 15px}
-.policy-stats button:hover{border-color:var(--a)}
-.policy-stats b{display:block;font:500 1.9rem/1.2 var(--serif);margin-bottom:3px}
-#caughtRows{color:var(--a);background:#e1f1eb}
-#escapedRows{color:var(--b);background:#fae9dc}
-#policy p{margin:0}
-@media(max-width:760px){
-  #policy{padding:16px}
-  .switches{gap:0}
-  .policy-stats{grid-template-columns:1fr 1fr}
-  .policy-stats button{font-size:.83rem;padding:10px}
+#rawIntro[hidden],#budgetIntro[hidden]{display:none}
+#policy{overflow:hidden}
+#policy h2{font-size:1.6rem;margin:22px 26px 6px}
+#policyGuide{font-size:.94rem;color:var(--mute);margin:0 26px 18px;text-wrap:pretty}
+#scenarios th,#scenarios td{padding:12px 26px}
+#scenarios th:first-child{width:32%}
+#scenarios tbody th{font:600 .97rem/1.3 "Segoe UI",system-ui,sans-serif;text-transform:none;letter-spacing:0;background:transparent}
+#scenarios label{display:flex;align-items:center;gap:12px;cursor:pointer}
+#scenarios small{display:block;color:var(--mute);font-weight:400;font-size:.85em}
+#scenarios input{accent-color:var(--a);margin:0;width:17px;height:17px;flex:none;cursor:pointer}
+#scenarios tbody tr{cursor:pointer}
+#scenarios tbody tr:hover{background:var(--paper)}
+#scenarios td{font:500 1.13rem "Segoe UI",system-ui,sans-serif}
+#scenarios td:last-child{color:var(--b);font-weight:600}
+#scenarios tr.selected{background:#e3f1e9}
+#scenarios tr.selected th{box-shadow:inset 4px 0 var(--a)}
+#scenarios tr.selected th,#scenarios tr.selected td{color:#075542}
+.policy-detail{padding:16px 26px 10px}
+#explainPolicy{font-size:.98rem;font-weight:600;text-wrap:pretty}
+.jump{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:4px}
+.jump button{font-size:.87rem;padding-inline:0}
+.case-gate{color:var(--a);font-size:.92rem;font-weight:600;margin-top:10px}
+@media(max-width:820px){
+  #scenarios th,#scenarios td{padding:12px}
+  #scenarios th:first-child{width:30%}
 }
+@media(max-width:620px){
+  #policy h2{font-size:1.22rem;margin:16px 14px 6px}
+  #policyGuide{font-size:.85rem;margin:0 14px 14px}
+  #scenarios th,#scenarios td{padding:10px 4px;text-align:center}
+  #scenarios th:first-child{width:34%;text-align:left;padding-left:10px}
+  #scenarios thead th{font:600 .71rem/1.2 "Segoe UI",system-ui,sans-serif;text-transform:none;letter-spacing:0}
+  #scenarios tbody th{font-size:.8rem}
+  #scenarios td{font-size:1rem}
+  #scenarios label{gap:6px}
+  #scenarios input{width:14px;height:14px}
+  .policy-detail{padding:12px 14px 8px}
+  #explainPolicy{font-size:.88rem}
+  .jump{display:grid;grid-template-columns:1fr 1fr;column-gap:6px}
+  .jump button{font-size:.78rem;text-align:left}
+  .paired #rawIntro h2,.paired #budgetIntro h2{font-size:1.45rem}
+}
+@media print{.jump{display:none}#scenarios tr.selected th::after{content:" (selected)"}}
 </style>
 </head>
 <body>
@@ -340,34 +364,37 @@ body{background:white}.wrap{width:100%}.actions,.presets,input,.link#reset,.filt
 <h1 id="headline" aria-live="polite"></h1>
 <p id="lede"></p>
 </section>
+<section class="card" id="policy" aria-labelledby="primaryScore" hidden>
+<h2 id="primaryScore"></h2>
+<p id="policyGuide"></p>
+<table id="scenarios" aria-label="Four ways to review the same saved answers" aria-describedby="policyGuide">
+<thead><tr><th scope="col">JJM checks</th><th scope="col">Passed</th><th scope="col">Held</th><th scope="col">Errors caught</th><th scope="col">Errors passed</th></tr></thead>
+<tbody id="policies"></tbody></table>
+<div class="policy-detail">
+<p id="explainPolicy" aria-live="polite"></p>
+<div class="jump" aria-label="Inspect the selected option">
+<button id="heldRows" class="link">Held <span id="heldCount"></span> ›</button>
+<button id="caughtRows" class="link">Errors caught <span id="caughtCount"></span> ›</button>
+<button id="extraRows" class="link">Correct but held <span id="extraCount"></span> ›</button>
+<button id="escapedRows" class="link">Errors passed <span id="escapedCount"></span> ›</button>
+</div>
+</div>
+</section>
+<div class="section-title" id="rawIntro" hidden><div><h2>Model answers before checks</h2><p id="rawSummary"></p></div></div>
 <section class="scores" aria-label="Choose a pair">
 <article class="card model c0">
-<div class="between"><label for="model0"><span class="letter">A</span>Model A</label><select id="model0"></select></div>
+<div class="between"><label for="model0"><span class="letter">A</span><span id="role0">Model A</span></label><select id="model0"></select></div>
 <div class="metric"><b id="acc0"></b><div><span id="count0"></span><span id="wrong0"></span></div></div>
 <div class="meter"><span id="bar0"></span></div>
 </article>
 <article class="card model c1">
-<div class="between"><label for="model1"><span class="letter">B</span>Model B</label><select id="model1"></select></div>
+<div class="between"><label for="model1"><span class="letter">B</span><span id="role1">Model B</span></label><select id="model1"></select></div>
 <div class="metric"><b id="acc1"></b><div><span id="count1"></span><span id="wrong1"></span></div></div>
 <div class="meter"><span id="bar1"></span></div>
 </article>
 </section>
 <div id="splits" aria-label="Jump to cases"></div>
-<section class="card" id="policy" aria-label="Simulate review checks" hidden>
-<div class="policy-top">
-<div><div class="eyebrow">Review experiment</div><h2 class="title">When should A hold a decision?</h2></div>
-<div class="switches">
-<label><input type="checkbox" id="checkPeer" checked>Require B to agree</label>
-<label><input type="checkbox" id="checkRule" checked>Require verifier to agree</label>
-</div></div>
-<div class="policy-stats" aria-live="polite">
-<button id="heldRows"><b id="heldCount"></b>Held for review ›</button>
-<button id="caughtRows"><b id="caughtCount"></b>Errors caught ›</button>
-<button id="extraRows"><b id="extraCount"></b>Correct but held ›</button>
-<button id="escapedRows"><b id="escapedCount"></b>Errors passed ›</button>
-</div>
-<p class="note" id="explainPolicy"></p>
-</section>
+<div class="section-title" id="budgetIntro" hidden><div><h2>Review by score</h2><p>This separate experiment sends each model’s lowest scores to review. Moving the budget leaves the checks above unchanged.</p></div></div>
 <section class="instrument card" aria-label="Compare review queues">
 <div class="settings">
 <div class="between"><label class="title" for="budget">Review budget</label><button class="link" id="reset">Reset</button></div>
@@ -404,7 +431,7 @@ body{background:white}.wrap{width:100%}.actions,.presets,input,.link#reset,.filt
 <p>A model can disagree with the other even when both are wrong. The two exclusive wins, shared errors and shared successes always add to the full case count. Changing filters only changes the case list. Export summary saves aggregates for the selected pair, including model and group names.</p>
 </div></details>
 <footer><span id="version"></span><span>Offline · No external services</span></footer></main>
-<script type="application/json" id="data">{"engine":"jjm-engine 0.1.0.dev0","title":"24 synthetic log claims","budget":10,"checks":["contradicted","not_observable","supported","contradicted","supported","not_observable","contradicted","not_observable","supported","not_observable","contradicted","supported","supported","contradicted","not_observable","supported","not_observable","contradicted","contradicted","supported","not_observable","supported","contradicted","not_observable"],"columns":{"label":"label","text":"message","prediction_0":"jev","score_0":"jev_gap","prediction_1":"plain","score_1":"plain_gap","slice":"topic","check_answer":"verifier"},"includesText":true,"models":[{"name":"AutoTrust JEV","results":[["not_observable",0.20333416665664145],["not_observable",0.6658959358108224],["supported",0.9205446354382303],["contradicted",0.24135284561325476],["supported",0.2944538492734468],["contradicted",0.3927331740057176],["contradicted",0.862364332586113],["not_observable",0.029493040172378637],["contradicted",0.508755805554377],["not_observable",0.9960963631406939],["not_observable",0.07576281479938918],["supported",0.9665865200700661],["supported",0.7328249430369483],["contradicted",0.815322115015942],["not_observable",0.9813010852582723],["supported",0.9700286276915127],["not_observable",0.8372414822432472],["contradicted",0.5417570300019023],["not_observable",0.02407599953124906],["supported",0.736186444755172],["not_observable",0.7243306102551585],["supported",0.7377379040873043],["contradicted",0.7630378166854821],["not_observable",0.7895209636336522]],"order":[18,7,10,0,3,4,5,8,17,1,20,12,19,21,22,23,13,16,6,2,11,15,14,9],"errors":5,"curve":[{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":24,"errors_in_review":5,"remaining_errors":0}]},{"name":"JJM plain","results":[["supported",0.9999999517868299],["contradicted",0.999949293689483],["supported",0.9999999999300052],["contradicted",0.9918595068658652],["supported",0.9999999982682458],["contradicted",0.9999998832168836],["contradicted",0.9885776230468548],["supported",0.9999999297500802],["supported",0.9999954773743357],["not_observable",0.9994773909837383],["contradicted",0.8889014707262503],["supported",0.9999999986513081],["supported",0.9999999999458348],["supported",0.9501510635762733],["not_observable",0.999477551138496],["supported",0.9999999999861509],["not_observable",0.9999999429559348],["supported",0.2834163987200247],["not_observable",0.7944317666276914],["supported",0.9999999296762355],["contradicted",0.999890978341409],["supported",0.9999999997606097],["contradicted",0.8232000557157322],["not_observable",0.9706924936181376]],"order":[17,18,22,10,13,23,6,3,9,14,20,1,8,5,19,7,16,0,4,11,21,2,12,15],"errors":8,"curve":[{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":24,"errors_in_review":8,"remaining_errors":0}]}],"rows":[[2,"contradicted","time","log-01 / Batch Seven occurred at 2026-04-01T16:00:00Z. Batch Eight occurred at 2026-04-01T16:00:00Z. Claim: Batch Seven occurred before Batch Eight. Check basis: same instant."],[3,"not_observable","time","log-02 / Pickup occurred before Closing. Intake occurred before Closing. Claim: Pickup occurred after Intake. Check basis: order not established."],[4,"supported","time","log-03 / Sorting occurred after Arrival. Loading occurred after Sorting. Claim: Arrival occurred before Loading. Check basis: order established."],[5,"contradicted","time","log-04 / Dispatch occurred at 2026-04-01T09:00:00+05:00. Filing occurred at 2026-04-01T09:00:00Z. Claim: Filing occurred before Dispatch. Check basis: reverse order."],[6,"supported","time","log-05 / Departure occurred at 2026-04-01T07:00:00-08:00. Arrival occurred at 2026-04-01T12:00:00-05:00. Claim: Departure occurred before Arrival. Check basis: order established."],[7,"not_observable","time","log-06 / Alarm occurred after Opening. Restart occurred after Opening. Claim: Restart occurred before Alarm. Check basis: order not established."],[8,"contradicted","time","log-07 / Lockup occurred after Inspection. Delivery occurred before Inspection. Claim: Delivery occurred after Lockup. Check basis: reverse order."],[9,"not_observable","time","log-08 / Backup occurred before Launch. Reboot occurred after Backup. Launch occurred after Review. Claim: Review occurred before Reboot. Check basis: order not established."],[10,"supported","time","log-09 / Scan occurred at 2026-04-02T00:01:00+02:00. Upload occurred at 2026-04-01T23:05:00Z. Claim: Upload occurred after Scan. Check basis: order established."],[11,"not_observable","time","log-10 / Checkin occurred at 2026-04-01T14:00:00Z. Boarding occurred after Checkin. Claim: Boarding occurred at 2026-04-01T14:15:00Z. Check basis: time not fixed."],[12,"contradicted","time","log-11 / Weighing occurred at 2026-04-01T12:10:00Z. Sealing occurred before Weighing. Claim: Sealing occurred at 2026-04-01T12:11:00Z. Check basis: outside time bounds."],[13,"supported","time","log-12 / Drying occurred before Packing. Packing occurred at 2026-04-01T12:15:00Z. Collection occurred at 2026-04-01T12:16:00Z. Claim: Drying occurred before Collection. Check basis: order established."],[14,"supported","quantity","log-13 / East logged 7 crates. West logged 5 crates. Claim: East and West together logged exactly 12 crates. Check basis: exact amount."],[15,"contradicted","quantity","log-14 / Scale logged 0.300 kg. Claim: Scale logged more than 0.30 kg. Check basis: exact amount."],[16,"not_observable","quantity","log-15 / Van logged at least 14 boxes. Van logged at most 17 boxes. Claim: Van logged exactly 16 boxes. Check basis: interval."],[17,"supported","quantity","log-16 / Tank logged 0.10 L. Drum logged 0.20 L. Claim: Tank and Drum together logged exactly 0.30 L. Check basis: exact amount."],[18,"not_observable","quantity","log-17 / Depot logged 22 boxes. Claim: Depot logged at least 22 kg. Check basis: different units."],[19,"contradicted","quantity","log-18 / Dock logged 12 crates. Wharf logged 3 crates. Claim: Dock and Wharf together logged exactly 12 crates. Check basis: exact amount."],[20,"contradicted","quantity","log-19 / Press logged at most 9 sheets. Printer logged at most 10 sheets. Claim: Press and Printer together logged at least 20 sheets. Check basis: interval."],[21,"supported","quantity","log-20 / North logged at least 7 trips. South logged at least 5 trips. Claim: North and South together logged at least 12 trips. Check basis: interval."],[22,"not_observable","quantity","log-21 / Studio logged at most 20 frames. Claim: Studio logged less than 20 frames. Check basis: interval."],[23,"supported","quantity","log-22 / Freezer logged -2.5 C. Claim: Freezer logged at most -2.5 C. Check basis: exact amount."],[24,"contradicted","quantity","log-23 / Gauge logged 19.999 mm. Claim: Gauge logged at least 20 mm. Check basis: exact amount."],[25,"not_observable","quantity","log-24 / Hall logged 8 seats. Balcony logged at least 2 seats. Claim: Hall and Balcony together logged exactly 10 seats. Check basis: interval."]]}</script>
+<script type="application/json" id="data">{"engine":"jjm-engine 0.1.0.dev0","title":"24 synthetic log claims","budget":10,"checkContext":"In the original run, JJM used AutoTrust JEV as its primary backend and Qwen3-4B via AnyJev for a second opinion. The verifier checked event order and quantities using exact rules.","checks":["contradicted","not_observable","supported","contradicted","supported","not_observable","contradicted","not_observable","supported","not_observable","contradicted","supported","supported","contradicted","not_observable","supported","not_observable","contradicted","contradicted","supported","not_observable","supported","contradicted","not_observable"],"columns":{"label":"label","text":"message","prediction_0":"jev","score_0":"jev_gap","prediction_1":"plain","score_1":"plain_gap","slice":"topic","check_answer":"verifier"},"includesText":true,"models":[{"name":"AutoTrust JEV","results":[["not_observable",0.20333416665664145],["not_observable",0.6658959358108224],["supported",0.9205446354382303],["contradicted",0.24135284561325476],["supported",0.2944538492734468],["contradicted",0.3927331740057176],["contradicted",0.862364332586113],["not_observable",0.029493040172378637],["contradicted",0.508755805554377],["not_observable",0.9960963631406939],["not_observable",0.07576281479938918],["supported",0.9665865200700661],["supported",0.7328249430369483],["contradicted",0.815322115015942],["not_observable",0.9813010852582723],["supported",0.9700286276915127],["not_observable",0.8372414822432472],["contradicted",0.5417570300019023],["not_observable",0.02407599953124906],["supported",0.736186444755172],["not_observable",0.7243306102551585],["supported",0.7377379040873043],["contradicted",0.7630378166854821],["not_observable",0.7895209636336522]],"order":[18,7,10,0,3,4,5,8,17,1,20,12,19,21,22,23,13,16,6,2,11,15,14,9],"errors":5,"curve":[{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":24,"errors_in_review":5,"remaining_errors":0}]},{"name":"Qwen3-4B","results":[["supported",0.9999999517868299],["contradicted",0.999949293689483],["supported",0.9999999999300052],["contradicted",0.9918595068658652],["supported",0.9999999982682458],["contradicted",0.9999998832168836],["contradicted",0.9885776230468548],["supported",0.9999999297500802],["supported",0.9999954773743357],["not_observable",0.9994773909837383],["contradicted",0.8889014707262503],["supported",0.9999999986513081],["supported",0.9999999999458348],["supported",0.9501510635762733],["not_observable",0.999477551138496],["supported",0.9999999999861509],["not_observable",0.9999999429559348],["supported",0.2834163987200247],["not_observable",0.7944317666276914],["supported",0.9999999296762355],["contradicted",0.999890978341409],["supported",0.9999999997606097],["contradicted",0.8232000557157322],["not_observable",0.9706924936181376]],"order":[17,18,22,10,13,23,6,3,9,14,20,1,8,5,19,7,16,0,4,11,21,2,12,15],"errors":8,"curve":[{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":24,"errors_in_review":8,"remaining_errors":0}]}],"rows":[[2,"contradicted","time","log-01 / Batch Seven occurred at 2026-04-01T16:00:00Z. Batch Eight occurred at 2026-04-01T16:00:00Z. Claim: Batch Seven occurred before Batch Eight. Check basis: same instant."],[3,"not_observable","time","log-02 / Pickup occurred before Closing. Intake occurred before Closing. Claim: Pickup occurred after Intake. Check basis: order not established."],[4,"supported","time","log-03 / Sorting occurred after Arrival. Loading occurred after Sorting. Claim: Arrival occurred before Loading. Check basis: order established."],[5,"contradicted","time","log-04 / Dispatch occurred at 2026-04-01T09:00:00+05:00. Filing occurred at 2026-04-01T09:00:00Z. Claim: Filing occurred before Dispatch. Check basis: reverse order."],[6,"supported","time","log-05 / Departure occurred at 2026-04-01T07:00:00-08:00. Arrival occurred at 2026-04-01T12:00:00-05:00. Claim: Departure occurred before Arrival. Check basis: order established."],[7,"not_observable","time","log-06 / Alarm occurred after Opening. Restart occurred after Opening. Claim: Restart occurred before Alarm. Check basis: order not established."],[8,"contradicted","time","log-07 / Lockup occurred after Inspection. Delivery occurred before Inspection. Claim: Delivery occurred after Lockup. Check basis: reverse order."],[9,"not_observable","time","log-08 / Backup occurred before Launch. Reboot occurred after Backup. Launch occurred after Review. Claim: Review occurred before Reboot. Check basis: order not established."],[10,"supported","time","log-09 / Scan occurred at 2026-04-02T00:01:00+02:00. Upload occurred at 2026-04-01T23:05:00Z. Claim: Upload occurred after Scan. Check basis: order established."],[11,"not_observable","time","log-10 / Checkin occurred at 2026-04-01T14:00:00Z. Boarding occurred after Checkin. Claim: Boarding occurred at 2026-04-01T14:15:00Z. Check basis: time not fixed."],[12,"contradicted","time","log-11 / Weighing occurred at 2026-04-01T12:10:00Z. Sealing occurred before Weighing. Claim: Sealing occurred at 2026-04-01T12:11:00Z. Check basis: outside time bounds."],[13,"supported","time","log-12 / Drying occurred before Packing. Packing occurred at 2026-04-01T12:15:00Z. Collection occurred at 2026-04-01T12:16:00Z. Claim: Drying occurred before Collection. Check basis: order established."],[14,"supported","quantity","log-13 / East logged 7 crates. West logged 5 crates. Claim: East and West together logged exactly 12 crates. Check basis: exact amount."],[15,"contradicted","quantity","log-14 / Scale logged 0.300 kg. Claim: Scale logged more than 0.30 kg. Check basis: exact amount."],[16,"not_observable","quantity","log-15 / Van logged at least 14 boxes. Van logged at most 17 boxes. Claim: Van logged exactly 16 boxes. Check basis: interval."],[17,"supported","quantity","log-16 / Tank logged 0.10 L. Drum logged 0.20 L. Claim: Tank and Drum together logged exactly 0.30 L. Check basis: exact amount."],[18,"not_observable","quantity","log-17 / Depot logged 22 boxes. Claim: Depot logged at least 22 kg. Check basis: different units."],[19,"contradicted","quantity","log-18 / Dock logged 12 crates. Wharf logged 3 crates. Claim: Dock and Wharf together logged exactly 12 crates. Check basis: exact amount."],[20,"contradicted","quantity","log-19 / Press logged at most 9 sheets. Printer logged at most 10 sheets. Claim: Press and Printer together logged at least 20 sheets. Check basis: interval."],[21,"supported","quantity","log-20 / North logged at least 7 trips. South logged at least 5 trips. Claim: North and South together logged at least 12 trips. Check basis: interval."],[22,"not_observable","quantity","log-21 / Studio logged at most 20 frames. Claim: Studio logged less than 20 frames. Check basis: interval."],[23,"supported","quantity","log-22 / Freezer logged -2.5 C. Claim: Freezer logged at most -2.5 C. Check basis: exact amount."],[24,"contradicted","quantity","log-23 / Gauge logged 19.999 mm. Claim: Gauge logged at least 20 mm. Check basis: exact amount."],[25,"not_observable","quantity","log-24 / Hall logged 8 seats. Balcony logged at least 2 seats. Claim: Hall and Balcony together logged exactly 10 seats. Check basis: interval."]]}</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -453,9 +480,9 @@ function updatePair() {
   const [a,b]=pair;
   buckets=count(idx);
   const diff=Math.abs(a.errors-b.errors);
-  set('headline',diff ? (a.errors<b.errors?a.name:b.name)+' got '+num(diff)+' more '+(diff===1?'case':'cases')+' right.' :
+  set('headline',data.checks ? 'What JJM adds to '+a.name : diff ? (a.errors<b.errors?a.name:b.name)+' got '+num(diff)+' more '+(diff===1?'case':'cases')+' right.' :
     'Both models got '+num(n-a.errors)+' right.');
-  set('lede',num(buckets.disagree)+' disagreements across '+num(n)+' cases. They gave the same wrong answer on '+num(buckets.sameError)+(buckets.sameError===1?' case.':' cases.'));
+  set(data.checks?'rawSummary':'lede',num(buckets.disagree)+' disagreements across '+num(n)+' cases. They gave the same wrong answer on '+num(buckets.sameError)+(buckets.sameError===1?' case.':' cases.'));
   $('legend').replaceChildren();
   pair.forEach((m,j)=>{
     const select=$('model'+j);
@@ -474,7 +501,7 @@ function updatePair() {
     button.onclick=()=>inspect(k,'all');
   }
   groupTable();
-  updatePolicy();
+  if(data.checks)buildPolicies();
   updateBudget(budget());
 }
 function updateBudget(value){
@@ -570,23 +597,58 @@ function inspect(filter,group){
   $('caseTitle').focus({preventScroll:true});
   $('cases').scrollIntoView();
 }
-const hold=i=>($('checkPeer').checked && different(i)) ||
-  ($('checkRule').checked && pair[0].results[i][0]!==data.checks[i]);
+// Hold decisions use saved predictions only. Labels enter when we count errors.
+const ruleDiffers=i=>pair[0].results[i][0]!==data.checks[i];
+const wouldHold=(option,i)=>(option.requireB&&different(i))||(option.requireVerifier&&ruleDiffers(i));
+const hold=i=>wouldHold(experiment,i);
 const caught=i=>hold(i)&&bad(0,i);
 const extra=i=>hold(i)&&!bad(0,i);
 const escaped=i=>!hold(i)&&bad(0,i);
-let experiment;
+let experiment,policies,selection=3;
+function buildPolicies(){
+  const [a,b]=pair;
+  set('primaryScore',a.name+' got '+num(n-a.errors)+' of '+num(n)+' right.');
+  set('policyGuide','Each row replays the same answers. If a check disagrees, JJM holds the answer for review without changing it. Select a row to inspect the results.');
+  $('policies').replaceChildren();
+  policies=['No checks','Second opinion only','Verifier only','Both checks'].map((name,k)=>{
+    const option={name,requireB:k===1||k===3,requireVerifier:k>=2};
+    const held=fold(idx,i=>wouldHold(option,i));
+    const errorsCaught=fold(idx,i=>wouldHold(option,i)&&bad(0,i));
+    Object.assign(option,{held,passed:n-held,errorsCaught,correctHeld:held-errorsCaught,errorsPassed:a.errors-errorsCaught});
+    const row=add($('policies'),'tr');
+    const cell=add(row,'th');cell.scope='row';
+    const label=add(cell,'label');
+    const radio=add(label,'input');
+    radio.type='radio';radio.name='scenario';radio.value=k;
+    const text=add(label,'span',name);
+    if(k===1)add(text,'small',b.name);
+    for(const value of [option.passed,held,errorsCaught,option.errorsPassed])add(row,'td',num(value));
+    radio.onchange=()=>{selection=k;updatePolicy();listCases(0);};
+    row.onclick=e=>{if(!e.target.closest('label'))radio.click();};
+    return option;
+  });
+  updatePolicy();
+}
 function updatePolicy(){
-  if(!data.checks)return;
-  const held=fold(idx,hold), errorsCaught=fold(idx,caught);
-  experiment={requireB:$('checkPeer').checked,requireVerifier:$('checkRule').checked,
-    held,errorsCaught,correctHeld:held-errorsCaught,errorsPassed:pair[0].errors-errorsCaught};
-  set('heldCount',num(held)+' / '+num(n));
-  set('caughtCount',num(errorsCaught)+' / '+num(pair[0].errors));
-  set('extraCount',num(experiment.correctHeld));
-  set('escapedCount',num(experiment.errorsPassed));
-  set('explainPolicy',pair[0].name+' would pass '+num(n-held)+' of '+num(n)+
-    ' decisions. This simulation compares saved answers only. The review budget below is a separate experiment.');
+  experiment=policies[selection];
+  Array.from($('policies').rows).forEach((row,k)=>{
+    row.querySelector('input').checked=selection===k;
+    row.classList.toggle('selected',selection===k);
+  });
+  const stats={held:experiment.held,caught:experiment.errorsCaught,extra:experiment.correctHeld,escaped:experiment.errorsPassed};
+  for(const [key,value] of Object.entries(stats))set(key+'Count','('+num(value)+')');
+  const other=policies.filter(p=>p.held<experiment.held&&p.errorsCaught===experiment.errorsCaught)
+                      .sort((a,b)=>a.held-b.held)[0];
+  const fewer=other?experiment.held-other.held:0;
+  const total=pair[0].errors;
+  const flagged=total===experiment.errorsCaught?(total===1?'the only error':'all '+num(total)+' errors'):
+    num(experiment.errorsCaught)+' of '+num(total)+(total===1?' error':' errors');
+  const result=total ? 'JJM flagged '+flagged+
+    ' and held '+num(experiment.correctHeld)+' correct '+(experiment.correctHeld===1?'answer.':'answers.') :
+    'All answers were correct. JJM held '+num(experiment.held)+' for review.';
+  const alternative=other&&['Skipping both checks','The second opinion alone','The verifier alone'][policies.indexOf(other)];
+  set('explainPolicy',result+(other?' '+alternative+' would flag the same number of errors with '+num(fewer)+
+    (fewer===1?' fewer review.':' fewer reviews.'):''));
 }
 const filters={
   ...(data.checks?{held:['Held for review',hold],caught:['Errors caught',caught],
@@ -623,7 +685,14 @@ function listCases(next){
     add(meta,'span','Case '+(i+1)+' · CSV line '+line);
     if(segment)add(meta,'span',segment);
     add(meta,'b','Known answer · '+label);
-    if(data.checks)add(meta,'span','Verifier · '+data.checks[i]+' / A would '+(hold(i)?'hold':'pass'));
+    if(data.checks){
+      const reasons=[];
+      if(experiment.requireB&&different(i))reasons.push('second opinion');
+      if(experiment.requireVerifier&&ruleDiffers(i))reasons.push('verifier');
+      add(meta,'span','Verifier · '+data.checks[i]);
+      add(item,'p',experiment.name+' · '+(reasons.length?'JJM would hold this answer. The '+reasons.join(' and ')+
+        (reasons.length===2?' disagree':' disagrees')+' with '+pair[0].name+'.':'JJM would pass this answer.'),'case-gate');
+    }
     if(data.includesText)add(item,'p',text,'text');
     const choices=add(item,'div',undefined,'choices');
     pair.forEach((m,j)=>{
@@ -631,7 +700,7 @@ function listCases(next){
       const box=add(choices,'div',undefined,'c'+j);
       add(box,'b','AB'[j]+' · '+m.name);
       add(box,'div',guess+' · '+(bad(j,i)?'Wrong':'Correct'));
-      const note=add(box,'span','Score '+displayScore(gap)+' · Rank '+num(ranks[pick[j]][i])+' of '+num(n)+' · '+(queues[j].has(i)?'In review':'Outside review'));
+      const note=add(box,'span','Score '+displayScore(gap)+' · Rank '+num(ranks[pick[j]][i])+' of '+num(n)+' · '+(data.checks?'Score queue · ':'')+(queues[j].has(i)?'In review':'Outside review'));
       note.title='Full score '+gap;
     });
   });
@@ -641,15 +710,20 @@ function listCases(next){
   set('showing',visible.length?num(start+1)+'–'+num(end)+' of '+num(visible.length):'0 cases');
 }
 
-document.title=(data.title?data.title+' · ':'')+'Model comparison · JJM';
-document.querySelector('.identity span').textContent='Model comparison';
-set('subtitle',(data.title?data.title+' / ':'')+num(n)+' matched cases · '+models.length+' models');
+const reportName=data.checks?'Decision checks':'Model comparison';
+document.title=(data.title?data.title+' · ':'')+reportName+' · JJM';
+document.querySelector('.identity span').textContent=reportName;
+set('subtitle',data.checks?(data.title||num(n)+' matched cases')+' · Saved results':
+    (data.title?data.title+' / ':'')+num(n)+' matched cases · '+models.length+' models');
 set('version',data.engine);
 set('hint','Rank 1 goes to review first. Filtering the list keeps both full queues intact.');
 set('privacy',(data.includesText?'This file contains the original messages. ':'Original messages are omitted. ')+'The filtered CSV contains only line numbers from the source file.');
 if(data.checks){
-  $('policy').hidden=false;
-  $('checkPeer').onchange=$('checkRule').onchange=()=>{updatePolicy();listCases(0);};
+  for(const id of ['policy','rawIntro','budgetIntro'])$(id).hidden=false;
+  set('lede',data.checkContext||'Compare the same saved predictions with a second opinion, an independent verifier or both.');
+  set('role0','Primary');
+  set('role1','Second opinion');
+  set('hint','The selected checks determine holds. Ranks refer to the separate review budget.');
   for(const key of ['held','caught','extra','escaped']){
     $(key+'Rows').onclick=()=>inspect(key,'all');
   }
@@ -681,7 +755,7 @@ for(const button of $('presets').children)button.onclick=()=>updateBudget(parseI
 plot.onclick=e=>updateBudget(Math.round(100*(e.clientX-plot.getBoundingClientRect().left-left)/(plot.clientWidth-left-right)));
 $('print').onclick=()=>window.print();
 $('export').onclick=()=>download('jjm-comparison.json',JSON.stringify({
-  engine:data.engine,budgetPercent:budget(),paired:buckets,experiment,
+  engine:data.engine,budgetPercent:budget(),paired:buckets,experiment,policies,
   models:pair.map((m,j)=>({name:m.name,errors:m.errors,accuracy:1-m.errors/n,...point(j)})),
   dimension:$('dimension').value==='1'?'category':'slice',groups
 },null,2),'application/json');

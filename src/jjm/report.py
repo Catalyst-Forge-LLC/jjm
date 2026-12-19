@@ -79,6 +79,8 @@ def _score(value, line):
 
 
 def _read(args):
+    if args.check_context is not None and (not args.check_answer or not args.check_context.strip()):
+        raise invalid("Supply --check-answer and a nonempty explanation with --check-context.")
     if args.model:
         if args.prediction or args.margin or args.group or args.time:
             raise invalid("Use --model separately from --prediction, --margin, --group and --time.")

@@ -2,7 +2,7 @@
 
 [Interactive comparison](../site/static/log-checks.html) · [Frozen records and labels](../trials/log-cases.jsonl) · [Saved predictions and scores](../examples/log-comparison.csv) · [How the checks work](CHECKS.md)
 
-The primary AutoTrust JEV judgment was correct on **19 of 24** synthetic claims. The second profile, JJM plain on Qwen3-4B, got **16 of 24**. They disagreed eight times. They were both wrong three times, twice with the very same answer.
+JJM used AutoTrust JEV as the primary backend. It got **19 of 24** synthetic claims right. JJM used Qwen3-4B through the plain AnyJev profile as a second opinion. It got **16 of 24** right. They disagreed eight times. They were both wrong three times, twice with the very same answer.
 
 | Required for JEV to pass | Held | JEV errors caught | Correct JEV answers held | Errors among passes |
 | --- | ---: | ---: | ---: | ---: |
@@ -31,5 +31,5 @@ To score again, first follow the [two-profile setup](CHECKS.md). Use a fresh out
 
 ```sh
 uv run --extra hf python trials/log_trial.py --profiles examples/jev/combined.json --out log-repeat.csv
-uv run jjm report examples/log-comparison.csv --model "AutoTrust JEV" jev jev_gap --model "JJM plain" plain plain_gap --check-answer verifier --slice topic --title "24 synthetic log claims" --include-text
+uv run jjm report examples/log-comparison.csv --model "AutoTrust JEV" jev jev_gap --model "Qwen3-4B" plain plain_gap --check-answer verifier --check-context "In the original run, JJM used AutoTrust JEV as its primary backend and Qwen3-4B via AnyJev for a second opinion. The verifier checked event order and quantities using exact rules." --slice topic --title "24 synthetic log claims" --include-text
 ```
