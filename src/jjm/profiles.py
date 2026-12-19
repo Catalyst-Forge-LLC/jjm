@@ -299,6 +299,13 @@ def load_profiles(path: Optional[str] = None) -> dict[str, Profile]:
         if adapter == "anyjev-hf":
             cfg = _hf_config(entry)
             factory = _hf_factory(cfg)
+        elif adapter == "autotrust-jev":
+            from functools import partial
+
+            from jjm.adapters.autotrust import AutoTrust, config
+
+            cfg = config(entry)
+            factory = partial(AutoTrust, cfg)
         elif adapter == "fitted-head":
             cfg = _head_config(entry, base)
             factory = _head_factory(cfg)
@@ -306,7 +313,7 @@ def load_profiles(path: Optional[str] = None) -> dict[str, Profile]:
             cfg = _tfidf_config(entry, base)
             factory = _tfidf_factory(cfg)
         else:
-            raise _config_error(f"profile {pid!r} has adapter {adapter!r}; supported: 'anyjev-hf', 'fitted-head', 'tfidf'")
+            raise _config_error(f"profile {pid!r} has adapter {adapter!r}; supported: 'autotrust-jev', 'anyjev-hf', 'fitted-head', 'tfidf'")
         generation = "cfg-" + digest(cfg)[7:19]
         profiles[pid] = Profile(pid, generation, "real", adapter, cfg, factory)
     return profiles
@@ -331,6 +338,10 @@ def capabilities(profile: Profile) -> dict[str, Any]:
     """Descriptive capability record (schema 0.1). Does not load a model."""
     if profile.adapter_name == "synthetic":
         methods, max_ctx, semantics = ["mock:normalized"], None, ["normalized_readout"]
+    elif profile.adapter_name == "autotrust-jev":
+        from jjm.adapters.autotrust import METHOD as AUTO_METHOD
+
+        methods, max_ctx, semantics = [AUTO_METHOD], None, ["normalized_readout"]
     elif profile.adapter_name == "fitted-head":
         from jjm.adapters.head_adapter import METHOD as HEAD_METHOD
 

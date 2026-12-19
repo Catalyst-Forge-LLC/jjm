@@ -1,0 +1,53 @@
+{
+  "schema_version": "0.1",
+  "request_id": "dispatch-1",
+  "scope_id": "dispatch",
+  "profile_id": "jev",
+  "state": {
+    "id": "outbound",
+    "revision": "r3",
+    "observed_at": "2026-09-28T18:00:00Z",
+    "content": "Dispatch logged 19 crates.",
+    "evidence": []
+  },
+  "criteria": [
+    {
+      "id": "threshold",
+      "version": "1",
+      "kind": "assertion",
+      "question": "Dispatch logged at least 20 crates.",
+      "required_evidence_ids": [],
+      "accept_outcomes": [
+        "supported"
+      ]
+    },
+    {
+      "id": "contents",
+      "version": "1",
+      "kind": "choice",
+      "question": "What did dispatch log?",
+      "required_evidence_ids": [],
+      "accept_outcomes": [],
+      "options": [
+        {
+          "id": "crates",
+          "description": "Crates"
+        },
+        {
+          "id": "bags",
+          "description": "Bags"
+        }
+      ]
+    }
+  ],
+  "requirements": {
+    "validation": "not_required",
+    "probability_calibration": "not_required",
+    "allowed_methods": [],
+    "min_top_mass": null,
+    "min_margin": null,
+    "require_verified_model_revision": false,
+    "max_state_age_seconds": null
+  },
+  "timeout_ms": 30000
+}

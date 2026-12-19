@@ -273,6 +273,9 @@ def cmd_doctor(args: argparse.Namespace) -> int:
                 report["problems"].append(f"profile {pid!r} needs the 'hf' extra (torch, transformers)")
             if cfg["model"]["revision"] is None:
                 entry["note"] = "No pinned model revision: provenance reports revision_status 'unknown'."
+        elif profile.adapter_name == "autotrust-jev":
+            entry.update({"model": profile.config["model"], "digest": profile.config["digest"],
+                          "note": "No network probe. The tag digest is checked before sending each judgment."})
         elif profile.adapter_name == "fitted-head":
             enc = profile.config["encoder"]
             entry.update({"encoder": enc["kind"], "model": enc["model"]["id"] if enc["kind"] == "hf" else enc["model"],

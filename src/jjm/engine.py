@@ -271,7 +271,9 @@ class Evaluation:
 
         t0 = time.monotonic()
         try:
-            output = self.adapter.evaluate(self.state_text, compiled)
+            bounded = getattr(self.adapter, "evaluate_with_deadline", None)
+            output = (bounded(self.state_text, compiled, self.deadline) if bounded
+                      else self.adapter.evaluate(self.state_text, compiled))
             weights = check_weights(output.weights, compiled.k)
         except errors.AdapterError as exc:
             elapsed = round((time.monotonic() - t0) * 1000.0, 3)

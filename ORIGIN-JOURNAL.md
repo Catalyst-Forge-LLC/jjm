@@ -29,3 +29,7 @@ The [offline report](docs/REPORT.md) now learns from labeled rows or reads an ex
 A cart went out before a meeting. A key came back before the meeting. Which happened first? Neither record says. In the [90-case comparison](docs/PAIRED.md), AutoTrust and the JJM plain profile both endorsed a specific order. AutoTrust placed that mistake first for review. JJM put it twenty-third.
 
 AutoTrust led the trial. The new [paired report](docs/REPORT.md#compare-models) lets a developer open that one shared error, inspect both verdicts and move a slider to see when each review process would have exposed it. The next question is how to spot confident errors about times and quantities before they reach someone else.
+
+## December 19, 2026 · Giving the winner a seat at the table
+
+The model that led the first comparison became a [JJM backend](docs/AUTOTRUST.md). In the first live dispatch example it correctly identified the crates and rejected the claim that nineteen met a threshold of twenty. The same snapshot produced a pass for the cargo type and a hold for the threshold. That distinction is the point of JJM. Now what should happen when two models agree on a mistake?
