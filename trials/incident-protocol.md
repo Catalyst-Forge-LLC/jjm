@@ -1,0 +1,10 @@
+# Which incident summaries need a second look?
+
+Before scoring, freeze these 36 independent synthetic incident claims. A reviewer classifies a claim as supported, contradicted or undetermined from its record alone. The handoff contains 12 event sequences, 12 metric comparisons and 12 free-text operator notes. Each group has four of each label. Qwen4 drafted the notes, which were edited and labeled before scoring. No production data. The structured examples deliberately fit the existing log-1 grammar and use known failure families. The test exercises workflow behavior on new examples, not generalization to arbitrary logs.
+
+1. Use the pinned AutoTrust JEV in `paired.py` with identical plain assertion instructions and labels. Send only the record and claim. Run once directly on the raw record and once via JJM's native adapter. Preserve the JJM state header. Report three-way accuracy before review for both.
+2. Enable JJM's existing fact check on time and quantity inputs only. Free text has no rule. Hold disagreements, leave all predictions unchanged, and count **wrong verdicts outside review** as the primary outcome. Reveal how many reviews this requires. A hold has no assumed resolution.
+3. Give direct JEV the same number of reviews. Queue its smallest top-two score margins first, with case ID breaking ties. Repeat with lowest winning score first and with JJM's own margins alone. As a control, also apply exactly the same log checks to direct JEV and report its actual review count.
+4. Separately compare the two queues at a fixed six review slots. For JJM, prioritize disagreements and then smallest margins, breaking ties by ID. This is a ranking simulation. A disagreement outside those slots stays unresolved in the live engine. Keep all cases and report unfavorable results too.
+
+The control using the same checks measures whether the gain requires JJM. A deterministic rule alone may suffice for all structured items. Only the notes require interpretation here. No changes to JJM, its prompts or its verifier between freezing and scoring.
