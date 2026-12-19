@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Decision report · JJM</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1e2522;--mute:#5c635f;--rule:#deded4;--paper:#f6f5ef;--card:#fffefa;--teal:#086b58;--rust:#b8411a;--mono:ui-monospace,Consolas,monospace;--serif:Georgia,"Times New Roman",serif;--tint:#e6f1ea}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1120px,91%);margin-inline:auto}
+header{border-bottom:1px solid var(--rule);background:var(--card)}
+.mast,.actions,.identity,.local,.between,.section-title,.filters,.legend,.readout,.pagination,footer,.subline{display:flex;align-items:center;gap:14px}
+.mast,.between,.section-title,.filters,.pagination,footer{justify-content:space-between}
+.mast{min-height:76px}
+.identity{font-size:.96rem;font-weight:600;letter-spacing:-.02em}
+.identity svg{width:85px}
+.identity span{border-left:1px solid #c3c5bb;padding-left:16px}
+button,select{font-size:.88rem;line-height:1.2;font-family:inherit;font-weight:600;cursor:pointer;border:1px solid transparent;border-radius:7px;min-height:40px;background:var(--ink);color:white;padding:10px 15px;transition:background .15s}
+button:hover{background:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button svg,.local svg{width:17px;height:17px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.6;vertical-align:middle;margin-right:7px}
+.actions{gap:10px}
+.local{gap:0;color:var(--teal);font-size:.85rem;font-weight:600;margin-right:8px}
+.quiet,select,.presets button{background:var(--card);border-color:#cfd2c9;color:var(--ink)}
+.quiet:hover,select:hover,.presets button:hover,.tabs button:hover{background:#eef1e9}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+a,.link{color:var(--teal);text-underline-offset:4px;font-weight:600}
+.link{padding:0;background:none;border:0;border-radius:1px;min-height:30px;font-size:.88rem}
+.link:hover{background:none;text-decoration:underline}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.035em;line-height:1.13}
+.intro{margin:40px 0 28px}
+.eyebrow,footer,.axis,th{font:600 .74rem/1.45 var(--mono);letter-spacing:.075em;text-transform:uppercase;color:var(--mute)}
+.eyebrow{color:var(--teal)}
+.sep{margin-inline:12px;color:#a3aaa1}
+h1{font-size:clamp(2.15rem,4.2vw,3.65rem);margin:12px 0 11px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--teal)}
+h2{font-size:2.05rem}
+.subline,.section-title p,.note,#risk,.notice,#explanation{color:var(--mute);font-size:.94rem}
+.subline a{font-size:.86rem}
+.card{border:1px solid #dadbd1;background:var(--card);border-radius:16px;box-shadow:0 3px 10px #29332204,0 1px 2px #29332206}
+.instrument{display:grid;grid-template-columns:minmax(330px,38%) 1fr;overflow:hidden}
+.settings,.graph{padding:clamp(22px,3vw,36px)}
+.settings{background:linear-gradient(142deg,#fbfcf7,#f0f4eb);border-right:1px solid var(--rule)}
+.title{font:650 1.1rem/1.4 "Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.readout{margin:14px 0 6px;align-items:baseline;gap:12px;flex-wrap:wrap}
+output{font:500 3.75rem/1 var(--serif);letter-spacing:-.055em;color:var(--teal)}
+#volume{font-size:.9rem;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer;height:34px;margin:0 0 6px;background:transparent;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:30px;background:linear-gradient(to right,var(--teal) var(--fill),#d7dfd4 var(--fill))}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--teal);border:3px solid white;width:22px;height:22px;box-shadow:0 0 0 1px #327d69,0 3px 6px #0002;border-radius:50%;margin-top:-8px}
+input[type=range]::-moz-range-track{height:6px;background:#d7dfd4}
+input[type=range]::-moz-range-progress{background:var(--teal);height:6px}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.presets button{font-size:.84rem;padding:7px 1px;min-height:35px}
+.presets button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d3dbd0;margin:25px 0 16px;padding-top:19px}
+.stats>div+div{border-left:1px solid #d3dbd0;padding-left:20px}
+.stats b{display:block;font:500 2.4rem/1.1 var(--serif);letter-spacing:-.04em;color:var(--teal)}
+.stats span{font-size:.85rem;color:var(--mute)}
+#missed{color:var(--rust)}
+#comparison{font-size:.94rem}
+#ties{margin-top:10px}
+.graph{min-width:0;display:flex;flex-direction:column}
+.legend{font-size:.82rem;font-weight:500;color:var(--mute);gap:16px}
+.key::before{display:inline-block;vertical-align:middle;content:"";margin-right:7px;width:17px;border-top:3px solid var(--teal)}
+.random::before{border-top:2px dashed #8c9089}
+.in::before,.out::before{border:0;background:var(--teal);height:10px;width:10px;border-radius:3px}
+.out::before{background:var(--rust)}
+#plot{width:100%;height:238px;display:block;margin-top:12px;cursor:crosshair;touch-action:pan-y;overflow:visible}
+.axis{text-align:center;font-size:.68rem;font-weight:500}
+#risk{margin-top:auto;text-align:center;padding:17px 0 0;font-size:.89rem}
+#risk b{color:var(--ink)}
+.notice{border-left:3px solid #b76327;padding:12px 18px;background:#fff4df;margin-top:18px;color:#634021}
+.section-title{align-items:flex-end;margin:38px 0 16px}
+.section-title p{margin-top:6px}
+.tablebox{overflow:hidden}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{padding:14px 20px;border-bottom:1px solid #e5e6de;text-align:right}
+th{font-size:.71rem;background:#fafaf6}
+th:first-child,td:first-child{text-align:left;width:23%}
+.teams .bars{width:26%}
+td{font-size:.94rem;overflow-wrap:anywhere}
+.teams tr:last-child td{border:none}
+.teams .link{font-size:.95rem;text-align:left;overflow-wrap:anywhere}
+.teams tbody tr:hover,.teams tr.selected{background:#f3f6ef}
+.track{display:flex;gap:0;width:100%;background:#eeefe9;border-radius:4px;overflow:hidden;height:13px}
+.track span{background:var(--teal)}
+.track span+span{background:var(--rust)}
+.filters{margin:10px 0 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{color:var(--mute);background:none;padding-inline:12px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:white}
+select{max-width:48%;text-overflow:ellipsis}
+#decisions table th,#decisions table td{text-align:left}
+#decisions table th:first-child{width:13%}
+#decisions table th:last-child{width:18%;text-align:right}
+#decisions td:last-child{text-align:right}
+#decisions td{vertical-align:top}
+#decisions tr.with-text td{border-bottom:none;padding-bottom:4px}
+#decisions td.message{color:var(--mute);font-size:.92rem;text-align:left;padding-top:2px;white-space:pre-wrap}
+#decisions .empty{padding:28px;text-align:center;color:var(--mute)}
+.badge{font-size:.8rem;font-weight:600;color:#315849;background:var(--tint);padding:4px 9px;border-radius:20px;display:inline-block}
+.badge.error{color:#90330d;background:#fae8df}
+.pagination{padding:14px 20px;color:var(--mute);font-size:.87rem}
+.pagination button{margin-left:6px;min-height:34px;padding:7px 12px}
+.note{font-size:.84rem;margin-top:12px}
+details{margin:30px auto 0;padding:18px 24px;scroll-margin-top:12px}
+summary{font-weight:600;cursor:pointer}
+summary span{float:right;font-weight:400;color:var(--mute);font-size:.91rem}
+#explanation{max-width:82ch;overflow-wrap:anywhere}
+#explanation p{margin-top:13px}
+footer{font-size:.68rem;letter-spacing:.04em;font-weight:400;margin:28px 0 42px}
+#cases{scroll-margin-top:22px}
+@media(max-width:870px){
+.instrument{grid-template-columns:1fr}
+.settings{border:0;border-bottom:1px solid var(--rule)}
+.stats{margin-top:16px;padding-top:14px}
+.teams .bars,.teams td:last-child{display:none}
+th,td{padding:12px}
+#decisions table th:last-child{width:22%}
+}
+@media(max-width:620px){
+.wrap{width:92%}.mast{min-height:62px}.identity svg{width:64px}.identity span,.local,#print,.sep{display:none}
+.eyebrow span:first-child{display:block}
+.intro{margin:24px 0 20px}
+h1{font-size:2.05rem;line-height:1.12}
+h2{font-size:1.78rem}
+.subline,.section-title,.filters,footer{align-items:flex-start;flex-direction:column;gap:8px}
+.subline,.section-title p{font-size:.9rem}
+.settings,.graph{padding:18px}
+.readout{margin-top:8px}
+output{font-size:3rem}
+.stats b{font-size:2rem}
+.stats span,.legend{font-size:.78rem}
+.legend{gap:11px}.key::before{width:12px;margin-right:4px}
+.title{font-size:1rem}
+.graph .between{flex-wrap:wrap;gap:6px}
+#plot{height:196px}
+.section-title{margin-top:28px}
+th,td{padding:10px 5px}
+th{font-size:.62rem;letter-spacing:0}
+td,.teams .link{font-size:.82rem}
+.teams th:first-child{width:28%}
+.teams td:first-child,.teams th:first-child{padding-left:10px}
+.teams td:nth-last-child(2),.teams th:nth-last-child(2){padding-right:10px}
+.teams th{overflow-wrap:anywhere}
+select{max-width:100%;width:100%}
+.tabs{flex-wrap:nowrap;gap:3px;width:100%}
+.tabs button{padding:7px 5px;flex-grow:1;font-size:.8rem}
+#decisions thead{display:none}
+#decisions tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 15px;padding:12px 15px;border-bottom:1px solid var(--rule)}
+#decisions tr.with-text{border-bottom:0;padding-bottom:4px}
+#decisions tr td,#decisions tr td:first-child{display:block;width:auto;border:0;padding:0;text-align:left;font-size:.88rem}
+#decisions tr td::before{display:block;content:attr(data-name);color:var(--mute);font-size:.71rem}
+#decisions tr td:first-child{grid-column:1/-1;font-size:.8rem;color:var(--mute)}
+#decisions tr td:first-child::before{display:inline;margin-right:6px}
+#decisions tr:has(.message){padding-top:0}
+#decisions tr td.message{font-size:.86rem}
+.pagination{padding:10px;gap:4px;font-size:.8rem}
+.pagination button{padding:6px 9px;font-size:.78rem;margin-left:3px}
+details{padding:14px}
+summary span{display:none}
+}
+@media print{
+body{background:white}.wrap{width:100%}.actions,.presets,input,.link#reset,.filters,.pagination,#lines,.subline a,#cases{display:none}
+.card{break-inside:avoid}*{print-color-adjust:exact}.instrument{display:block}.settings,.graph{padding:14px}.intro{margin:10px 0}h1{font-size:2rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+.identity span,.eyebrow{overflow-wrap:anywhere}
+.identity{min-width:0}.identity svg{flex:none}
+.actions{flex-shrink:0}
+#target{margin-top:6px;text-align:left}
+#insight{padding:13px 20px;background:#f9f9f3;color:var(--mute);font-size:.91rem;border-top:1px solid #e5e6de;overflow-wrap:anywhere}
+.selectors{display:flex;gap:8px;min-width:0;max-width:50%}
+.selectors select{max-width:100%;min-width:0}
+.selectors #order{flex:none}
+.graph{justify-content:space-between}
+#risk{margin-top:0}
+@media(max-width:800px){
+  .selectors{max-width:100%;width:100%}
+  .filters{flex-direction:column;align-items:flex-start}
+  .selectors select{width:50%}
+}
+@media(max-width:620px){
+  .identity span{display:none}
+  .selectors select{font-size:.82rem;min-width:0;padding:9px 5px;flex:1}
+  .selectors #order{flex:1}
+  #insight{padding:12px}
+  .graph .between{align-items:flex-start;flex-direction:column}
+  #population{display:block}
+}
+@media print{#target{display:none}}
+
+:root{--a:#096956;--b:#994323}
+.paired{--ink2:#374841;overflow-wrap:anywhere}
+.c0{--t:var(--a);--bg:#e1f1eb}
+.c1{--t:var(--b);--bg:#fae9dc}
+.paired .intro{margin:34px 0 22px}
+.paired h1{font-size:clamp(2rem,4vw,3.25rem);text-wrap:pretty}
+.paired #lede,.paired #hint{color:var(--mute);font-size:.97rem}
+.scores,#splits,.costrow,.choices{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.model{padding:20px 26px;min-width:0}
+.model label{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:.88rem;font-weight:600;flex:none}
+.letter{display:inline-grid;place-items:center;width:28px;height:28px;font-weight:700;background:var(--bg);color:var(--t);border-radius:7px}
+.model select{color:var(--t);font-size:1rem;max-width:72%;min-width:0;width:auto;flex:1;text-align:right;padding-block:5px}
+.metric{display:flex;align-items:center;gap:22px;margin:10px 0 15px}
+.metric b{font:500 clamp(2.25rem,4vw,3.7rem)/1 var(--serif);letter-spacing:-.05em;color:var(--t)}
+.metric span{display:block;color:var(--mute);font-size:.89rem}
+.metric span:first-child{font-weight:650;color:var(--ink)}
+.meter{height:7px;background:#e7e9e1;overflow:hidden;border-radius:4px}
+.meter span{display:block;height:100%;background:var(--t)}
+#splits{grid-template-columns:repeat(4,1fr);margin:16px 0 24px;gap:8px}
+#splits button{display:flex;justify-content:center;align-items:center;gap:10px;background:#edeee7;color:var(--ink2);font-weight:500;font-size:.91rem;padding:9px}
+#splits button b{font:600 1.4rem var(--serif);color:var(--t,var(--ink))}
+#splits button:hover{border-color:var(--rule);background:var(--card)}
+.paired .settings,.paired .graph{padding:26px}
+.paired .title{font-size:1.1rem}
+.paired #plot{height:200px;margin:6px 0}
+.paired .axis{margin:5px 0 0}
+.paired #legend{margin-top:10px;flex-wrap:wrap;gap:5px 16px}
+.paired #legend span::before{border-color:var(--t)}
+.paired #legend .c1::before{border-top-style:dashed}
+.paired .note{margin:0}
+.paired .mini{margin:14px 0 8px}
+.paired .mini td,.paired .mini th{background:none;text-align:right;width:26%;padding:6px 3px;font-size:.86rem;letter-spacing:0}
+.paired .mini th{font:500 .79rem "Segoe UI",system-ui,sans-serif;text-transform:none}
+.paired .mini td:first-child,.paired .mini th:first-child{width:22%;text-align:left}
+.paired .mini td:last-child{color:var(--t);font-weight:700}
+#overlap{text-align:center;padding-top:10px}
+#lede{text-wrap:pretty}
+#cost{margin-top:15px}
+#cost .note{margin-top:10px}
+.costrow{grid-template-columns:1fr 1fr 2fr;align-items:end;margin-top:12px}
+.costrow input{display:block;width:100%;font:inherit;background:transparent;border:1px solid #aaa;padding:7px 8px;border-radius:5px}
+.costrow label{min-width:0;font-size:.88rem}
+#groups th,#groups td{padding:10px 18px}
+#groups .link{overflow-wrap:anywhere;text-align:left}
+#groups th{font-size:.7rem;letter-spacing:.04em}
+#groups td:first-child,#groups th:first-child{width:28%}
+#groups tr:last-child td{border:none}
+#groups td.c0,#groups td.c1{color:var(--t);font-weight:650}
+#groups tbody tr:hover{background:#f3f6ef}
+.paired .filters{justify-content:flex-start}
+.paired .filters select{width:32%;max-width:44%}
+.record{padding:20px 24px;border-bottom:1px solid var(--rule)}
+.record .meta{display:flex;gap:8px 22px;flex-wrap:wrap;font-size:.9rem;color:var(--mute)}
+.record .meta b{color:var(--ink)}
+.record .text{margin:12px 0;white-space:pre-wrap;line-height:1.6}
+.choices{font-size:.9rem;margin-top:12px;gap:10px}
+.choices>div{border-left:3px solid var(--t);background:var(--paper);padding:8px 12px}
+.choices b{display:block;color:var(--t)}
+.choices span{display:block;font-size:.82rem;color:var(--mute)}
+#records .empty{padding:24px;text-align:center}
+.paired #privacy{margin-top:10px}
+@media(max-width:800px){
+.model{padding:14px}.model .between{gap:6px}.model select{max-width:100%;width:100%;font-size:.91rem}
+.model .between,.metric{flex-direction:column;align-items:stretch}
+.metric{gap:5px}.metric span{font-size:.82rem}
+#splits{grid-template-columns:repeat(2,1fr)}
+#groups th,#groups td{padding:8px}
+.paired .filters{align-items:stretch;display:grid;grid-template-columns:1fr 1fr auto}
+.paired .filters select{max-width:100%;width:100%;min-width:0;padding:8px}
+.costrow{grid-template-columns:1fr 1fr}
+#estimate{grid-column:1/-1}
+}
+@media(max-width:580px){
+.paired .intro{margin:20px 0 16px}
+.paired .eyebrow{font-size:.68rem}.paired h1{font-size:1.9rem}
+.paired #lede{font-size:.9rem}
+.scores{gap:8px}.model{padding:12px 9px}.model select{font-size:.81rem;padding:4px 3px}.model label{font-size:.8rem}
+.metric b{font-size:2.1rem}
+#splits{gap:5px;margin:10px 0 15px}
+#splits button{font-size:.8rem;gap:7px;padding:6px}
+.paired .settings,.paired .graph{padding:16px}
+.paired .graph .between{flex-direction:row;align-items:center}
+.paired .graph .note{font-size:.75rem}
+.paired .title{font-size:1rem}
+#groups th,#groups td{padding:8px 5px}
+#groups .link{font-size:.82rem}
+#groups th{letter-spacing:0;font-size:.64rem}
+.paired .filters{grid-template-columns:1fr;gap:7px}
+.choices{grid-template-columns:1fr}
+.record{padding:16px}
+.record .meta{gap:5px 10px;font-size:.82rem}
+.record .text{font-size:.92rem}
+}
+@media print{.paired #cases,.paired button,#cost,.paired #splits{display:none}.paired .model select{appearance:none;border:none}.paired .card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap mast"><div class="identity"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 254 100" fill="#1a1916" role="img" aria-label="JJM">
+  <title>JJM</title>
+  <defs>
+    <clipPath id="m-clip">
+      <rect width="90" height="100"/>
+    </clipPath>
+  </defs>
+  <g id="j">
+    <rect x="20" y="0" width="34" height="14"/>
+    <rect x="36" y="21" width="18" height="79"/>
+    <rect y="82" width="54" height="18"/>
+  </g>
+  <use href="#j" x="80"/>
+  <g transform="translate(164)" clip-path="url(#m-clip)">
+    <rect width="18" height="100"/>
+    <rect x="72" width="18" height="100"/>
+    <path d="M4 -16 L45 70 L86 -16" fill="none" stroke="#1a1916" stroke-width="18" stroke-linejoin="miter" stroke-miterlimit="8"/>
+  </g>
+</svg><span>Decision report</span></div>
+<div class="actions"><span class="local"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 018 0v3M10 12v3"/></svg>Offline</span>
+<button class="quiet" id="print">Print</button>
+<button id="export"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Export summary</button></div></div></header>
+<main class="wrap paired">
+<noscript>This report needs JavaScript enabled. All data is embedded in this file.</noscript>
+<section class="intro" aria-label="Comparison">
+<div class="eyebrow" id="subtitle"></div>
+<h1 id="headline" aria-live="polite"></h1>
+<p id="lede"></p>
+</section>
+<section class="scores" aria-label="Choose a pair">
+<article class="card model c0">
+<div class="between"><label for="model0"><span class="letter">A</span>Model A</label><select id="model0"></select></div>
+<div class="metric"><b id="acc0"></b><div><span id="count0"></span><span id="wrong0"></span></div></div>
+<div class="meter"><span id="bar0"></span></div>
+</article>
+<article class="card model c1">
+<div class="between"><label for="model1"><span class="letter">B</span>Model B</label><select id="model1"></select></div>
+<div class="metric"><b id="acc1"></b><div><span id="count1"></span><span id="wrong1"></span></div></div>
+<div class="meter"><span id="bar1"></span></div>
+</article>
+</section>
+<div id="splits" aria-label="Jump to cases"></div>
+<section class="instrument card" aria-label="Compare review queues">
+<div class="settings">
+<div class="between"><label class="title" for="budget">Review budget</label><button class="link" id="reset">Reset</button></div>
+<div class="readout"><output for="budget" id="percent"></output><span id="capacity"></span></div>
+<input id="budget" type="range" min="0" max="100" step="1">
+<div class="presets" id="presets"><button>0%</button><button>5%</button><button>10%</button><button>20%</button><button>50%</button></div>
+<div class="mini"><table><thead><tr><th>Model</th><th>Reviews</th><th>Flagged errors</th><th>Missed errors</th></tr></thead><tbody id="impact"></tbody></table></div>
+<p class="note" id="tie"></p>
+</div>
+<div class="graph"><div class="between"><h2 class="title">Errors outside review</h2><span class="note">Lower is better</span></div>
+<div id="legend" class="legend"></div>
+<svg id="plot" role="img"></svg>
+<div class="axis">Review budget</div><p id="overlap" class="note"></p>
+</div>
+</section>
+<details class="card" id="cost"><summary>What could that cost?<span>Optional scenario</span></summary>
+<p class="note">Estimate the cost of reviewing selected cases plus the errors left outside review. Use the same units for both. This assumes every reviewed error gets fixed and excludes inference costs.</p>
+<div class="costrow"><label>Cost per review <input id="reviewCost" type="number" min="0" step="any" placeholder="e.g. 1"></label><label>Cost per missed error <input id="errorCost" type="number" min="0" step="any" placeholder="e.g. 20"></label><p id="estimate" aria-live="polite"></p></div>
+</details>
+<section id="bygroup">
+<div class="section-title"><div><h2>Where the models differ</h2><p>Choose a row to inspect its cases. Counts show errors before review.</p></div>
+<select aria-label="Group by" id="dimension"><option value="1">Known category</option></select></div>
+<div class="card tablebox" id="groups"></div></section>
+<section id="cases"><div class="section-title"><div><h2 id="caseTitle" tabindex="-1">Inspect the decisions</h2><p id="hint"></p></div><button id="exportLines" class="quiet">Filtered lines · CSV</button></div>
+<div class="filters"><select id="filter" aria-label="Show cases"></select><select id="group" aria-label="Restrict to group"></select>
+<button class="link" id="clear">Clear filters</button></div>
+<div class="card tablebox"><div id="records"></div>
+<div class="pagination"><span id="showing" role="status"></span><div><button id="prev" class="quiet">Previous</button><button id="next" class="quiet">Next</button></div></div></div>
+<p class="note" id="privacy"></p>
+</section>
+<details class="card"><summary>Data &amp; method</summary><div id="explanation">
+<p>Each CSV row contains one known answer and every model’s saved prediction and score. All supplied rows count, including duplicates. Use held-out examples. Errors are disagreements with the supplied answers. These results describe this sample.</p>
+<p>Rank 1 is the first case a model would send to review. The lowest scores go first. The file order breaks display ties only. A tie crossing the budget boundary stays outside the queue. The chart shows error counts left outside review at each whole percentage. Scores are rounded for display. Hover over a score for full precision. Review by itself makes no corrections. Scores from different systems need not use the same scale.</p>
+<p>A model can disagree with the other even when both are wrong. The two exclusive wins, shared errors and shared successes always add to the full case count. Changing filters only changes the case list. Export summary saves aggregates for the selected pair, including model and group names.</p>
+</div></details>
+<footer><span id="version"></span><span>Offline · No external services</span></footer></main>
+<script type="application/json" id="data">{"engine":"jjm-engine 0.1.0.dev0","title":"90 synthetic claims","budget":10,"columns":{"label":"label","text":"message","prediction_0":"plain","score_0":"plain_gap","prediction_1":"jev","score_1":"jev_gap","prediction_2":"local","score_2":"local_gap","slice":"topic"},"includesText":true,"models":[{"name":"JJM plain","results":[["not_observable",0.9841895240215262],["supported",0.9999999999955552],["supported",0.9999999999945234],["contradicted",0.9999999999864235],["supported",0.9999999999952559],["contradicted",0.99999999915928],["supported",0.9999999999955618],["contradicted",0.9999981919947614],["contradicted",0.9999999996544056],["supported",0.9999999999936727],["supported",0.999999999987778],["not_observable",0.9999999999760707],["contradicted",0.9999999999860075],["contradicted",0.9694607277003754],["contradicted",0.9999929044152419],["supported",0.999999999966671],["not_observable",0.9999999998374987],["supported",0.9999996566952216],["supported",0.9999999999924271],["not_observable",0.999432195524579],["not_observable",0.999999999988161],["contradicted",0.9999999995043338],["supported",0.9820934616800955],["not_observable",0.9999985317162199],["contradicted",0.9999999999724037],["supported",0.9999999999968217],["contradicted",0.9999999998873745],["not_observable",0.9965985269255497],["contradicted",0.9999999999756778],["supported",0.9999999999697666],["contradicted",0.9999999171680005],["not_observable",0.9999999997776068],["contradicted",0.9999999404669762],["not_observable",0.9999999999947905],["contradicted",0.999999999981265],["not_observable",0.9999961468285093],["supported",0.9999999999884228],["not_observable",0.999999999909927],["supported",0.9930990180164856],["not_observable",0.9999999999476613],["supported",0.9999999999903216],["not_observable",0.9999999973927094],["not_observable",0.9999999994208915],["contradicted",0.9999999995348672],["supported",0.9999999999913552],["contradicted",0.9999999999434744],["not_observable",0.9311084641981315],["contradicted",0.9999981392600935],["supported",0.9999999999954087],["not_observable",0.9999999999606762],["supported",0.9999999999904021],["contradicted",0.9973813488058664],["supported",0.9999999990384857],["supported",0.9999999999952559],["contradicted",0.9999999997628314],["supported",0.9999999999942356],["contradicted",0.9999149736713993],["not_observable",0.9740925358104499],["supported",0.9999999999829369],["supported",0.9999999999937942],["contradicted",0.9972373565825894],["contradicted",0.9999999945575434],["contradicted",0.999999999886027],["supported",0.9999999999928271],["supported",0.9999999298885001],["contradicted",0.9999999999898006],["supported",0.9967370969318735],["not_observable",0.9999999999840659],["supported",0.9999999999273336],["contradicted",0.9999999996900615],["contradicted",0.9999999999870476],["not_observable",0.9998784529849007],["not_observable",0.9999999999926779],["contradicted",0.9999999999852437],["not_observable",0.5247482439056141],["supported",0.9999999999928251],["supported",0.9999999999949306],["contradicted",0.9999999399744723],["not_observable",0.9999999497250764],["not_observable",0.999999999789858],["not_observable",0.9999999993552413],["supported",0.9999999999772091],["supported",0.9999999296215577],["not_observable",0.9999999999651832],["supported",0.9999999999914809],["not_observable",0.12435160861473332],["contradicted",0.9933855515708712],["contradicted",0.9999999997839897],["contradicted",0.9999999998961582],["contradicted",0.9941526798731957]],"order":[85,74,46,13,57,22,0,38,86,89,27,66,60,51,19,71,56,14,35,47,7,23,17,30,82,64,77,32,78,61,41,52,5,80,42,21,43,8,69,54,31,87,79,16,62,26,88,37,68,45,39,49,83,15,29,24,28,11,81,34,58,67,73,12,3,70,10,20,36,65,40,50,44,84,18,72,75,63,9,59,55,2,33,76,4,53,48,1,6,25],"errors":10,"curve":[{"review":0,"errors_in_review":0,"remaining_errors":10},{"review":0,"errors_in_review":0,"remaining_errors":10},{"review":1,"errors_in_review":0,"remaining_errors":10},{"review":2,"errors_in_review":1,"remaining_errors":9},{"review":3,"errors_in_review":1,"remaining_errors":9},{"review":4,"errors_in_review":2,"remaining_errors":8},{"review":5,"errors_in_review":2,"remaining_errors":8},{"review":6,"errors_in_review":3,"remaining_errors":7},{"review":7,"errors_in_review":3,"remaining_errors":7},{"review":8,"errors_in_review":4,"remaining_errors":6},{"review":9,"errors_in_review":5,"remaining_errors":5},{"review":9,"errors_in_review":5,"remaining_errors":5},{"review":10,"errors_in_review":5,"remaining_errors":5},{"review":11,"errors_in_review":5,"remaining_errors":5},{"review":12,"errors_in_review":5,"remaining_errors":5},{"review":13,"errors_in_review":5,"remaining_errors":5},{"review":14,"errors_in_review":6,"remaining_errors":4},{"review":15,"errors_in_review":6,"remaining_errors":4},{"review":16,"errors_in_review":6,"remaining_errors":4},{"review":17,"errors_in_review":7,"remaining_errors":3},{"review":18,"errors_in_review":7,"remaining_errors":3},{"review":18,"errors_in_review":7,"remaining_errors":3},{"review":19,"errors_in_review":7,"remaining_errors":3},{"review":20,"errors_in_review":7,"remaining_errors":3},{"review":21,"errors_in_review":8,"remaining_errors":2},{"review":22,"errors_in_review":8,"remaining_errors":2},{"review":23,"errors_in_review":9,"remaining_errors":1},{"review":24,"errors_in_review":9,"remaining_errors":1},{"review":25,"errors_in_review":9,"remaining_errors":1},{"review":26,"errors_in_review":9,"remaining_errors":1},{"review":27,"errors_in_review":9,"remaining_errors":1},{"review":27,"errors_in_review":9,"remaining_errors":1},{"review":28,"errors_in_review":9,"remaining_errors":1},{"review":29,"errors_in_review":9,"remaining_errors":1},{"review":30,"errors_in_review":9,"remaining_errors":1},{"review":31,"errors_in_review":9,"remaining_errors":1},{"review":32,"errors_in_review":9,"remaining_errors":1},{"review":33,"errors_in_review":9,"remaining_errors":1},{"review":34,"errors_in_review":9,"remaining_errors":1},{"review":35,"errors_in_review":9,"remaining_errors":1},{"review":36,"errors_in_review":9,"remaining_errors":1},{"review":36,"errors_in_review":9,"remaining_errors":1},{"review":37,"errors_in_review":9,"remaining_errors":1},{"review":38,"errors_in_review":9,"remaining_errors":1},{"review":39,"errors_in_review":9,"remaining_errors":1},{"review":40,"errors_in_review":9,"remaining_errors":1},{"review":41,"errors_in_review":9,"remaining_errors":1},{"review":42,"errors_in_review":9,"remaining_errors":1},{"review":43,"errors_in_review":9,"remaining_errors":1},{"review":44,"errors_in_review":9,"remaining_errors":1},{"review":45,"errors_in_review":9,"remaining_errors":1},{"review":45,"errors_in_review":9,"remaining_errors":1},{"review":46,"errors_in_review":9,"remaining_errors":1},{"review":47,"errors_in_review":9,"remaining_errors":1},{"review":48,"errors_in_review":9,"remaining_errors":1},{"review":49,"errors_in_review":9,"remaining_errors":1},{"review":50,"errors_in_review":9,"remaining_errors":1},{"review":51,"errors_in_review":9,"remaining_errors":1},{"review":52,"errors_in_review":9,"remaining_errors":1},{"review":53,"errors_in_review":9,"remaining_errors":1},{"review":54,"errors_in_review":9,"remaining_errors":1},{"review":54,"errors_in_review":9,"remaining_errors":1},{"review":55,"errors_in_review":9,"remaining_errors":1},{"review":56,"errors_in_review":9,"remaining_errors":1},{"review":57,"errors_in_review":9,"remaining_errors":1},{"review":58,"errors_in_review":9,"remaining_errors":1},{"review":59,"errors_in_review":9,"remaining_errors":1},{"review":60,"errors_in_review":9,"remaining_errors":1},{"review":61,"errors_in_review":9,"remaining_errors":1},{"review":62,"errors_in_review":9,"remaining_errors":1},{"review":63,"errors_in_review":9,"remaining_errors":1},{"review":63,"errors_in_review":9,"remaining_errors":1},{"review":64,"errors_in_review":9,"remaining_errors":1},{"review":65,"errors_in_review":9,"remaining_errors":1},{"review":66,"errors_in_review":9,"remaining_errors":1},{"review":67,"errors_in_review":9,"remaining_errors":1},{"review":68,"errors_in_review":9,"remaining_errors":1},{"review":69,"errors_in_review":9,"remaining_errors":1},{"review":70,"errors_in_review":9,"remaining_errors":1},{"review":71,"errors_in_review":9,"remaining_errors":1},{"review":72,"errors_in_review":9,"remaining_errors":1},{"review":72,"errors_in_review":9,"remaining_errors":1},{"review":73,"errors_in_review":10,"remaining_errors":0},{"review":74,"errors_in_review":10,"remaining_errors":0},{"review":75,"errors_in_review":10,"remaining_errors":0},{"review":76,"errors_in_review":10,"remaining_errors":0},{"review":77,"errors_in_review":10,"remaining_errors":0},{"review":78,"errors_in_review":10,"remaining_errors":0},{"review":79,"errors_in_review":10,"remaining_errors":0},{"review":80,"errors_in_review":10,"remaining_errors":0},{"review":81,"errors_in_review":10,"remaining_errors":0},{"review":81,"errors_in_review":10,"remaining_errors":0},{"review":82,"errors_in_review":10,"remaining_errors":0},{"review":83,"errors_in_review":10,"remaining_errors":0},{"review":84,"errors_in_review":10,"remaining_errors":0},{"review":84,"errors_in_review":10,"remaining_errors":0},{"review":86,"errors_in_review":10,"remaining_errors":0},{"review":87,"errors_in_review":10,"remaining_errors":0},{"review":88,"errors_in_review":10,"remaining_errors":0},{"review":89,"errors_in_review":10,"remaining_errors":0},{"review":90,"errors_in_review":10,"remaining_errors":0}]},{"name":"AutoTrust JEV","results":[["not_observable",0.6799544133944995],["supported",0.8374697365574431],["supported",0.9233206993052857],["contradicted",0.7827625888280232],["supported",0.7643311936495018],["contradicted",0.6305654656138396],["supported",0.9961279652821392],["supported",0.10443521355240626],["contradicted",0.8747279926647614],["supported",0.9379867677205906],["supported",0.9819948214399502],["not_observable",0.9987680582127654],["contradicted",0.9805755059625811],["supported",0.8865809568281081],["contradicted",0.5956520611534808],["supported",0.7281390368541285],["not_observable",0.9996318246089942],["supported",0.07443536504872594],["supported",0.9544391227771494],["not_observable",0.8780111588842253],["not_observable",0.9857008533034594],["contradicted",0.9750696078812684],["not_observable",0.9891101038177881],["not_observable",0.8999025527288614],["contradicted",0.9944298317077226],["supported",0.9851723165179213],["contradicted",0.7621076977707388],["not_observable",0.31280592704113136],["contradicted",0.7491104208837741],["supported",0.9885278216633641],["contradicted",0.9895711741417257],["not_observable",0.8908731741357162],["contradicted",0.9460469757347353],["not_observable",0.999746642799526],["contradicted",0.9837200534052905],["not_observable",0.9689449392173216],["supported",0.8528120505767157],["not_observable",0.9858216512868996],["contradicted",0.7672880530224769],["not_observable",0.9703597545905416],["not_observable",0.29593725105709373],["not_observable",0.8939172707241367],["not_observable",0.982423192834968],["contradicted",0.7924779238101928],["contradicted",0.9461023946445439],["contradicted",0.9770132630047672],["not_observable",0.7585773692443097],["contradicted",0.6567164703062061],["supported",0.8306563538624081],["not_observable",0.9968169217371801],["supported",0.9931976753854018],["not_observable",0.697380209524203],["supported",0.9255790213111035],["supported",0.9541493721519834],["contradicted",0.9004168514901051],["supported",0.9274208348358169],["not_observable",0.3027569622958806],["not_observable",0.9402747452607069],["supported",0.7993190227825561],["supported",0.9966043949383041],["contradicted",0.7016924848930437],["contradicted",0.8347047230190253],["contradicted",0.7116855067330897],["supported",0.9720052957291967],["supported",0.9812089627985772],["contradicted",0.9936062984274683],["supported",0.9496006541881471],["not_observable",0.9993123402065439],["supported",0.8784367345280085],["contradicted",0.9325963812295792],["contradicted",0.9800339823787224],["not_observable",0.9633641378877043],["not_observable",0.9940949129022062],["contradicted",0.9722471877643784],["contradicted",0.6423477244435851],["supported",0.9941980235388629],["supported",0.9973688528552274],["contradicted",0.6593350622682518],["not_observable",0.993233814387601],["not_observable",0.9920070136224869],["not_observable",0.9274823371822757],["supported",0.6458438263294407],["supported",0.8013459107859512],["not_observable",0.9979690019073773],["supported",0.8722711891122928],["not_observable",0.8658745336092076],["not_observable",0.7947191545383792],["contradicted",0.9537427717997127],["contradicted",0.9859340556801404],["contradicted",0.3938413513268819]],"order":[17,7,40,56,27,89,14,5,74,81,47,77,0,51,60,62,15,28,46,26,4,38,3,43,86,58,82,48,61,1,36,85,84,8,19,68,13,31,41,23,54,2,52,55,80,69,9,57,32,44,66,87,53,18,71,35,39,63,73,21,45,70,12,64,10,42,34,25,20,37,88,29,22,30,79,50,78,65,72,75,24,6,59,49,76,83,11,67,16,33],"errors":2,"curve":[{"review":0,"errors_in_review":0,"remaining_errors":2},{"review":0,"errors_in_review":0,"remaining_errors":2},{"review":1,"errors_in_review":1,"remaining_errors":1},{"review":2,"errors_in_review":1,"remaining_errors":1},{"review":3,"errors_in_review":2,"remaining_errors":0},{"review":4,"errors_in_review":2,"remaining_errors":0},{"review":5,"errors_in_review":2,"remaining_errors":0},{"review":6,"errors_in_review":2,"remaining_errors":0},{"review":7,"errors_in_review":2,"remaining_errors":0},{"review":8,"errors_in_review":2,"remaining_errors":0},{"review":9,"errors_in_review":2,"remaining_errors":0},{"review":9,"errors_in_review":2,"remaining_errors":0},{"review":10,"errors_in_review":2,"remaining_errors":0},{"review":11,"errors_in_review":2,"remaining_errors":0},{"review":12,"errors_in_review":2,"remaining_errors":0},{"review":13,"errors_in_review":2,"remaining_errors":0},{"review":14,"errors_in_review":2,"remaining_errors":0},{"review":15,"errors_in_review":2,"remaining_errors":0},{"review":16,"errors_in_review":2,"remaining_errors":0},{"review":17,"errors_in_review":2,"remaining_errors":0},{"review":18,"errors_in_review":2,"remaining_errors":0},{"review":18,"errors_in_review":2,"remaining_errors":0},{"review":19,"errors_in_review":2,"remaining_errors":0},{"review":20,"errors_in_review":2,"remaining_errors":0},{"review":21,"errors_in_review":2,"remaining_errors":0},{"review":22,"errors_in_review":2,"remaining_errors":0},{"review":23,"errors_in_review":2,"remaining_errors":0},{"review":24,"errors_in_review":2,"remaining_errors":0},{"review":25,"errors_in_review":2,"remaining_errors":0},{"review":26,"errors_in_review":2,"remaining_errors":0},{"review":27,"errors_in_review":2,"remaining_errors":0},{"review":27,"errors_in_review":2,"remaining_errors":0},{"review":28,"errors_in_review":2,"remaining_errors":0},{"review":29,"errors_in_review":2,"remaining_errors":0},{"review":30,"errors_in_review":2,"remaining_errors":0},{"review":31,"errors_in_review":2,"remaining_errors":0},{"review":32,"errors_in_review":2,"remaining_errors":0},{"review":33,"errors_in_review":2,"remaining_errors":0},{"review":34,"errors_in_review":2,"remaining_errors":0},{"review":35,"errors_in_review":2,"remaining_errors":0},{"review":36,"errors_in_review":2,"remaining_errors":0},{"review":36,"errors_in_review":2,"remaining_errors":0},{"review":37,"errors_in_review":2,"remaining_errors":0},{"review":38,"errors_in_review":2,"remaining_errors":0},{"review":39,"errors_in_review":2,"remaining_errors":0},{"review":40,"errors_in_review":2,"remaining_errors":0},{"review":41,"errors_in_review":2,"remaining_errors":0},{"review":42,"errors_in_review":2,"remaining_errors":0},{"review":43,"errors_in_review":2,"remaining_errors":0},{"review":44,"errors_in_review":2,"remaining_errors":0},{"review":45,"errors_in_review":2,"remaining_errors":0},{"review":45,"errors_in_review":2,"remaining_errors":0},{"review":46,"errors_in_review":2,"remaining_errors":0},{"review":47,"errors_in_review":2,"remaining_errors":0},{"review":48,"errors_in_review":2,"remaining_errors":0},{"review":49,"errors_in_review":2,"remaining_errors":0},{"review":50,"errors_in_review":2,"remaining_errors":0},{"review":51,"errors_in_review":2,"remaining_errors":0},{"review":52,"errors_in_review":2,"remaining_errors":0},{"review":53,"errors_in_review":2,"remaining_errors":0},{"review":54,"errors_in_review":2,"remaining_errors":0},{"review":54,"errors_in_review":2,"remaining_errors":0},{"review":55,"errors_in_review":2,"remaining_errors":0},{"review":56,"errors_in_review":2,"remaining_errors":0},{"review":57,"errors_in_review":2,"remaining_errors":0},{"review":58,"errors_in_review":2,"remaining_errors":0},{"review":59,"errors_in_review":2,"remaining_errors":0},{"review":60,"errors_in_review":2,"remaining_errors":0},{"review":61,"errors_in_review":2,"remaining_errors":0},{"review":62,"errors_in_review":2,"remaining_errors":0},{"review":63,"errors_in_review":2,"remaining_errors":0},{"review":63,"errors_in_review":2,"remaining_errors":0},{"review":64,"errors_in_review":2,"remaining_errors":0},{"review":65,"errors_in_review":2,"remaining_errors":0},{"review":66,"errors_in_review":2,"remaining_errors":0},{"review":67,"errors_in_review":2,"remaining_errors":0},{"review":68,"errors_in_review":2,"remaining_errors":0},{"review":69,"errors_in_review":2,"remaining_errors":0},{"review":70,"errors_in_review":2,"remaining_errors":0},{"review":71,"errors_in_review":2,"remaining_errors":0},{"review":72,"errors_in_review":2,"remaining_errors":0},{"review":72,"errors_in_review":2,"remaining_errors":0},{"review":73,"errors_in_review":2,"remaining_errors":0},{"review":74,"errors_in_review":2,"remaining_errors":0},{"review":75,"errors_in_review":2,"remaining_errors":0},{"review":76,"errors_in_review":2,"remaining_errors":0},{"review":77,"errors_in_review":2,"remaining_errors":0},{"review":78,"errors_in_review":2,"remaining_errors":0},{"review":79,"errors_in_review":2,"remaining_errors":0},{"review":80,"errors_in_review":2,"remaining_errors":0},{"review":81,"errors_in_review":2,"remaining_errors":0},{"review":81,"errors_in_review":2,"remaining_errors":0},{"review":82,"errors_in_review":2,"remaining_errors":0},{"review":83,"errors_in_review":2,"remaining_errors":0},{"review":84,"errors_in_review":2,"remaining_errors":0},{"review":85,"errors_in_review":2,"remaining_errors":0},{"review":86,"errors_in_review":2,"remaining_errors":0},{"review":87,"errors_in_review":2,"remaining_errors":0},{"review":88,"errors_in_review":2,"remaining_errors":0},{"review":89,"errors_in_review":2,"remaining_errors":0},{"review":90,"errors_in_review":2,"remaining_errors":0}]},{"name":"JJM default","results":[["not_observable",0.9409319833765722],["supported",0.9999999999886671],["supported",0.9999999999466362],["contradicted",0.999999999489864],["supported",0.9999999999748219],["contradicted",0.888901432418938],["supported",0.9999999999886101],["contradicted",0.9632973945821917],["not_observable",0.041642637514550995],["supported",0.9999999997148484],["supported",0.9999999978447995],["not_observable",0.9999999988964944],["contradicted",0.9999895980433401],["contradicted",0.7073727836222836],["not_observable",0.5721345485380134],["supported",0.999999999062231],["not_observable",0.9999715058524301],["supported",0.9999997288470583],["supported",0.9999999999705658],["not_observable",0.9740523829666893],["not_observable",0.9999999915811186],["contradicted",0.9997317592691894],["supported",0.9984454684303231],["not_observable",0.9999999796254163],["contradicted",0.9999998743895727],["supported",0.9999999999929766],["contradicted",0.9998730052156498],["not_observable",0.9999999982611361],["contradicted",0.9999999887780324],["supported",0.9999999995219879],["contradicted",0.9609624470208856],["supported",0.7615933498005976],["contradicted",0.9987631305472323],["not_observable",0.9999999939114845],["contradicted",0.9999999797503668],["not_observable",0.9715770972990649],["supported",0.9999999982253108],["supported",0.8231831520119669],["contradicted",0.8574360176043314],["not_observable",0.9999999906120453],["not_observable",0.9999786296630122],["not_observable",0.9999999628391472],["not_observable",0.999999893515094],["contradicted",0.9992076412708361],["supported",0.9999999999292937],["contradicted",0.9999988083032455],["not_observable",0.9980548399907643],["contradicted",0.2836657531734331],["supported",0.999999999291712],["not_observable",0.9998076381740449],["supported",0.9999999999808776],["contradicted",2.3960605166628568e-08],["supported",0.9999999996605313],["supported",0.999999999971651],["contradicted",0.7243021351089003],["supported",0.9999999999851206],["contradicted",0.9998950686920525],["not_observable",0.9999760543247067],["supported",0.9999999999265881],["supported",0.999999999990673],["not_observable",0.32151272868745634],["contradicted",0.9999986667210806],["not_observable",0.16514043915489152],["supported",0.9999999998882434],["supported",0.996146293321104],["contradicted",0.9999999998462162],["supported",0.9999970132965226],["not_observable",0.9999994014837772],["supported",0.9999999999149362],["contradicted",0.9990627174864886],["contradicted",0.9999999862162425],["not_observable",0.9999911073564007],["not_observable",0.9999995210911944],["contradicted",0.9999978644181731],["contradicted",0.39410611264683953],["supported",0.999999999941999],["supported",0.9999999999743193],["not_observable",0.9996256694489125],["not_observable",0.999270981297253],["not_observable",0.999977911111763],["not_observable",0.999992153939339],["supported",0.9999999999545901],["supported",0.9986587825054902],["not_observable",0.9999998864901936],["supported",0.9999999999352878],["contradicted",0.39409211217870516],["not_observable",0.9997532105784487],["contradicted",0.9999999887826969],["contradicted",0.999999802287926],["contradicted",0.24503318088620774]],"order":[51,8,62,89,47,60,85,74,14,13,54,31,37,38,5,0,30,7,35,19,64,46,22,82,32,69,43,78,77,21,86,49,26,56,16,57,79,40,12,71,80,66,73,61,45,67,72,17,88,24,83,42,41,23,34,70,28,87,39,20,33,10,36,27,11,15,48,3,29,52,9,65,63,68,58,44,84,75,2,81,18,53,76,4,50,55,6,1,59,25],"errors":16,"curve":[{"review":0,"errors_in_review":0,"remaining_errors":16},{"review":0,"errors_in_review":0,"remaining_errors":16},{"review":1,"errors_in_review":1,"remaining_errors":15},{"review":2,"errors_in_review":2,"remaining_errors":14},{"review":3,"errors_in_review":3,"remaining_errors":13},{"review":4,"errors_in_review":3,"remaining_errors":13},{"review":5,"errors_in_review":3,"remaining_errors":13},{"review":6,"errors_in_review":4,"remaining_errors":12},{"review":7,"errors_in_review":5,"remaining_errors":11},{"review":8,"errors_in_review":5,"remaining_errors":11},{"review":9,"errors_in_review":6,"remaining_errors":10},{"review":9,"errors_in_review":6,"remaining_errors":10},{"review":10,"errors_in_review":7,"remaining_errors":9},{"review":11,"errors_in_review":7,"remaining_errors":9},{"review":12,"errors_in_review":8,"remaining_errors":8},{"review":13,"errors_in_review":9,"remaining_errors":7},{"review":14,"errors_in_review":9,"remaining_errors":7},{"review":15,"errors_in_review":9,"remaining_errors":7},{"review":16,"errors_in_review":9,"remaining_errors":7},{"review":17,"errors_in_review":9,"remaining_errors":7},{"review":18,"errors_in_review":10,"remaining_errors":6},{"review":18,"errors_in_review":10,"remaining_errors":6},{"review":19,"errors_in_review":10,"remaining_errors":6},{"review":20,"errors_in_review":10,"remaining_errors":6},{"review":21,"errors_in_review":10,"remaining_errors":6},{"review":22,"errors_in_review":10,"remaining_errors":6},{"review":23,"errors_in_review":11,"remaining_errors":5},{"review":24,"errors_in_review":11,"remaining_errors":5},{"review":25,"errors_in_review":11,"remaining_errors":5},{"review":26,"errors_in_review":11,"remaining_errors":5},{"review":27,"errors_in_review":11,"remaining_errors":5},{"review":27,"errors_in_review":11,"remaining_errors":5},{"review":28,"errors_in_review":11,"remaining_errors":5},{"review":29,"errors_in_review":12,"remaining_errors":4},{"review":30,"errors_in_review":12,"remaining_errors":4},{"review":31,"errors_in_review":12,"remaining_errors":4},{"review":32,"errors_in_review":12,"remaining_errors":4},{"review":33,"errors_in_review":12,"remaining_errors":4},{"review":34,"errors_in_review":13,"remaining_errors":3},{"review":35,"errors_in_review":13,"remaining_errors":3},{"review":36,"errors_in_review":13,"remaining_errors":3},{"review":36,"errors_in_review":13,"remaining_errors":3},{"review":37,"errors_in_review":13,"remaining_errors":3},{"review":38,"errors_in_review":14,"remaining_errors":2},{"review":39,"errors_in_review":14,"remaining_errors":2},{"review":40,"errors_in_review":14,"remaining_errors":2},{"review":41,"errors_in_review":14,"remaining_errors":2},{"review":42,"errors_in_review":14,"remaining_errors":2},{"review":43,"errors_in_review":14,"remaining_errors":2},{"review":44,"errors_in_review":14,"remaining_errors":2},{"review":45,"errors_in_review":14,"remaining_errors":2},{"review":45,"errors_in_review":14,"remaining_errors":2},{"review":46,"errors_in_review":14,"remaining_errors":2},{"review":47,"errors_in_review":14,"remaining_errors":2},{"review":48,"errors_in_review":15,"remaining_errors":1},{"review":49,"errors_in_review":15,"remaining_errors":1},{"review":50,"errors_in_review":15,"remaining_errors":1},{"review":51,"errors_in_review":15,"remaining_errors":1},{"review":52,"errors_in_review":15,"remaining_errors":1},{"review":53,"errors_in_review":15,"remaining_errors":1},{"review":54,"errors_in_review":15,"remaining_errors":1},{"review":54,"errors_in_review":15,"remaining_errors":1},{"review":55,"errors_in_review":15,"remaining_errors":1},{"review":56,"errors_in_review":15,"remaining_errors":1},{"review":57,"errors_in_review":15,"remaining_errors":1},{"review":58,"errors_in_review":15,"remaining_errors":1},{"review":59,"errors_in_review":15,"remaining_errors":1},{"review":60,"errors_in_review":15,"remaining_errors":1},{"review":61,"errors_in_review":15,"remaining_errors":1},{"review":62,"errors_in_review":15,"remaining_errors":1},{"review":63,"errors_in_review":15,"remaining_errors":1},{"review":63,"errors_in_review":15,"remaining_errors":1},{"review":64,"errors_in_review":15,"remaining_errors":1},{"review":65,"errors_in_review":15,"remaining_errors":1},{"review":66,"errors_in_review":15,"remaining_errors":1},{"review":67,"errors_in_review":15,"remaining_errors":1},{"review":68,"errors_in_review":15,"remaining_errors":1},{"review":69,"errors_in_review":15,"remaining_errors":1},{"review":70,"errors_in_review":15,"remaining_errors":1},{"review":71,"errors_in_review":15,"remaining_errors":1},{"review":72,"errors_in_review":15,"remaining_errors":1},{"review":72,"errors_in_review":15,"remaining_errors":1},{"review":73,"errors_in_review":15,"remaining_errors":1},{"review":74,"errors_in_review":15,"remaining_errors":1},{"review":75,"errors_in_review":15,"remaining_errors":1},{"review":76,"errors_in_review":16,"remaining_errors":0},{"review":77,"errors_in_review":16,"remaining_errors":0},{"review":78,"errors_in_review":16,"remaining_errors":0},{"review":79,"errors_in_review":16,"remaining_errors":0},{"review":80,"errors_in_review":16,"remaining_errors":0},{"review":81,"errors_in_review":16,"remaining_errors":0},{"review":81,"errors_in_review":16,"remaining_errors":0},{"review":82,"errors_in_review":16,"remaining_errors":0},{"review":83,"errors_in_review":16,"remaining_errors":0},{"review":84,"errors_in_review":16,"remaining_errors":0},{"review":85,"errors_in_review":16,"remaining_errors":0},{"review":86,"errors_in_review":16,"remaining_errors":0},{"review":87,"errors_in_review":16,"remaining_errors":0},{"review":88,"errors_in_review":16,"remaining_errors":0},{"review":89,"errors_in_review":16,"remaining_errors":0},{"review":90,"errors_in_review":16,"remaining_errors":0}]}],"rows":[[2,"not_observable","Timeline","A camera recorded the parcel on the porch at sunrise. The next photograph, taken at sunset, shows an empty porch.  |  Claim \u2014 The parcel was collected before lunch."],[3,"supported","Corrections","An archive volunteer discovered that the accession form for a crate of 1960s glass negatives had been filed under the wrong collection code; the form was re-stamped with the correct code and the old one discarded.  |  Claim \u2014 The accession form now carries the corrected collection code."],[4,"supported","Corrections","The freight depot originally logged the pallet as containing ceramic tiles, but after a supervisor re-weighed the crate the manifest was amended to read industrial gaskets instead.  |  Claim \u2014 The amended manifest identifies the contents as gaskets."],[5,"contradicted","Corrections","Field researchers noted that the original transect markers were repositioned two meters north after GPS verification showed a calibration error in the initial survey.  |  Claim \u2014 The transect markers were never moved from their original positions."],[6,"supported","Corrections","A pottery studio replaced its original glaze recipe card with a revised version after the first batch cracked during firing; the superseding card is pinned to the board by the kiln.  |  Claim \u2014 The revised glaze card replaced the original."],[7,"contradicted","Timeline","The loading bay opened at 07:15. The first vehicle passed through the gate at 07:22. The crew recorded no earlier entries.  |  Claim \u2014 A vehicle passed through before the bay opened."],[8,"supported","Attribution","A costume archive stored two matching velvet capes in adjacent cubbies. The cape with silver thread along the hem was catalogued under the winter gala collection, and the plain-hemmed cape was filed under the autumn masquerade set.  |  Claim \u2014 The cape with silver thread belonged to the winter gala collection."],[9,"supported","Timeline","The second kiln run began after the first had cooled. Both runs ended before the inspector arrived.  |  Claim \u2014 The first run had finished when the inspector arrived."],[10,"contradicted","Attribution","A field research station kept two identical weather sensors on separate towers. The sensor mounted on the taller tower measured precipitation, while the one on the shorter tower measured only wind speed and direction.  |  Claim \u2014 The sensor on the shorter tower measured precipitation."],[11,"supported","Plans","The archive team planned to digitize the 1947 shipping manifests over the summer, but budget cuts meant the project was shelved before any scanning began.  |  Claim \u2014 The team shelved the project without scanning any of the manifests."],[12,"supported","Plans","The freight depot had scheduled a forklift maintenance check for March, but the technician never showed up, so the lift remained untested through the end of the quarter.  |  Claim \u2014 The planned check had not happened by quarter end."],[13,"not_observable","Plans","The harbor authority floated the idea of adding floating docks to the east pier, and a feasibility sketch was circulated among staff, though no further steps followed.  |  Claim \u2014 The proposed design included access for canoes."],[14,"contradicted","Conflicting sources","The receipt specifies oak for the worktop. The packing slip specifies pine for that same worktop.  |  Claim \u2014 The receipt and packing slip specify the same wood."],[15,"supported","Timeline","At the bell the harbor flag was white. Three minutes later the crew raised a blue flag in its place. It stayed there until dusk.  |  Claim \u2014 Five minutes after the bell, the harbor flag was blue."],[16,"contradicted","Conflicting sources","One surveyor recorded a depth of 8 meters. The other recorded 11 meters at the same point. These are the only readings.  |  Claim \u2014 Both surveyors recorded a depth below 10 meters."],[17,"supported","Plans","The school's gardening club intended to plant a pollinator garden behind the science wing, but they only managed to prepare the soil and lay down cardboard before the rainy season ended.  |  Claim \u2014 Planting was incomplete at the end of the rainy season."],[18,"not_observable","Quantities","Field researchers measured water quality at several points along a creek. Readings were taken at each point, but the team's notes did not specify the number of sampling points.  |  Claim \u2014 The team measured water quality at five or more distinct points."],[19,"not_observable","Timeline","The library cart was wheeled out before the meeting. A volunteer returned the key before the meeting as well.  |  Claim \u2014 The key was returned after the cart was wheeled out."],[20,"supported","Quantities","A pottery studio's glaze inventory sheet listed 22 jars of cobalt oxide and 9 jars of iron wash. The kiln log for that week recorded eight firings.  |  Claim \u2014 The studio performed eight kiln firings during that week."],[21,"not_observable","Conflicting sources","Two equally reliable scales measured the same sack at the same moment. One read 9 kg, the other 12 kg. No reference weight was available.  |  Claim \u2014 The sack actually weighed 9 kg."],[22,"not_observable","Corrections","A kitchen's equipment binder had its commercial blender page superseded by a new sheet listing a different model number and wattage rating.  |  Claim \u2014 The replacement blender page was color-coded green."],[23,"contradicted","Attribution","Two coffee machines were calibrated for different roasts in the hotel kitchen. The left one was calibrated exclusively for dark roasts and the right one exclusively for light roasts.  |  Claim \u2014 The espresso machine on the right was calibrated for dark roasts."],[24,"not_observable","Corrections","The freight depot's cold-storage unit had its temperature setpoint adjusted downward by three degrees after a quality audit, and the old setpoint card was archived.  |  Claim \u2014 The cold-storage unit's new setpoint is below zero."],[25,"not_observable","Conflicting sources","The north guard reported that the lamp was on at midnight. The south guard reported it was off at that instant. Neither account was confirmed.  |  Claim \u2014 The lamp was on at midnight."],[26,"contradicted","Plans","The festival committee had planned a lantern parade through the old town, but heavy rain forced organizers to cancel the event entirely rather than postpone it.  |  Claim \u2014 The lantern parade was postponed to a later date."],[27,"supported","Attribution","At the harbor, two pilot boats were moored at opposite piers. The vessel flying the orange pennant was assigned to the northern channel, while the one with the green pennant handled the southern approach.  |  Claim \u2014 The orange-pennant boat was assigned to the northern channel."],[28,"contradicted","Corrections","A festival's stage map was reprinted after organizers swapped the acoustic tent and the craft workshop tent; the new map shows the workshop at the north end.  |  Claim \u2014 The workshop tent still has its original position on the updated map."],[29,"not_observable","Conflicting sources","One test log says the final sample was accepted. Another says it was rejected at the same review. The conflict is unresolved.  |  Claim \u2014 The final sample was accepted at that review."],[30,"contradicted","Attribution","The makerspace had two identical 3D printers on a shared shelf. The printer with the cracked base plate produced only flexible TPU parts, while the intact printer handled rigid PLA and ABS filaments.  |  Claim \u2014 The cracked printer produced rigid PLA parts."],[31,"supported","Timeline","The afternoon shift covered 14:00 through 18:00. A delivery reached the gate at 15:17 and was signed in at 15:25.  |  Claim \u2014 The goods arrived during the afternoon shift."],[32,"contradicted","Timeline","The hall was closed for the entire month of May. Access resumed on June 1.  |  Claim \u2014 The hall was open for visitors on May 20."],[33,"not_observable","Attribution","The freight depot received two identical steel drums of lubricant. One drum bore a stamp from the refinery in Kessel, and the other drum had a stamp from a refinery whose location was not recorded.  |  Claim \u2014 The drum with the Kessel refinery stamp was delivered last week."],[34,"contradicted","Timeline","Ticket 74 entered the queue at 17:30. Its first response was posted the next morning at 06:20.  |  Claim \u2014 The first response was posted on the same day the ticket entered the queue."],[35,"not_observable","Corrections","The school's science lab replaced its old microscope storage cabinet with a locking unit after a district audit flagged the previous one as non-compliant.  |  Claim \u2014 The old microscope storage cabinet was made of oak."],[36,"contradicted","Corrections","The costume guild's inventory tag listed a sequined cape as polyester, but a revised label added after fiber testing corrected the material to rayon blend.  |  Claim \u2014 The sequined cape's material label was never revised."],[37,"not_observable","Attribution","The harbor office kept two identical radio sets in the dispatch room. One set was manufactured at a facility in the coastal district, and the other set was sourced from a supplier whose origin was not documented.  |  Claim \u2014 The set manufactured in the coastal district was the backup unit."],[38,"supported","Plans","A pottery studio enrolled twelve students in a raku-firing workshop, yet four of them withdrew before the first session, leaving eight participants to complete the course.  |  Claim \u2014 Not all enrolled students finished the workshop."],[39,"not_observable","Attribution","At the pottery studio, two identical glaze buckets were labeled with matching numbers. One bucket contained a celadon formula, and the other contained a formula whose base material was not listed on the label.  |  Claim \u2014 The celadon glaze bucket was used on the exhibition pieces."],[40,"contradicted","Quantities","A commercial kitchen received 7 crates of tomatoes and 4 crates of onions from a local farm. The receiving log noted that two crates of tomatoes were undersized.  |  Claim \u2014 The kitchen received more crates of onions than of tomatoes."],[41,"not_observable","Quantities","The pottery studio ordered a new shipment of kaolin clay. The delivery was split across several pallets, and the warehouse supervisor noted the total weight without specifying the number of individual bags.  |  Claim \u2014 The studio received more than ten bags of kaolin clay."],[42,"supported","Conflicting sources","A note in the workshop says the gate is painted red. The photograph caption describes the gate as green. Neither source has been verified.  |  Claim \u2014 The note and the caption disagree about the gate color."],[43,"not_observable","Plans","A freight depot began testing a new barcode system on a small batch of parcels, and after two weeks the trial was extended without any final decision being announced.  |  Claim \u2014 The trial was extended by exactly thirty days."],[44,"not_observable","Conflicting sources","Two field reports disagree about whether the path was passable on Sunday. Both authors visited and neither report has priority.  |  Claim \u2014 The path was impassable on Sunday."],[45,"contradicted","Quantities","At the festival grounds, organizers counted 4 food stalls and 2 craft booths along the north walkway. Exactly 3 stalls lined the south walkway.  |  Claim \u2014 The south walkway had six stalls."],[46,"contradicted","Quantities","Field researchers tagged 28 nesting sites along the riverbank over two weeks. Of those, 19 were confirmed active by the end of the survey period.  |  Claim \u2014 At least twenty nesting sites were confirmed active by survey end."],[47,"contradicted","Attribution","At the farm, two identical grain bins stood side by side. The bin with the rust-colored stripe held the heritage wheat variety, and the bin with the white stripe stored only the experimental barley cross.  |  Claim \u2014 The white-striped bin held the heritage wheat variety."],[48,"not_observable","Plans","The archive hired a temporary assistant to sort uncatalogued boxes, and the assistant worked for three weeks before the position was quietly eliminated.  |  Claim \u2014 The temporary assistant completed the full sorting project."],[49,"contradicted","Conflicting sources","The paper ledger lists a missing tent. The digital ledger lists the tent as present. Both refer to inspection 46.  |  Claim \u2014 Neither ledger lists the tent as present."],[50,"supported","Quantities","A school's costume workshop measured fabric for 17 theatrical outfits. Each outfit required between two and four meters of cloth, and the total fabric used was 51 meters.  |  Claim \u2014 Fabric was measured for seventeen outfits."],[51,"not_observable","Quantities","The archive received a donation of unmarked boxes from a local family. Each box was opened and its contents described, but no total count of individual items was recorded in the intake log.  |  Claim \u2014 The donated collection includes over one hundred individual items."],[52,"supported","Quantities","The archive catalogued 340 manuscripts in total, of which 58 were written before the fifteenth century. The remaining manuscripts dated from the 1400s onward.  |  Claim \u2014 Fifty-eight catalogued manuscripts predate the fifteenth century."],[53,"not_observable","Timeline","On the first of April the south tank was empty. The gauge was full when it was checked on the seventh.  |  Claim \u2014 The south tank was already full on April 3."],[54,"supported","Attribution","In the pottery studio, two identical throwing wheels sat at adjacent stations. The wheel nearest the window had been used exclusively for glazing experiments, while the other wheel was reserved for shaping greenware.  |  Claim \u2014 The wheel closest to the window was used for glazing work."],[55,"supported","Corrections","The farm's irrigation schedule was revised mid-season: the section originally marked for row vegetables was re-labeled as fallow to allow soil recovery.  |  Claim \u2014 One section of the farm was re-labeled as fallow."],[56,"contradicted","Corrections","The makerspace's laser-cutter log showed that the first acrylic sheet was flagged for disposal, but a later inspection cleared it and it was moved to the active supply shelf.  |  Claim \u2014 After the later inspection the sheet remained marked for disposal."],[57,"supported","Attribution","The school science lab kept two identical microscope sets on separate benches. The set stored in the cabinet with a yellow label had higher magnification objectives, and the set in the unlabeled cabinet was used for elementary demonstrations.  |  Claim \u2014 The cabinet marked in yellow held the higher magnification set."],[58,"not_observable","Timeline","The repair ended before 14:00. The only pickup record says the owner visited the same day, sometime after 12:00.  |  Claim \u2014 The repair was complete before the owner arrived."],[59,"not_observable","Plans","The pottery studio considered switching to a local clay supplier, and samples were tested in several classes, but no formal decision was ever communicated to students.  |  Claim \u2014 The studio ultimately chose the local clay supplier."],[60,"supported","Conflicting sources","The pilot log lists the destination as Port Ash. The landing receipt shows Port Ash too, but gives a different arrival hour.  |  Claim \u2014 Both documents name the same destination."],[61,"supported","Attribution","The freight depot logged two pallets of ceramic tiles arriving on the same morning. The pallet marked with a blue tag was assigned to the warehouse on Elm Street, while the one with a red tag was routed to the depot on Harbor Road.  |  Claim \u2014 The blue-tagged pallet was assigned to the Elm Street warehouse."],[62,"contradicted","Conflicting sources","All three guards reported an intact seal. Two disagreed about the number printed on it.  |  Claim \u2014 One guard reported a broken seal."],[63,"contradicted","Plans","The costume guild planned to recreate twelfth-century tunics for a living-history weekend, and every member completed and wore their garment at the event.  |  Claim \u2014 At least one member arrived at the event without completing a tunic."],[64,"contradicted","Plans","A hotel kitchen trialed a zero-waste menu for one month, tracking scraps and compost output daily, and the trial concluded successfully with a published summary.  |  Claim \u2014 The kitchen canceled the trial before tracking any scraps."],[65,"supported","Conflicting sources","Two reports give different reasons for the delay. Each explicitly states that the parade was postponed.  |  Claim \u2014 Both reports say the parade was postponed."],[66,"supported","Timeline","The last van left at noon. A passenger checked in at 12:08 that same day, eight minutes after departure.  |  Claim \u2014 The last van had departed before the passenger checked in."],[67,"contradicted","Plans","The makerspace ordered a new laser cutter in January, and by mid-February the machine was unboxed, assembled, calibrated, and in regular daily use.  |  Claim \u2014 By mid-February, the laser cutter was still in its unopened box."],[68,"supported","Conflicting sources","Two visitors disagreed about the sign's lettering. Both visitors reported an arrow pointing to the left.  |  Claim \u2014 The witnesses agreed on the direction of the arrow."],[69,"not_observable","Corrections","A harbor chandlery replaced its supplier list after two vendors were dropped and three new ones added; the revised list is laminated behind the counter.  |  Claim \u2014 One of the dropped vendors was based overseas."],[70,"supported","Quantities","Harbor patrol reported that 6 of the 11 moored fishing vessels had been inspected for hull damage that morning. The remaining five were scheduled for inspection the following day.  |  Claim \u2014 Eleven fishing vessels were moored at the harbor that morning."],[71,"contradicted","Attribution","In the archive basement, two nearly identical leather-bound ledgers sat on the same shelf. The ledger with the cracked spine documented maritime trade routes, and the one with an intact binding recorded only agricultural yields.  |  Claim \u2014 The ledger with the intact binding documented maritime trade routes."],[72,"contradicted","Plans","A team set out to tag fourteen terns on a sandbar. A storm ended the expedition before a single bird was tagged.  |  Claim \u2014 The team successfully tagged all fourteen terns during that expedition."],[73,"not_observable","Conflicting sources","The paper map calls the crossing Elm Bridge. The digital map calls it Mill Bridge. Neither map is authoritative.  |  Claim \u2014 The official name of the crossing is Mill Bridge."],[74,"not_observable","Corrections","The archive's digitization queue was reorganized so that the water-damaged ledgers were moved ahead of the intact ones, changing the processing order.  |  Claim \u2014 The water-damaged ledgers were digitized in high resolution."],[75,"contradicted","Corrections","A hotel's lost-and-found ledger recorded a blue umbrella on the unclaimed shelf for thirty days. At the end of day thirty it was removed and placed in the donations bin.  |  Claim \u2014 The blue umbrella remained on the unclaimed shelf past thirty days."],[76,"contradicted","Quantities","The makerspace's filament cabinet held 12 spools of PLA and 5 spools of PETG. A usage log showed that 3 spools had been opened during the month.  |  Claim \u2014 The makerspace had more PETG spools than PLA spools."],[77,"supported","Corrections","The harbor pilot's briefing sheet from last quarter listed berth seven as deep-water capable, but a corrected addendum reclassified it as tidal-only following new sonar readings.  |  Claim \u2014 Berth seven was reclassified after updated sonar data."],[78,"supported","Quantities","The freight depot logged 14 pallets of ceramic tiles arriving on the Tuesday shipment. Three of those pallets were flagged for fragile handling before being moved to bay seven.  |  Claim \u2014 Three pallets were flagged for fragile handling."],[79,"contradicted","Conflicting sources","The operator wrote that the latch was engaged. The observer recorded that it was disengaged. These were the only two entries.  |  Claim \u2014 Both entries say the latch was engaged."],[80,"not_observable","Quantities","A farm's barn inventory included bags of feed grain stacked along the west wall. The count was recorded on a clipboard that was later smudged, making the exact number of bags unreadable.  |  Claim \u2014 The barn contained at least twenty bags of feed grain."],[81,"not_observable","Quantities","A hotel's housekeeping team replaced light bulbs throughout the building during a weekend maintenance window. The work order listed rooms but not the total number of bulbs swapped.  |  Claim \u2014 More than fifty light bulbs were replaced during the maintenance window."],[82,"not_observable","Attribution","Two identical canvas tents were stored in the festival equipment shed. One tent had a faded green patch sewn onto its rain fly, and the other tent still had its original manufacturer tag attached.  |  Claim \u2014 The tent with the faded green patch was used at the summer festival."],[83,"supported","Plans","Every Saturday morning, volunteers at the harbor cleanup removed roughly forty bags of debris from the dock, and the effort continued uninterrupted for an entire year.  |  Claim \u2014 The harbor cleanup ran without interruption for a full year."],[84,"supported","Timeline","On Tuesday a technician put the spare coupling in tray M. At Friday close it was still there. No one moved it in between.  |  Claim \u2014 The coupling was in tray M on Thursday."],[85,"not_observable","Attribution","In the kitchen, two identical cast-iron skillets hung from the same rack. One skillet had been seasoned with flaxseed oil, and the other had been seasoned using a method not noted in the log.  |  Claim \u2014 The skillet seasoned with flaxseed oil was used for cornbread."],[86,"supported","Conflicting sources","One inventory sheet gives rack 6 as the location of the sample. A second sheet gives rack 9. No other rack numbers appear.  |  Claim \u2014 At least one sheet places the sample on rack 9."],[87,"not_observable","Timeline","At 10:00 the garden gate was open. At 16:00 the patrol logged it as closed. No intermediate checks were made.  |  Claim \u2014 The garden gate was closed by noon."],[88,"not_observable","Plans","The farm co-op discussed whether to install solar panels on the barn roof during a long meeting, but no formal vote was recorded and no contractor was contacted.  |  Claim \u2014 The co-op decided to install solar panels on the barn."],[89,"contradicted","Timeline","The relay was off throughout the inspection. It was switched on two minutes after the inspector left.  |  Claim \u2014 The relay was on during the inspection."],[90,"contradicted","Timeline","The collection round always proceeds east to west. Today the east stop was completed at 08:40, followed by the central stop at 08:55.  |  Claim \u2014 The central stop was completed before the east stop today."],[91,"contradicted","Quantities","A hotel's linen room tracked 90 bath towels and 45 hand towels per floor. Floors three through seven each received a full set from the linen room that week.  |  Claim \u2014 Floor three received only 90 towels in its full set."]]}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('data').textContent);
+const {models,rows}=data, n=rows.length;
+const num=x=>x.toLocaleString('en-US',{maximumFractionDigits:1});
+const pct=x=>num(x*100)+'%';
+const add=(parent,tag,text,cls)=>{
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  if(cls)node.className=cls;
+  parent.append(node);
+  return node;
+};
+const set=(id,text)=>{$(id).textContent=text;};
+const pick=[0,1],perPage=6;
+const ranks=models.map(m=>{
+  const rank=[];
+  m.order.forEach((i,k)=>{rank[i]=k+1;});
+  return rank;
+});
+const displayScore=x=>x<1 && x>.9999?'>0.9999':x>0 && x<.0001?'<0.0001':x.toFixed(4);
+let pair,buckets,queues,visible,page=0,groups;
+const idx=rows.map((r,i)=>i);
+const bad=(j,i)=>pair[j].results[i][0]!==rows[i][1];
+const different=i=>pair[0].results[i][0]!==pair[1].results[i][0];
+const budget=()=>Number($('budget').value);
+const fold=(indices,fn)=>indices.reduce((s,i)=>s+Number(fn(i)),0);
+const point=j=>pair[j].curve[budget()];
+function count(indices) {
+  const both=fold(indices,i=>!bad(0,i)&&!bad(1,i));
+  const onlyA=fold(indices,i=>!bad(0,i)&&bad(1,i));
+  const onlyB=fold(indices,i=>bad(0,i)&&!bad(1,i));
+  return {cases:indices.length,bothCorrect:both,onlyA,onlyB,bothWrong:indices.length-both-onlyA-onlyB,
+          disagree:fold(indices,different),sameError:fold(indices,i=>bad(0,i)&&!different(i)),errorsA:fold(indices,i=>bad(0,i)),errorsB:fold(indices,i=>bad(1,i))};
+}
+function download(file,text,type){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([text],{type}));
+  link.download=file;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+}
+function updatePair() {
+  pair=pick.map(i=>models[i]);
+  const [a,b]=pair;
+  buckets=count(idx);
+  const diff=Math.abs(a.errors-b.errors);
+  set('headline',diff ? (a.errors<b.errors?a.name:b.name)+' got '+num(diff)+' more '+(diff===1?'case':'cases')+' right.' :
+    'Both models got '+num(n-a.errors)+' right.');
+  set('lede',num(buckets.disagree)+' disagreements across '+num(n)+' cases. They gave the same wrong answer on '+num(buckets.sameError)+(buckets.sameError===1?' case.':' cases.'));
+  $('legend').replaceChildren();
+  pair.forEach((m,j)=>{
+    const select=$('model'+j);
+    select.value=String(pick[j]);
+    set('acc'+j,pct(1-m.errors/n));
+    set('count'+j,num(n-m.errors)+' of '+num(n)+' correct');
+    set('wrong'+j,num(m.errors)+(m.errors===1?' error':' errors')+' before review');
+    $('bar'+j).style.width=(100-100*m.errors/n)+'%';
+    add($('legend'),'span','AB'[j]+' · '+m.name,'key c'+j);
+  });
+  $('splits').replaceChildren();
+  for(const [k,label,cls] of [['bothCorrect','Both right',''],['onlyA','Only A right','c0'],['onlyB','Only B right','c1'],['bothWrong','Both wrong','']]){
+    const button=add($('splits'),'button',undefined,cls);
+    add(button,'b',num(buckets[k]));
+    button.append(label+' ›');
+    button.onclick=()=>inspect(k,'all');
+  }
+  groupTable();
+  updateBudget(budget());
+}
+function updateBudget(value){
+  $('budget').value=value;
+  const p=budget(), cap=Math.floor(n*p/100);
+  set('percent',p+'%');
+  $('budget').style.setProperty('--fill',p+'%');
+  $('budget').setAttribute('aria-valuetext',p+' percent, up to '+num(cap)+' cases per model');
+  set('capacity','Up to '+num(cap)+' per model');
+  for(const b of $('presets').children)b.setAttribute('aria-pressed',String(parseInt(b.textContent)===p));
+  $('impact').replaceChildren();
+  queues=pair.map((m,j)=>{
+    const t=point(j), tr=add($('impact'),'tr',undefined,'c'+j);
+    add(add(tr,'td'),'span','AB'[j],'letter');
+    [t.review,t.errors_in_review,t.remaining_errors].forEach(v=>add(tr,'td',num(v)));
+    return new Set(m.order.slice(0,t.review));
+  });
+  const common=fold(idx,i=>queues[0].has(i)&&queues[1].has(i));
+  set('overlap',common===0?'No cases in both review queues.':num(common)+(common===1?' case is':' cases are')+' in both review queues.');
+  set('tie',queues.some(q=>q.size<cap)?'Tied scores stay together. A queue may leave review slots unused.':
+    'Each model sends its lowest scores to review. No corrections are assumed.');
+  draw();
+  updateCost();
+  listCases(0);
+}
+function updateCost(){
+  const costs=[$('reviewCost').valueAsNumber,$('errorCost').valueAsNumber];
+  const values=pair.map((m,j)=>point(j).review*costs[0]+point(j).remaining_errors*costs[1]);
+  set('estimate',costs.every(v=>Number.isFinite(v)&&v>=0)&&values.every(Number.isFinite)?
+    values.map((v,j)=>'AB'[j]+' · '+v.toLocaleString('en-US',{maximumFractionDigits:2})).join('    /    ')+' cost units':
+    'Enter two nonnegative amounts.');
+}
+const plot=$('plot'),left=34,right=17;
+function draw(){
+  const width=plot.clientWidth,height=plot.clientHeight;
+  if(width<120)return;
+  const max=Math.max(...pair.map(m=>m.errors),1);
+  const X=i=>left+(width-left-right)*i/100,Y=v=>height-26-(height-42)*v/max;
+  const put=(tag,attrs,txt)=>{
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+    if(txt!==undefined)node.textContent=txt;
+    plot.append(node);
+  };
+  const line=(x1,y1,x2,y2,stroke)=>put('line',{x1,y1,x2,y2,stroke});
+  const label=(x,y,txt,align)=>put('text',{x,y,'text-anchor':align,'font-size':11,fill:'#636861'},txt);
+  plot.replaceChildren();
+  plot.setAttribute('viewBox','0 0 '+width+' '+height);
+  plot.setAttribute('aria-label',pair.map((m,j)=>m.name+' leaves '+point(j).remaining_errors+' errors outside review').join('. '));
+  for(const i of [0,25,50,75,100]) label(X(i),height-6,i+'%','middle');
+  for(const v of new Set([0,.25,.5,.75,1].map(k=>Math.round(k*max)))){
+    line(left,Y(v),X(100),Y(v),'#e0e2dc');
+    label(left-7,Y(v)+4,num(v),'end');
+  }
+  line(X(budget()),Y(max),X(budget()),Y(0),'#91958c');
+  pair.forEach((m,j)=>{
+    const col=j?'#994323':'#096956';
+    put('path',{d:m.curve.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.remaining_errors)).join(' '),
+      'stroke-width':3,stroke:col,fill:'none','stroke-dasharray':j?'6 4':'none','stroke-linejoin':'round'});
+    put('circle',{cx:X(budget()),cy:Y(point(j).remaining_errors),r:j?4:7,fill:col,stroke:'white','stroke-width':1.5});
+  });
+}
+function groupTable(){
+  const field=Number($('dimension').value), map=new Map();
+  idx.forEach(i=>{
+    const key=rows[i][field];
+    if(!map.has(key))map.set(key,[]);
+    map.get(key).push(i);
+  });
+  groups=Array.from(map,([name,items])=>({name,...count(items)})).sort((a,b)=>b.disagree-a.disagree||b.cases-a.cases);
+  const active=$('group').value==='all'?null:$('group').selectedOptions[0]?.textContent;
+  $('group').replaceChildren(new Option('All groups','all'));
+  $('groups').replaceChildren();
+  const table=add($('groups'),'table'), heading=add(add(table,'thead'),'tr');
+  for(const col of [field===1?'Category':'Group','Cases','A errors','B errors','Disagree']) add(heading,'th',col).scope='col';
+  const body=add(table,'tbody');
+  groups.forEach((g,k)=>{
+    $('group').add(new Option(g.name,k));
+    if(active===g.name)$('group').value=String(k);
+    const tr=add(body,'tr');
+    const button=add(add(tr,'td'),'button',g.name,'link');
+    button.onclick=()=>inspect('all',String(k));
+    add(tr,'td',num(g.cases));
+    add(tr,'td',num(g.errorsA),'c0');
+    add(tr,'td',num(g.errorsB),'c1');
+    add(tr,'td',num(g.disagree));
+  });
+}
+function inspect(filter,group){
+  $('group').value=group;
+  $('filter').value=filter;
+  listCases(0);
+  $('caseTitle').focus({preventScroll:true});
+  $('cases').scrollIntoView();
+}
+const filters={
+  disagree:['Disagreements',different],
+  onlyA:['Only A right',i=>!bad(0,i)&&bad(1,i)],
+  onlyB:['Only B right',i=>bad(0,i)&&!bad(1,i)],
+  sameError:['Same wrong answer',i=>!different(i)&&bad(0,i)],
+  bothWrong:['Both wrong',i=>bad(0,i)&&bad(1,i)],
+  bothCorrect:['Both right',i=>!bad(0,i)&&!bad(1,i)],
+  missedA:['A missed errors',i=>bad(0,i)&&!queues[0].has(i)],
+  missedB:['B missed errors',i=>bad(1,i)&&!queues[1].has(i)],
+  queueA:['A review queue',i=>queues[0].has(i)],
+  queueB:['B review queue',i=>queues[1].has(i)],
+  all:['All cases',()=>true]
+};
+function listCases(next){
+  const k=$('filter').value, g=$('group').value;
+  const order=k==='queueA'?pair[0].order:k==='queueB'?pair[1].order:idx;
+  const subset=order.filter(i=>g==='all'||rows[i][Number($('dimension').value)]===groups[Number(g)].name);
+  for(const option of $('filter').options){
+    const [label,fn]=filters[option.value];
+    option.textContent=label+' · '+num(fold(subset,fn));
+  }
+  visible=subset.filter(filters[k][1]);
+  page=Math.max(0,Math.min(next,Math.ceil(visible.length/perPage)-1));
+  const start=page*perPage, end=Math.min(visible.length,start+perPage);
+  $('records').replaceChildren();
+  if(!visible.length)add($('records'),'p','No cases match these filters. Choose All cases to see the full set.','empty');
+  visible.slice(start,end).forEach(i=>{
+    const [line,label,segment,text]=rows[i];
+    const item=add($('records'),'article',undefined,'record');
+    const meta=add(item,'div',undefined,'meta');
+    add(meta,'span','Case '+(i+1)+' · CSV line '+line);
+    if(segment)add(meta,'span',segment);
+    add(meta,'b','Known answer · '+label);
+    if(data.includesText)add(item,'p',text,'text');
+    const choices=add(item,'div',undefined,'choices');
+    pair.forEach((m,j)=>{
+      const [guess,gap]=m.results[i];
+      const box=add(choices,'div',undefined,'c'+j);
+      add(box,'b','AB'[j]+' · '+m.name);
+      add(box,'div',guess+' · '+(bad(j,i)?'Wrong':'Correct'));
+      const note=add(box,'span','Score '+displayScore(gap)+' · Rank '+num(ranks[pick[j]][i])+' of '+num(n)+' · '+(queues[j].has(i)?'In review':'Outside review'));
+      note.title='Full score '+gap;
+    });
+  });
+  $('prev').disabled=page===0;
+  $('next').disabled=end===visible.length;
+  $('exportLines').disabled=!visible.length;
+  set('showing',visible.length?num(start+1)+'–'+num(end)+' of '+num(visible.length):'0 cases');
+}
+
+document.title=(data.title?data.title+' · ':'')+'Model comparison · JJM';
+document.querySelector('.identity span').textContent='Model comparison';
+set('subtitle',(data.title?data.title+' / ':'')+num(n)+' matched cases · '+models.length+' models');
+set('version',data.engine);
+set('hint','Rank 1 goes to review first. Filtering the list keeps both full queues intact.');
+set('privacy',(data.includesText?'This file contains the original messages. ':'Original messages are omitted. ')+'The filtered CSV contains only line numbers from the source file.');
+for(const [k,[label]] of Object.entries(filters))$('filter').add(new Option(label,k));
+if(data.columns.slice){
+  $('dimension').add(new Option('By '+data.columns.slice,2));
+  $('dimension').value='2';
+}
+$('dimension').onchange=()=>{$('group').selectedIndex=0;groupTable();listCases(0);};
+for(let j=0;j<2;j++){
+  const select=$('model'+j);
+  models.forEach((m,i)=>select.add(new Option(m.name,i)));
+  select.onchange=()=>{
+    const selected=Number(select.value);
+    if(selected===pick[1-j])pick[1-j]=pick[j];
+    pick[j]=selected;
+    updatePair();
+  };
+}
+$('filter').onchange=$('group').onchange=()=>listCases(0);
+$('clear').onclick=()=>{$('filter').value='all';$('group').value='all';listCases(0);};
+$('next').onclick=()=>listCases(page+1);
+$('prev').onclick=()=>listCases(page-1);
+$('budget').oninput=e=>updateBudget(e.target.value);
+$('reset').onclick=()=>updateBudget(data.budget);
+$('reviewCost').oninput=$('errorCost').oninput=updateCost;
+for(const button of $('presets').children)button.onclick=()=>updateBudget(parseInt(button.textContent));
+plot.onclick=e=>updateBudget(Math.round(100*(e.clientX-plot.getBoundingClientRect().left-left)/(plot.clientWidth-left-right)));
+$('print').onclick=()=>window.print();
+$('export').onclick=()=>download('jjm-comparison.json',JSON.stringify({
+  engine:data.engine,budgetPercent:budget(),paired:buckets,
+  models:pair.map((m,j)=>({name:m.name,errors:m.errors,accuracy:1-m.errors/n,...point(j)})),
+  dimension:$('dimension').value==='1'?'category':'slice',groups
+},null,2),'application/json');
+$('exportLines').onclick=()=>download('jjm-filtered-lines.csv','csv_line\r\n'+visible.map(i=>rows[i][0]).join('\r\n')+'\r\n','text/csv');
+$('budget').value=data.budget;
+updatePair();
+if(!buckets.disagree){$('filter').value=buckets.bothWrong?'bothWrong':'all';listCases(0);}
+for(const event of ['resize','beforeprint','afterprint'])window.addEventListener(event,draw);
+</script>
+</body>
+</html>

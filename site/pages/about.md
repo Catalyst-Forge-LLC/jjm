@@ -64,6 +64,12 @@ uv run --extra text jjm report tickets.csv
 
 Open `tickets.jjm.html` beside your CSV. The report works offline and omits the original messages by default. It includes row numbers, labels and predictions, so keep it private. You can also [audit an existing model’s predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md) without training anything.
 
+## Compare two models
+
+[Explore 90 fictional claims side by side](/judges.html). AutoTrust JEV got 88 right. JJM using the plain assertion profile on Qwen3-4B got 80. Choose **Both wrong** to see a case where the two systems agreed on a conclusion the records could not support. Move the budget to see when each would have asked for review.
+
+This small synthetic test uses model-generated and edited cases. [Read the method, results and limits](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/PAIRED.md) or [compare your own saved predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md#compare-models).
+
 ## Replay a queue
 
 From the [JJM repository](https://github.com/Catalyst-Forge-LLC/jjm), try a tiny example with Python 3.10+ and uv. The CPU backend learns from eight invented tickets and tests on ten more. It needs no model download or API key.

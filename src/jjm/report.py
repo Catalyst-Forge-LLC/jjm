@@ -30,6 +30,8 @@ class Row:
     time: datetime | None
     predicted: str = ""
     margin: float = 0.0
+    series: tuple[tuple[str, float], ...] = ()
+    segment: str = ""
 
 
 def _column(names, explicit, choices, option):
@@ -44,9 +46,12 @@ def _columns(header, args):
     if not all(names) or len(names) != len(set(names)):
         raise invalid("Give each CSV column a nonempty, unique header.")
     selected = {"label": _column(names, args.label, LABEL, "label")}
-    if not args.prediction or args.text or args.include_text:
+    if not (args.prediction or args.model) or args.text or args.include_text:
         selected["text"] = _column(names, args.text, TEXT, "text")
-    for key in ("time", "group", "prediction", "margin"):
+    for i, (_, prediction, score) in enumerate(args.model or []):
+        selected[f"prediction_{i}"] = _column(names, prediction, set(), "model")
+        selected[f"score_{i}"] = _column(names, score, set(), "model")
+    for key in ("time", "group", "prediction", "margin", "slice"):
         if getattr(args, key):
             selected[key] = _column(names, getattr(args, key), set(), key)
     if len(set(selected.values())) != len(selected):
@@ -62,11 +67,31 @@ def _parse_time(value, line):
         raise invalid(f"Line {line} needs an ISO date or timestamp, such as 2026-10-09.") from None
 
 
+def _score(value, line):
+    try:
+        score = float(value)
+    except ValueError:
+        score = math.nan
+    if not 0 <= score <= 1:
+        raise invalid(f"Line {line} needs a finite score from 0 to 1. Lower scores go first.")
+    return score
+
+
 def _read(args):
+    if args.model:
+        if args.prediction or args.margin or args.group or args.time:
+            raise invalid("Use --model separately from --prediction, --margin, --group and --time.")
+        if any(not field.strip() for _, pred, score in args.model for field in (pred, score)):
+            raise invalid("Each --model needs a prediction and a score column.")
+        names = [m[0].strip().casefold() for m in args.model]
+        if len(names) < 2 or len(set(names)) != len(names) or any(not k or len(k) > 80 for k in names):
+            raise invalid("Repeat --model for two or more distinct names up to 80 characters each.")
+    elif args.slice is not None:
+        raise invalid("--slice requires --model.")
     if not 0 <= args.review_percent <= 100:
         raise invalid("Use --review-percent from 0 through 100.")
     if any(getattr(args, key) is not None and not getattr(args, key).strip()
-           for key in ("text", "label", "time", "group", "prediction", "margin")):
+           for key in ("text", "label", "time", "group", "prediction", "margin", "slice")):
         raise invalid("Column names cannot be blank.")
     if (args.prediction is None) != (args.margin is None):
         raise invalid("Supply --prediction and --margin together to audit an existing model.")
@@ -84,7 +109,7 @@ def _read(args):
             reader = csv.reader(source, delimiter=delim, strict=True)
             header = next(reader)
             selected = _columns(header, args)
-            if not args.prediction and not args.time and any(
+            if not args.prediction and not args.model and not args.time and any(
                 v.strip().casefold() in {"date", "created_at", "timestamp"} for v in header
             ):
                 notes.append("A date column was detected. Use --time to test later messages against earlier ones.")
@@ -105,12 +130,11 @@ def _read(args):
                           _parse_time(values["time"], line) if args.time else None)
                 if args.prediction:
                     row.predicted = values["prediction"]
-                    try:
-                        row.margin = float(values["margin"])
-                    except ValueError:
-                        row.margin = math.nan
-                    if not 0 <= row.margin <= 1:
-                        raise invalid(f"Line {line} needs a finite score from 0 to 1. Lower scores go first.")
+                    row.margin = _score(values["margin"], line)
+                if args.model:
+                    row.series = tuple((values[f"prediction_{i}"], _score(values[f"score_{i}"], line))
+                                       for i in range(len(args.model)))
+                    row.segment = values.get("slice", "")
                 rows.append(row)
     except UnicodeError:
         raise invalid("Save the CSV as UTF-8 and try again.") from None
@@ -121,6 +145,9 @@ def _read(args):
     if not rows:
         raise invalid("The CSV needs data below the header.")
     labels = {r.actual for r in rows} | {r.predicted for r in rows if r.predicted}
+    labels.update(predicted for row in rows for predicted, _ in row.series)
+    if args.slice and (len({row.segment for row in rows}) > 100 or any(len(row.segment) > 120 for row in rows)):
+        raise invalid("Choose a slice with at most 100 groups and names up to 120 characters.")
     if len(labels) > 26 or max(map(len, labels)) > 120:
         raise invalid("Use at most 26 short category names (120 characters each). Check --label.")
     return rows, notes, {k: header[i].strip() for k, i in selected.items()}
@@ -252,6 +279,9 @@ def _fit(rows, notes):
 
 def analyze(args):
     rows, notes, columns = _read(args)
+    if args.model:
+        from jjm.compare import comparison
+        return comparison(args, rows, columns)
     if args.prediction:
         scored, details = rows, {"method": "Saved predictions", "model": "Imported scores"}
         notes.append("All supplied predictions count, including duplicates. Verify that their inputs were held out.")
@@ -273,8 +303,12 @@ def analyze(args):
 def render(data):
     # Keep untrusted values in a non-executable JSON block. JS uses textContent for all CSV values.
     payload = json.dumps(data, ensure_ascii=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
-    template = files("jjm").joinpath("report.html").read_text(encoding="utf-8")
-    return template.replace("__REPORT_DATA__", payload)
+    root = files("jjm")
+    shell = root.joinpath("report-shell.html").read_text(encoding="utf-8")
+    paired = "models" in data
+    css = root.joinpath("compare.css").read_text(encoding="utf-8") if paired else ""
+    body = root.joinpath("compare.html" if paired else "report.html").read_text(encoding="utf-8")
+    return shell.replace("__PAGE_CSS__", css) + body.replace("__REPORT_DATA__", payload)
 
 
 def write_report(args):
@@ -300,6 +334,9 @@ def write_report(args):
             path = output.with_name(f"{output.stem}-{number}.html")
         except OSError as exc:
             raise errors.ExecutionError(errors.INTERNAL_ERROR, f"Could not save HTML. {exc.strerror}.") from None
+    if "models" in data:
+        from jjm.compare import summary
+        return {"report": str(path.resolve()), **summary(data)}
     point = data["curve"][data["budget"]]
     return {"report": str(path.resolve()), "includes_text": data["includesText"],
             "source_rows": data["sourceRows"], "scored": len(data["rows"]),

@@ -76,6 +76,28 @@ Supply a numeric value in [0, 1] where lower means review sooner. The gap betwee
 
 The [regression test](../tests/test_report.py) converts the [historical eight-team predictions](../trials/routing/results/tfidf-backend-20261015/predictions.jsonl) into these three columns and checks all 101 budgets against the [recorded curve](../site/static/review-curve.json). The source is [PolyAI Banking77](https://github.com/PolyAI-LDN/task-specific-datasets/tree/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data), CC BY 4.0, with the [eight-team mapping and study limitations](REPLAY.md#the-banking77-run).
 
+## Compare models
+
+Start with one complete row per case. Align exports by a stable case ID first, verify the known answer and rule out duplicate joins. Pairing is by row. The tool cannot tell whether separate prediction columns were joined correctly. Use a unique prediction and score column for each model.
+
+~~~csv
+actual,topic,first,gap1,second,gap2
+approved,renewals,approved,0.55,declined,0.12
+declined,appeals,approved,0.41,declined,0.78
+~~~
+
+~~~sh
+uv run jjm report paired.csv --model First first gap1 --model Second second gap2 --slice topic
+~~~
+
+Repeat `--model NAME PREDICTION SCORE` two or more times. Quote names with spaces. Use scores between zero and one, with the lowest values first for review. Scores are ranked separately. Missing predictions or invalid scores stop the run instead of dropping paired cases. Saved comparisons need no classifier or live model. Omit `--prediction`, `--margin`, `--time` and `--group` in this mode. An optional `--slice` column supplies up to 100 groups. Use `--label` or `--text` for custom column names and `--include-text` only for messages you want embedded.
+
+* Select any two models. The headline compares correct counts before review. **Both wrong** includes different wrong answers. **Same wrong answer** isolates matching errors. Click the outcome counts to inspect cases.
+* The review slider applies the same capacity to both models. Each selects its own rows. Exact ties can cause the two actual queue sizes to differ. Changing filters does not change the full review queues. The line export follows the active filter. Choose a model's review queue and clear any group restriction to export all its review lines in rank order.
+* The optional cost scenario applies your cost per review to the actual number selected and your cost per missed error to errors outside the queue. It assumes reviewers fix every flagged mistake and introduce none. It excludes model costs and makes no savings claim.
+* The CLI prints aggregate results for all pairs. The browser exports the selected pair and group counts. Neither export includes source text. Model names, labels and groups can still reveal sensitive information.
+* The [90-claim example](PAIRED.md) includes former model outputs, a frozen scoring protocol and known limitations. It tests only this particular exercise.
+
 ## Read the report
 
 1. Move the slider or click the chart. JJM rounds the review count down and leaves a tied group outside if the whole group cannot fit. The highlighted percentage is the share of all errors in review. The dashed comparison is the expectation for a random sample of the same actual size.

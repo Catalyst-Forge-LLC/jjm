@@ -75,7 +75,7 @@ def run(method, output, call=None, guard=None):
         guard()
     predict, revision = jev(call) if method == "jev" else jjm(method)
     predict(*WARMUP)
-    with Path(output).open("x", encoding="utf8") as out:
+    with Path(output).open("x", encoding="utf8", newline="\n") as out:
         for i, case in enumerate(cases, 1):
             if guard:
                 guard()

@@ -23,3 +23,9 @@ A parallel [assertion trial](docs/ASSERTIONS.md) improved the score by changing 
 The routing study had a convincing result, but repeating it meant understanding a policy template, a profile and several commands. Could someone bring a CSV and see their own difficult decisions before learning any of those things?
 
 The [offline report](docs/REPORT.md) now learns from labeled rows or reads an existing model’s predictions. Replaying saved Banking77 predictions reproduced all 101 budgets. A fictional [bike shop](examples/bike-shop.csv) made the value of inspecting misses visible. At 10% review, seven of the twelve missed errors were booking requests. The interesting next test is whether an actual shop would send those requests to a different person and save time by doing so.
+
+## December 18, 2026 · A shared mistake in two very different queues
+
+A cart went out before a meeting. A key came back before the meeting. Which happened first? Neither record says. In the [90-case comparison](docs/PAIRED.md), AutoTrust and the JJM plain profile both endorsed a specific order. AutoTrust placed that mistake first for review. JJM put it twenty-third.
+
+AutoTrust led the trial. The new [paired report](docs/REPORT.md#compare-models) lets a developer open that one shared error, inspect both verdicts and move a slider to see when each review process would have exposed it. The next question is how to spot confident errors about times and quantities before they reach someone else.

@@ -327,6 +327,9 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--time", help="test the latest 20%% using this ISO date or timestamp column")
     report.add_argument("--prediction", help="audit this column of saved predictions instead of fitting")
     report.add_argument("--margin", help="saved score column, 0 to 1, lowest first (requires --prediction)")
+    report.add_argument("--model", nargs=3, action="append", metavar=("NAME", "PREDICTION", "SCORE"),
+                        help="compare saved results on the same rows, repeat for each named model")
+    report.add_argument("--slice", help="optional category column for comparing subgroups with --model")
     report.add_argument("--include-text", action="store_true", help="embed original messages in the local HTML")
     report.add_argument("--review-percent", type=int, default=10, metavar="0..100", help="initial review budget")
     report.add_argument("-o", "--output", help="new .html path (default beside the CSV, never overwrites)")

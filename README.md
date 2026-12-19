@@ -23,6 +23,16 @@ Open `examples/bike-shop.jjm.html`. Move the review slider, click a category and
 
 For your own UTF-8 CSV, use columns `message,label` and run `uv run --extra text jjm report tickets.csv`. Messages stay out of the HTML unless you explicitly include them. The report contains row-level results. Keep it private. [Column mapping, time and group splits, saved predictions, and exports](docs/REPORT.md).
 
+## Compare models on the same cases
+
+How many decisions did only one system get right? How many errors are left if a person can inspect just one in ten? [Open the offline comparison](site/static/judges.html) after downloading the HTML, or regenerate it from saved scores without loading any models.
+
+~~~sh
+uv run jjm report examples/paired.csv --model "JJM plain" plain plain_gap --model "AutoTrust JEV" jev jev_gap --model "JJM default" local local_gap --slice topic --title "90 synthetic claims" --include-text
+~~~
+
+[AutoTrust JEV got 88 of 90 right](docs/PAIRED.md), the JJM plain profile got 80 and the JJM default got 74. Try **Both wrong**, then check where each system ranked that case for review. [Use your own predictions](docs/REPORT.md#compare-models).
+
 ## Try a fitted judgment
 
 **Task:** assign “The settings screen closes itself as soon as it opens” to `billing` or `technical`, the two teams defined in the request.

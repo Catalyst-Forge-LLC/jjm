@@ -1,0 +1,316 @@
+<main class="wrap paired">
+<noscript>This report needs JavaScript enabled. All data is embedded in this file.</noscript>
+<section class="intro" aria-label="Comparison">
+<div class="eyebrow" id="subtitle"></div>
+<h1 id="headline" aria-live="polite"></h1>
+<p id="lede"></p>
+</section>
+<section class="scores" aria-label="Choose a pair">
+<article class="card model c0">
+<div class="between"><label for="model0"><span class="letter">A</span>Model A</label><select id="model0"></select></div>
+<div class="metric"><b id="acc0"></b><div><span id="count0"></span><span id="wrong0"></span></div></div>
+<div class="meter"><span id="bar0"></span></div>
+</article>
+<article class="card model c1">
+<div class="between"><label for="model1"><span class="letter">B</span>Model B</label><select id="model1"></select></div>
+<div class="metric"><b id="acc1"></b><div><span id="count1"></span><span id="wrong1"></span></div></div>
+<div class="meter"><span id="bar1"></span></div>
+</article>
+</section>
+<div id="splits" aria-label="Jump to cases"></div>
+<section class="instrument card" aria-label="Compare review queues">
+<div class="settings">
+<div class="between"><label class="title" for="budget">Review budget</label><button class="link" id="reset">Reset</button></div>
+<div class="readout"><output for="budget" id="percent"></output><span id="capacity"></span></div>
+<input id="budget" type="range" min="0" max="100" step="1">
+<div class="presets" id="presets"><button>0%</button><button>5%</button><button>10%</button><button>20%</button><button>50%</button></div>
+<div class="mini"><table><thead><tr><th>Model</th><th>Reviews</th><th>Flagged errors</th><th>Missed errors</th></tr></thead><tbody id="impact"></tbody></table></div>
+<p class="note" id="tie"></p>
+</div>
+<div class="graph"><div class="between"><h2 class="title">Errors outside review</h2><span class="note">Lower is better</span></div>
+<div id="legend" class="legend"></div>
+<svg id="plot" role="img"></svg>
+<div class="axis">Review budget</div><p id="overlap" class="note"></p>
+</div>
+</section>
+<details class="card" id="cost"><summary>What could that cost?<span>Optional scenario</span></summary>
+<p class="note">Estimate the cost of reviewing selected cases plus the errors left outside review. Use the same units for both. This assumes every reviewed error gets fixed and excludes inference costs.</p>
+<div class="costrow"><label>Cost per review <input id="reviewCost" type="number" min="0" step="any" placeholder="e.g. 1"></label><label>Cost per missed error <input id="errorCost" type="number" min="0" step="any" placeholder="e.g. 20"></label><p id="estimate" aria-live="polite"></p></div>
+</details>
+<section id="bygroup">
+<div class="section-title"><div><h2>Where the models differ</h2><p>Choose a row to inspect its cases. Counts show errors before review.</p></div>
+<select aria-label="Group by" id="dimension"><option value="1">Known category</option></select></div>
+<div class="card tablebox" id="groups"></div></section>
+<section id="cases"><div class="section-title"><div><h2 id="caseTitle" tabindex="-1">Inspect the decisions</h2><p id="hint"></p></div><button id="exportLines" class="quiet">Filtered lines · CSV</button></div>
+<div class="filters"><select id="filter" aria-label="Show cases"></select><select id="group" aria-label="Restrict to group"></select>
+<button class="link" id="clear">Clear filters</button></div>
+<div class="card tablebox"><div id="records"></div>
+<div class="pagination"><span id="showing" role="status"></span><div><button id="prev" class="quiet">Previous</button><button id="next" class="quiet">Next</button></div></div></div>
+<p class="note" id="privacy"></p>
+</section>
+<details class="card"><summary>Data &amp; method</summary><div id="explanation">
+<p>Each CSV row contains one known answer and every model’s saved prediction and score. All supplied rows count, including duplicates. Use held-out examples. Errors are disagreements with the supplied answers. These results describe this sample.</p>
+<p>Rank 1 is the first case a model would send to review. The lowest scores go first. The file order breaks display ties only. A tie crossing the budget boundary stays outside the queue. The chart shows error counts left outside review at each whole percentage. Scores are rounded for display. Hover over a score for full precision. Review by itself makes no corrections. Scores from different systems need not use the same scale.</p>
+<p>A model can disagree with the other even when both are wrong. The two exclusive wins, shared errors and shared successes always add to the full case count. Changing filters only changes the case list. Export summary saves aggregates for the selected pair, including model and group names.</p>
+</div></details>
+<footer><span id="version"></span><span>Offline · No external services</span></footer></main>
+<script type="application/json" id="data">__REPORT_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('data').textContent);
+const {models,rows}=data, n=rows.length;
+const num=x=>x.toLocaleString('en-US',{maximumFractionDigits:1});
+const pct=x=>num(x*100)+'%';
+const add=(parent,tag,text,cls)=>{
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  if(cls)node.className=cls;
+  parent.append(node);
+  return node;
+};
+const set=(id,text)=>{$(id).textContent=text;};
+const pick=[0,1],perPage=6;
+const ranks=models.map(m=>{
+  const rank=[];
+  m.order.forEach((i,k)=>{rank[i]=k+1;});
+  return rank;
+});
+const displayScore=x=>x<1 && x>.9999?'>0.9999':x>0 && x<.0001?'<0.0001':x.toFixed(4);
+let pair,buckets,queues,visible,page=0,groups;
+const idx=rows.map((r,i)=>i);
+const bad=(j,i)=>pair[j].results[i][0]!==rows[i][1];
+const different=i=>pair[0].results[i][0]!==pair[1].results[i][0];
+const budget=()=>Number($('budget').value);
+const fold=(indices,fn)=>indices.reduce((s,i)=>s+Number(fn(i)),0);
+const point=j=>pair[j].curve[budget()];
+function count(indices) {
+  const both=fold(indices,i=>!bad(0,i)&&!bad(1,i));
+  const onlyA=fold(indices,i=>!bad(0,i)&&bad(1,i));
+  const onlyB=fold(indices,i=>bad(0,i)&&!bad(1,i));
+  return {cases:indices.length,bothCorrect:both,onlyA,onlyB,bothWrong:indices.length-both-onlyA-onlyB,
+          disagree:fold(indices,different),sameError:fold(indices,i=>bad(0,i)&&!different(i)),errorsA:fold(indices,i=>bad(0,i)),errorsB:fold(indices,i=>bad(1,i))};
+}
+function download(file,text,type){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([text],{type}));
+  link.download=file;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+}
+function updatePair() {
+  pair=pick.map(i=>models[i]);
+  const [a,b]=pair;
+  buckets=count(idx);
+  const diff=Math.abs(a.errors-b.errors);
+  set('headline',diff ? (a.errors<b.errors?a.name:b.name)+' got '+num(diff)+' more '+(diff===1?'case':'cases')+' right.' :
+    'Both models got '+num(n-a.errors)+' right.');
+  set('lede',num(buckets.disagree)+' disagreements across '+num(n)+' cases. They gave the same wrong answer on '+num(buckets.sameError)+(buckets.sameError===1?' case.':' cases.'));
+  $('legend').replaceChildren();
+  pair.forEach((m,j)=>{
+    const select=$('model'+j);
+    select.value=String(pick[j]);
+    set('acc'+j,pct(1-m.errors/n));
+    set('count'+j,num(n-m.errors)+' of '+num(n)+' correct');
+    set('wrong'+j,num(m.errors)+(m.errors===1?' error':' errors')+' before review');
+    $('bar'+j).style.width=(100-100*m.errors/n)+'%';
+    add($('legend'),'span','AB'[j]+' · '+m.name,'key c'+j);
+  });
+  $('splits').replaceChildren();
+  for(const [k,label,cls] of [['bothCorrect','Both right',''],['onlyA','Only A right','c0'],['onlyB','Only B right','c1'],['bothWrong','Both wrong','']]){
+    const button=add($('splits'),'button',undefined,cls);
+    add(button,'b',num(buckets[k]));
+    button.append(label+' ›');
+    button.onclick=()=>inspect(k,'all');
+  }
+  groupTable();
+  updateBudget(budget());
+}
+function updateBudget(value){
+  $('budget').value=value;
+  const p=budget(), cap=Math.floor(n*p/100);
+  set('percent',p+'%');
+  $('budget').style.setProperty('--fill',p+'%');
+  $('budget').setAttribute('aria-valuetext',p+' percent, up to '+num(cap)+' cases per model');
+  set('capacity','Up to '+num(cap)+' per model');
+  for(const b of $('presets').children)b.setAttribute('aria-pressed',String(parseInt(b.textContent)===p));
+  $('impact').replaceChildren();
+  queues=pair.map((m,j)=>{
+    const t=point(j), tr=add($('impact'),'tr',undefined,'c'+j);
+    add(add(tr,'td'),'span','AB'[j],'letter');
+    [t.review,t.errors_in_review,t.remaining_errors].forEach(v=>add(tr,'td',num(v)));
+    return new Set(m.order.slice(0,t.review));
+  });
+  const common=fold(idx,i=>queues[0].has(i)&&queues[1].has(i));
+  set('overlap',common===0?'No cases in both review queues.':num(common)+(common===1?' case is':' cases are')+' in both review queues.');
+  set('tie',queues.some(q=>q.size<cap)?'Tied scores stay together. A queue may leave review slots unused.':
+    'Each model sends its lowest scores to review. No corrections are assumed.');
+  draw();
+  updateCost();
+  listCases(0);
+}
+function updateCost(){
+  const costs=[$('reviewCost').valueAsNumber,$('errorCost').valueAsNumber];
+  const values=pair.map((m,j)=>point(j).review*costs[0]+point(j).remaining_errors*costs[1]);
+  set('estimate',costs.every(v=>Number.isFinite(v)&&v>=0)&&values.every(Number.isFinite)?
+    values.map((v,j)=>'AB'[j]+' · '+v.toLocaleString('en-US',{maximumFractionDigits:2})).join('    /    ')+' cost units':
+    'Enter two nonnegative amounts.');
+}
+const plot=$('plot'),left=34,right=17;
+function draw(){
+  const width=plot.clientWidth,height=plot.clientHeight;
+  if(width<120)return;
+  const max=Math.max(...pair.map(m=>m.errors),1);
+  const X=i=>left+(width-left-right)*i/100,Y=v=>height-26-(height-42)*v/max;
+  const put=(tag,attrs,txt)=>{
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+    if(txt!==undefined)node.textContent=txt;
+    plot.append(node);
+  };
+  const line=(x1,y1,x2,y2,stroke)=>put('line',{x1,y1,x2,y2,stroke});
+  const label=(x,y,txt,align)=>put('text',{x,y,'text-anchor':align,'font-size':11,fill:'#636861'},txt);
+  plot.replaceChildren();
+  plot.setAttribute('viewBox','0 0 '+width+' '+height);
+  plot.setAttribute('aria-label',pair.map((m,j)=>m.name+' leaves '+point(j).remaining_errors+' errors outside review').join('. '));
+  for(const i of [0,25,50,75,100]) label(X(i),height-6,i+'%','middle');
+  for(const v of new Set([0,.25,.5,.75,1].map(k=>Math.round(k*max)))){
+    line(left,Y(v),X(100),Y(v),'#e0e2dc');
+    label(left-7,Y(v)+4,num(v),'end');
+  }
+  line(X(budget()),Y(max),X(budget()),Y(0),'#91958c');
+  pair.forEach((m,j)=>{
+    const col=j?'#994323':'#096956';
+    put('path',{d:m.curve.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.remaining_errors)).join(' '),
+      'stroke-width':3,stroke:col,fill:'none','stroke-dasharray':j?'6 4':'none','stroke-linejoin':'round'});
+    put('circle',{cx:X(budget()),cy:Y(point(j).remaining_errors),r:j?4:7,fill:col,stroke:'white','stroke-width':1.5});
+  });
+}
+function groupTable(){
+  const field=Number($('dimension').value), map=new Map();
+  idx.forEach(i=>{
+    const key=rows[i][field];
+    if(!map.has(key))map.set(key,[]);
+    map.get(key).push(i);
+  });
+  groups=Array.from(map,([name,items])=>({name,...count(items)})).sort((a,b)=>b.disagree-a.disagree||b.cases-a.cases);
+  const active=$('group').value==='all'?null:$('group').selectedOptions[0]?.textContent;
+  $('group').replaceChildren(new Option('All groups','all'));
+  $('groups').replaceChildren();
+  const table=add($('groups'),'table'), heading=add(add(table,'thead'),'tr');
+  for(const col of [field===1?'Category':'Group','Cases','A errors','B errors','Disagree']) add(heading,'th',col).scope='col';
+  const body=add(table,'tbody');
+  groups.forEach((g,k)=>{
+    $('group').add(new Option(g.name,k));
+    if(active===g.name)$('group').value=String(k);
+    const tr=add(body,'tr');
+    const button=add(add(tr,'td'),'button',g.name,'link');
+    button.onclick=()=>inspect('all',String(k));
+    add(tr,'td',num(g.cases));
+    add(tr,'td',num(g.errorsA),'c0');
+    add(tr,'td',num(g.errorsB),'c1');
+    add(tr,'td',num(g.disagree));
+  });
+}
+function inspect(filter,group){
+  $('group').value=group;
+  $('filter').value=filter;
+  listCases(0);
+  $('caseTitle').focus({preventScroll:true});
+  $('cases').scrollIntoView();
+}
+const filters={
+  disagree:['Disagreements',different],
+  onlyA:['Only A right',i=>!bad(0,i)&&bad(1,i)],
+  onlyB:['Only B right',i=>bad(0,i)&&!bad(1,i)],
+  sameError:['Same wrong answer',i=>!different(i)&&bad(0,i)],
+  bothWrong:['Both wrong',i=>bad(0,i)&&bad(1,i)],
+  bothCorrect:['Both right',i=>!bad(0,i)&&!bad(1,i)],
+  missedA:['A missed errors',i=>bad(0,i)&&!queues[0].has(i)],
+  missedB:['B missed errors',i=>bad(1,i)&&!queues[1].has(i)],
+  queueA:['A review queue',i=>queues[0].has(i)],
+  queueB:['B review queue',i=>queues[1].has(i)],
+  all:['All cases',()=>true]
+};
+function listCases(next){
+  const k=$('filter').value, g=$('group').value;
+  const order=k==='queueA'?pair[0].order:k==='queueB'?pair[1].order:idx;
+  const subset=order.filter(i=>g==='all'||rows[i][Number($('dimension').value)]===groups[Number(g)].name);
+  for(const option of $('filter').options){
+    const [label,fn]=filters[option.value];
+    option.textContent=label+' · '+num(fold(subset,fn));
+  }
+  visible=subset.filter(filters[k][1]);
+  page=Math.max(0,Math.min(next,Math.ceil(visible.length/perPage)-1));
+  const start=page*perPage, end=Math.min(visible.length,start+perPage);
+  $('records').replaceChildren();
+  if(!visible.length)add($('records'),'p','No cases match these filters. Choose All cases to see the full set.','empty');
+  visible.slice(start,end).forEach(i=>{
+    const [line,label,segment,text]=rows[i];
+    const item=add($('records'),'article',undefined,'record');
+    const meta=add(item,'div',undefined,'meta');
+    add(meta,'span','Case '+(i+1)+' · CSV line '+line);
+    if(segment)add(meta,'span',segment);
+    add(meta,'b','Known answer · '+label);
+    if(data.includesText)add(item,'p',text,'text');
+    const choices=add(item,'div',undefined,'choices');
+    pair.forEach((m,j)=>{
+      const [guess,gap]=m.results[i];
+      const box=add(choices,'div',undefined,'c'+j);
+      add(box,'b','AB'[j]+' · '+m.name);
+      add(box,'div',guess+' · '+(bad(j,i)?'Wrong':'Correct'));
+      const note=add(box,'span','Score '+displayScore(gap)+' · Rank '+num(ranks[pick[j]][i])+' of '+num(n)+' · '+(queues[j].has(i)?'In review':'Outside review'));
+      note.title='Full score '+gap;
+    });
+  });
+  $('prev').disabled=page===0;
+  $('next').disabled=end===visible.length;
+  $('exportLines').disabled=!visible.length;
+  set('showing',visible.length?num(start+1)+'–'+num(end)+' of '+num(visible.length):'0 cases');
+}
+
+document.title=(data.title?data.title+' · ':'')+'Model comparison · JJM';
+document.querySelector('.identity span').textContent='Model comparison';
+set('subtitle',(data.title?data.title+' / ':'')+num(n)+' matched cases · '+models.length+' models');
+set('version',data.engine);
+set('hint','Rank 1 goes to review first. Filtering the list keeps both full queues intact.');
+set('privacy',(data.includesText?'This file contains the original messages. ':'Original messages are omitted. ')+'The filtered CSV contains only line numbers from the source file.');
+for(const [k,[label]] of Object.entries(filters))$('filter').add(new Option(label,k));
+if(data.columns.slice){
+  $('dimension').add(new Option('By '+data.columns.slice,2));
+  $('dimension').value='2';
+}
+$('dimension').onchange=()=>{$('group').selectedIndex=0;groupTable();listCases(0);};
+for(let j=0;j<2;j++){
+  const select=$('model'+j);
+  models.forEach((m,i)=>select.add(new Option(m.name,i)));
+  select.onchange=()=>{
+    const selected=Number(select.value);
+    if(selected===pick[1-j])pick[1-j]=pick[j];
+    pick[j]=selected;
+    updatePair();
+  };
+}
+$('filter').onchange=$('group').onchange=()=>listCases(0);
+$('clear').onclick=()=>{$('filter').value='all';$('group').value='all';listCases(0);};
+$('next').onclick=()=>listCases(page+1);
+$('prev').onclick=()=>listCases(page-1);
+$('budget').oninput=e=>updateBudget(e.target.value);
+$('reset').onclick=()=>updateBudget(data.budget);
+$('reviewCost').oninput=$('errorCost').oninput=updateCost;
+for(const button of $('presets').children)button.onclick=()=>updateBudget(parseInt(button.textContent));
+plot.onclick=e=>updateBudget(Math.round(100*(e.clientX-plot.getBoundingClientRect().left-left)/(plot.clientWidth-left-right)));
+$('print').onclick=()=>window.print();
+$('export').onclick=()=>download('jjm-comparison.json',JSON.stringify({
+  engine:data.engine,budgetPercent:budget(),paired:buckets,
+  models:pair.map((m,j)=>({name:m.name,errors:m.errors,accuracy:1-m.errors/n,...point(j)})),
+  dimension:$('dimension').value==='1'?'category':'slice',groups
+},null,2),'application/json');
+$('exportLines').onclick=()=>download('jjm-filtered-lines.csv','csv_line\r\n'+visible.map(i=>rows[i][0]).join('\r\n')+'\r\n','text/csv');
+$('budget').value=data.budget;
+updatePair();
+if(!buckets.disagree){$('filter').value=buckets.bothWrong?'bothWrong':'all';listCases(0);}
+for(const event of ['resize','beforeprint','afterprint'])window.addEventListener(event,draw);
+</script>
+</body>
+</html>

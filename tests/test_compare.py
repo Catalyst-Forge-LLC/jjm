@@ -1,0 +1,98 @@
+"""Paired metrics, regression checks on real frozen scores and input boundaries."""
+import json
+from pathlib import Path
+
+import pytest
+
+from conftest import ROOT
+from jjm import errors
+from jjm.cli import build_parser, main
+from jjm.compare import summary
+from jjm.report import analyze, render
+from trials.paired import dataset, merge
+
+A = ["--model", "A", "pred_a", "gap_a"]
+B = ["--model", "B", "pred_b", "gap_b"]
+C = ["--model", "C", "pred_c", "gap_c"]
+HEADER = "case_text,actual,pred_a,gap_a,pred_b,gap_b,pred_c,gap_c,domain\n"
+ITEMS = ("keep private,z,z,0.3,x,0.2,x,0.5,x\n"
+         "another,z,x,0.3,z,0.1,x,0.5,y\n"
+         "three,z,y,0.2,x,0.3,x,0.5,y\n"
+         "four,z,y,0.1,y,0.4,y,0.5,x\n"
+         "five,z,z,1,z,0.5,y,0.5,y\n")
+
+
+def inspect_data(tmp_path, *extra, items=ITEMS):
+    path = tmp_path / "cases.csv"
+    path.write_text(HEADER+items, encoding="utf-8")
+    return analyze(build_parser().parse_args(["report", str(path), *extra]))
+
+
+def test_pair_counts_and_asymmetric_ties(tmp_path):
+    data = inspect_data(tmp_path, *A, *B, *C, "--review-percent", "60", "--slice", "domain")
+    result = summary(data)
+    assert result["pairs"][0] == {
+        "a": "A", "b": "B", "both_correct": 1, "a_only": 1, "b_only": 1,
+        "both_wrong": 2, "disagreements": 3, "same_error": 1}
+    assert len(result["pairs"]) == 3
+    assert [m["review"] for m in result["models"]] == [2, 3, 0]
+    assert [m["errors_in_review"] for m in result["models"]] == [2, 2, 0]
+    assert data["models"][0]["order"] == [3, 2, 0, 1, 4]
+    assert data["rows"][0] == [2, "z", "x"]
+    assert "keep private" not in render(data)
+    assert "keep private" not in json.dumps(result)
+    for m in data["models"]:
+        assert len(m["curve"]) == 101
+        assert m["curve"][0]["remaining_errors"] == m["errors"]
+        assert m["curve"][100]["remaining_errors"] == 0
+
+
+def test_swapping_models_and_hiding_answers_cannot_change_rank(tmp_path):
+    fwd = inspect_data(tmp_path, *A, *B, items=ITEMS.splitlines()[0])
+    rev = inspect_data(tmp_path, *B, *A, items=ITEMS.splitlines()[0])
+    assert summary(fwd)["pairs"][0]["a_only"] == summary(rev)["pairs"][0]["b_only"] == 1
+    one = inspect_data(tmp_path, *A, *B)
+    two = inspect_data(tmp_path, *A, *B, items=ITEMS.replace(",z,", ",changed,", 1))
+    assert [m["order"] for m in one["models"]] == [m["order"] for m in two["models"]]
+
+
+@pytest.mark.parametrize("opts", [
+    A, A+A, A+["--model", "a ", "pred_b", "gap_b"], A+B+["--time", "date"],
+    A+B+["--prediction", "pred_c", "--margin", "gap_c"], A+B+["--slice", "actual"],
+    A+B+["--text", "pred_a"], A+["--model", "Z", "pred_b", " "],
+    A+["--model", "Other", "pred_b", "missing"], ["--slice", "domain"]])
+def test_require_unambiguous_distinct_columns(tmp_path, opts):
+    with pytest.raises(errors.RequestError):
+        inspect_data(tmp_path, *opts)
+
+
+@pytest.mark.parametrize("v", ["", "NaN", "inf", "-1", "1.1", "oops"])
+def test_bad_score_never_drops_a_difficult_case(tmp_path, v):
+    with pytest.raises(errors.RequestError, match="Line 2"):
+        inspect_data(tmp_path, *A, *B, items=ITEMS.replace("0.2", v, 1))
+
+
+def test_safe_embedding(tmp_path):
+    marker = "</script><b>test</b>"
+    data = inspect_data(tmp_path, *A, *B, "--include-text", "--text", "case_text",
+                        "--slice", "domain", items=ITEMS.replace("another", marker))
+    html = render(data)
+    assert marker not in html
+    assert json.loads(html.split('id="data">')[1].split("</script>")[0])["rows"][1][-1] == marker
+
+
+def test_paired_artifacts_and_cli(tmp_path, capsys):
+    cases, fingerprint = dataset()
+    assert fingerprint == "13213615855426869e580e1d1831f6f254c28dd4aee16b258af534a7cb9bffc4"
+    scores = tmp_path / "scores.csv"
+    merge(ROOT / "trials/paired-results", scores)
+    assert scores.read_text(encoding="utf8") == (ROOT / "examples/paired.csv").read_text(encoding="utf8")
+    assert main(["report", str(scores), "--model", "plain", "plain", "plain_gap",
+                 "--model", "jev", "jev", "jev_gap", "--model", "default", "local", "local_gap",
+                 "--slice", "topic", "--include-text"]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert Path(result["report"]).is_file()
+    assert [m["errors"] for m in result["models"]] == [10, 2, 16]
+    assert [m["remaining_errors"] for m in result["models"]] == [5, 0, 10]
+    assert result["pairs"][0]["both_wrong"] == 1
+    assert len(cases) == result["scored"] == 90

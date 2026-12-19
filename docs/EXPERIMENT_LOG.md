@@ -321,3 +321,7 @@ Nineteen errors is a small count. The interval is wide for that reason.
 
 * [CPU routing replay](REPLAY.md#the-banking77-run) asks how many mistakes fit inside a limited review queue. It records a separate validation-selected fixed gate, its workload drift, the unsuccessful tiny example and the reproduction procedure. Next, use an independent domain and check the errors reviewers actually correct.
 * [Paired assertion trial](ASSERTIONS.md) tests two renderings on the same 4B checkpoint. The opt-in wording improved contradiction recognition. A corrected schedule still caused three misses. The report preserves a disputed label and an exclusion analysis. Next, test independent cases with explicit source precedence.
+
+## December 18, 2026 · Would the same nine reviews catch the mistakes?
+
+The [90-case paired trial](PAIRED.md) compared two ways of using Qwen3-4B through JJM with AutoTrust JEV. AutoTrust led on accuracy and ranked both of its errors inside its nine-case review queue. JJM plain ranked five of ten inside. The queues shared one case. The timeline and quantity failures point to new tests. Keep these claims as development examples for follow-up work and evaluate any changes on a different set.
