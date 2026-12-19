@@ -1,4 +1,5 @@
 """Paired metrics, regression checks on real frozen scores and input boundaries."""
+import csv
 import json
 from pathlib import Path
 
@@ -96,3 +97,43 @@ def test_paired_artifacts_and_cli(tmp_path, capsys):
     assert [m["remaining_errors"] for m in result["models"]] == [5, 0, 10]
     assert result["pairs"][0]["both_wrong"] == 1
     assert len(cases) == result["scored"] == 90
+
+
+def test_verifier_is_independent_and_omits_messages_by_default(tmp_path):
+    data = inspect_data(tmp_path, *A, *B, "--check-answer", "pred_c")
+    assert data["checks"] == ["x", "x", "x", "y", "y"]
+    assert "keep private" not in render(data)
+    assert "checks" not in inspect_data(tmp_path, *A, *B)
+    for col in ("actual", "pred_a", "gap_b", "missing"):
+        with pytest.raises(errors.RequestError):
+            inspect_data(tmp_path, *A, *B, "--check-answer", col)
+    with pytest.raises(errors.RequestError):
+        inspect_data(tmp_path, "--check-answer", "pred_c")
+
+
+def test_log_replay_matches_the_frozen_keys():
+    from jjm.facts import verify_facts
+
+    cases = [json.loads(line) for line in (ROOT / "trials/log-cases.jsonl").read_text().splitlines()]
+    with (ROOT / "examples/log-comparison.csv").open(encoding="utf8") as f:
+        rows = list(csv.DictReader(f))
+    for row, case in zip(rows, cases, strict=True):
+        assert row["label"] == case["label"]
+        assert row["message"].startswith(f'{case["id"]} / {case["record"]} Claim: {case["claim"]} ')
+        check = verify_facts({"content": case["record"], "evidence": []}, case["claim"])
+        assert row["verifier"] == check["selected"]
+    assert len(rows) == 24
+    for peer, rule, counts in [(False, False, (0, 5)), (True, False, (8, 2)),
+                               (False, True, (5, 0)), (True, True, (10, 0))]:
+        passed = [r for r in rows if (not peer or r["jev"] == r["plain"])
+                  and (not rule or r["jev"] == r["verifier"])]
+        assert (24 - len(passed), sum(r["jev"] != r["label"] for r in passed)) == counts
+
+
+def test_example_log_html_is_current():
+    args = build_parser().parse_args([
+        "report", str(ROOT / "examples/log-comparison.csv"),
+        "--model", "AutoTrust JEV", "jev", "jev_gap", "--model", "JJM plain", "plain", "plain_gap",
+        "--check-answer", "verifier", "--slice", "topic", "--title", "24 synthetic log claims", "--include-text",
+    ])
+    assert render(analyze(args)) == (ROOT / "site/static/log-checks.html").read_text(encoding="utf8")

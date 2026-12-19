@@ -18,6 +18,21 @@
 </article>
 </section>
 <div id="splits" aria-label="Jump to cases"></div>
+<section class="card" id="policy" aria-label="Simulate review checks" hidden>
+<div class="policy-top">
+<div><div class="eyebrow">Review experiment</div><h2 class="title">When should A hold a decision?</h2></div>
+<div class="switches">
+<label><input type="checkbox" id="checkPeer" checked>Require B to agree</label>
+<label><input type="checkbox" id="checkRule" checked>Require verifier to agree</label>
+</div></div>
+<div class="policy-stats" aria-live="polite">
+<button id="heldRows"><b id="heldCount"></b>Held for review ›</button>
+<button id="caughtRows"><b id="caughtCount"></b>Errors caught ›</button>
+<button id="extraRows"><b id="extraCount"></b>Correct but held ›</button>
+<button id="escapedRows"><b id="escapedCount"></b>Errors passed ›</button>
+</div>
+<p class="note" id="explainPolicy"></p>
+</section>
 <section class="instrument card" aria-label="Compare review queues">
 <div class="settings">
 <div class="between"><label class="title" for="budget">Review budget</label><button class="link" id="reset">Reset</button></div>
@@ -124,6 +139,7 @@ function updatePair() {
     button.onclick=()=>inspect(k,'all');
   }
   groupTable();
+  updatePolicy();
   updateBudget(budget());
 }
 function updateBudget(value){
@@ -219,7 +235,27 @@ function inspect(filter,group){
   $('caseTitle').focus({preventScroll:true});
   $('cases').scrollIntoView();
 }
+const hold=i=>($('checkPeer').checked && different(i)) ||
+  ($('checkRule').checked && pair[0].results[i][0]!==data.checks[i]);
+const caught=i=>hold(i)&&bad(0,i);
+const extra=i=>hold(i)&&!bad(0,i);
+const escaped=i=>!hold(i)&&bad(0,i);
+let experiment;
+function updatePolicy(){
+  if(!data.checks)return;
+  const held=fold(idx,hold), errorsCaught=fold(idx,caught);
+  experiment={requireB:$('checkPeer').checked,requireVerifier:$('checkRule').checked,
+    held,errorsCaught,correctHeld:held-errorsCaught,errorsPassed:pair[0].errors-errorsCaught};
+  set('heldCount',num(held)+' / '+num(n));
+  set('caughtCount',num(errorsCaught)+' / '+num(pair[0].errors));
+  set('extraCount',num(experiment.correctHeld));
+  set('escapedCount',num(experiment.errorsPassed));
+  set('explainPolicy',pair[0].name+' would pass '+num(n-held)+' of '+num(n)+
+    ' decisions. This simulation compares saved answers only. The review budget below is a separate experiment.');
+}
 const filters={
+  ...(data.checks?{held:['Held for review',hold],caught:['Errors caught',caught],
+    extra:['Correct but held',extra],escaped:['Errors passed',escaped]}:{}),
   disagree:['Disagreements',different],
   onlyA:['Only A right',i=>!bad(0,i)&&bad(1,i)],
   onlyB:['Only B right',i=>bad(0,i)&&!bad(1,i)],
@@ -252,6 +288,7 @@ function listCases(next){
     add(meta,'span','Case '+(i+1)+' · CSV line '+line);
     if(segment)add(meta,'span',segment);
     add(meta,'b','Known answer · '+label);
+    if(data.checks)add(meta,'span','Verifier · '+data.checks[i]+' / A would '+(hold(i)?'hold':'pass'));
     if(data.includesText)add(item,'p',text,'text');
     const choices=add(item,'div',undefined,'choices');
     pair.forEach((m,j)=>{
@@ -275,6 +312,13 @@ set('subtitle',(data.title?data.title+' / ':'')+num(n)+' matched cases · '+mode
 set('version',data.engine);
 set('hint','Rank 1 goes to review first. Filtering the list keeps both full queues intact.');
 set('privacy',(data.includesText?'This file contains the original messages. ':'Original messages are omitted. ')+'The filtered CSV contains only line numbers from the source file.');
+if(data.checks){
+  $('policy').hidden=false;
+  $('checkPeer').onchange=$('checkRule').onchange=()=>{updatePolicy();listCases(0);};
+  for(const key of ['held','caught','extra','escaped']){
+    $(key+'Rows').onclick=()=>inspect(key,'all');
+  }
+}
 for(const [k,[label]] of Object.entries(filters))$('filter').add(new Option(label,k));
 if(data.columns.slice){
   $('dimension').add(new Option('By '+data.columns.slice,2));
@@ -302,7 +346,7 @@ for(const button of $('presets').children)button.onclick=()=>updateBudget(parseI
 plot.onclick=e=>updateBudget(Math.round(100*(e.clientX-plot.getBoundingClientRect().left-left)/(plot.clientWidth-left-right)));
 $('print').onclick=()=>window.print();
 $('export').onclick=()=>download('jjm-comparison.json',JSON.stringify({
-  engine:data.engine,budgetPercent:budget(),paired:buckets,
+  engine:data.engine,budgetPercent:budget(),paired:buckets,experiment,
   models:pair.map((m,j)=>({name:m.name,errors:m.errors,accuracy:1-m.errors/n,...point(j)})),
   dimension:$('dimension').value==='1'?'category':'slice',groups
 },null,2),'application/json');

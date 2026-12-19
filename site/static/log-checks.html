@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Decision report · JJM</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1e2522;--mute:#5c635f;--rule:#deded4;--paper:#f6f5ef;--card:#fffefa;--teal:#086b58;--rust:#b8411a;--mono:ui-monospace,Consolas,monospace;--serif:Georgia,"Times New Roman",serif;--tint:#e6f1ea}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1120px,91%);margin-inline:auto}
+header{border-bottom:1px solid var(--rule);background:var(--card)}
+.mast,.actions,.identity,.local,.between,.section-title,.filters,.legend,.readout,.pagination,footer,.subline{display:flex;align-items:center;gap:14px}
+.mast,.between,.section-title,.filters,.pagination,footer{justify-content:space-between}
+.mast{min-height:76px}
+.identity{font-size:.96rem;font-weight:600;letter-spacing:-.02em}
+.identity svg{width:85px}
+.identity span{border-left:1px solid #c3c5bb;padding-left:16px}
+button,select{font-size:.88rem;line-height:1.2;font-family:inherit;font-weight:600;cursor:pointer;border:1px solid transparent;border-radius:7px;min-height:40px;background:var(--ink);color:white;padding:10px 15px;transition:background .15s}
+button:hover{background:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button svg,.local svg{width:17px;height:17px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.6;vertical-align:middle;margin-right:7px}
+.actions{gap:10px}
+.local{gap:0;color:var(--teal);font-size:.85rem;font-weight:600;margin-right:8px}
+.quiet,select,.presets button{background:var(--card);border-color:#cfd2c9;color:var(--ink)}
+.quiet:hover,select:hover,.presets button:hover,.tabs button:hover{background:#eef1e9}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+a,.link{color:var(--teal);text-underline-offset:4px;font-weight:600}
+.link{padding:0;background:none;border:0;border-radius:1px;min-height:30px;font-size:.88rem}
+.link:hover{background:none;text-decoration:underline}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.035em;line-height:1.13}
+.intro{margin:40px 0 28px}
+.eyebrow,footer,.axis,th{font:600 .74rem/1.45 var(--mono);letter-spacing:.075em;text-transform:uppercase;color:var(--mute)}
+.eyebrow{color:var(--teal)}
+.sep{margin-inline:12px;color:#a3aaa1}
+h1{font-size:clamp(2.15rem,4.2vw,3.65rem);margin:12px 0 11px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--teal)}
+h2{font-size:2.05rem}
+.subline,.section-title p,.note,#risk,.notice,#explanation{color:var(--mute);font-size:.94rem}
+.subline a{font-size:.86rem}
+.card{border:1px solid #dadbd1;background:var(--card);border-radius:16px;box-shadow:0 3px 10px #29332204,0 1px 2px #29332206}
+.instrument{display:grid;grid-template-columns:minmax(330px,38%) 1fr;overflow:hidden}
+.settings,.graph{padding:clamp(22px,3vw,36px)}
+.settings{background:linear-gradient(142deg,#fbfcf7,#f0f4eb);border-right:1px solid var(--rule)}
+.title{font:650 1.1rem/1.4 "Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.readout{margin:14px 0 6px;align-items:baseline;gap:12px;flex-wrap:wrap}
+output{font:500 3.75rem/1 var(--serif);letter-spacing:-.055em;color:var(--teal)}
+#volume{font-size:.9rem;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer;height:34px;margin:0 0 6px;background:transparent;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:30px;background:linear-gradient(to right,var(--teal) var(--fill),#d7dfd4 var(--fill))}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--teal);border:3px solid white;width:22px;height:22px;box-shadow:0 0 0 1px #327d69,0 3px 6px #0002;border-radius:50%;margin-top:-8px}
+input[type=range]::-moz-range-track{height:6px;background:#d7dfd4}
+input[type=range]::-moz-range-progress{background:var(--teal);height:6px}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.presets button{font-size:.84rem;padding:7px 1px;min-height:35px}
+.presets button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d3dbd0;margin:25px 0 16px;padding-top:19px}
+.stats>div+div{border-left:1px solid #d3dbd0;padding-left:20px}
+.stats b{display:block;font:500 2.4rem/1.1 var(--serif);letter-spacing:-.04em;color:var(--teal)}
+.stats span{font-size:.85rem;color:var(--mute)}
+#missed{color:var(--rust)}
+#comparison{font-size:.94rem}
+#ties{margin-top:10px}
+.graph{min-width:0;display:flex;flex-direction:column}
+.legend{font-size:.82rem;font-weight:500;color:var(--mute);gap:16px}
+.key::before{display:inline-block;vertical-align:middle;content:"";margin-right:7px;width:17px;border-top:3px solid var(--teal)}
+.random::before{border-top:2px dashed #8c9089}
+.in::before,.out::before{border:0;background:var(--teal);height:10px;width:10px;border-radius:3px}
+.out::before{background:var(--rust)}
+#plot{width:100%;height:238px;display:block;margin-top:12px;cursor:crosshair;touch-action:pan-y;overflow:visible}
+.axis{text-align:center;font-size:.68rem;font-weight:500}
+#risk{margin-top:auto;text-align:center;padding:17px 0 0;font-size:.89rem}
+#risk b{color:var(--ink)}
+.notice{border-left:3px solid #b76327;padding:12px 18px;background:#fff4df;margin-top:18px;color:#634021}
+.section-title{align-items:flex-end;margin:38px 0 16px}
+.section-title p{margin-top:6px}
+.tablebox{overflow:hidden}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{padding:14px 20px;border-bottom:1px solid #e5e6de;text-align:right}
+th{font-size:.71rem;background:#fafaf6}
+th:first-child,td:first-child{text-align:left;width:23%}
+.teams .bars{width:26%}
+td{font-size:.94rem;overflow-wrap:anywhere}
+.teams tr:last-child td{border:none}
+.teams .link{font-size:.95rem;text-align:left;overflow-wrap:anywhere}
+.teams tbody tr:hover,.teams tr.selected{background:#f3f6ef}
+.track{display:flex;gap:0;width:100%;background:#eeefe9;border-radius:4px;overflow:hidden;height:13px}
+.track span{background:var(--teal)}
+.track span+span{background:var(--rust)}
+.filters{margin:10px 0 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{color:var(--mute);background:none;padding-inline:12px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:white}
+select{max-width:48%;text-overflow:ellipsis}
+#decisions table th,#decisions table td{text-align:left}
+#decisions table th:first-child{width:13%}
+#decisions table th:last-child{width:18%;text-align:right}
+#decisions td:last-child{text-align:right}
+#decisions td{vertical-align:top}
+#decisions tr.with-text td{border-bottom:none;padding-bottom:4px}
+#decisions td.message{color:var(--mute);font-size:.92rem;text-align:left;padding-top:2px;white-space:pre-wrap}
+#decisions .empty{padding:28px;text-align:center;color:var(--mute)}
+.badge{font-size:.8rem;font-weight:600;color:#315849;background:var(--tint);padding:4px 9px;border-radius:20px;display:inline-block}
+.badge.error{color:#90330d;background:#fae8df}
+.pagination{padding:14px 20px;color:var(--mute);font-size:.87rem}
+.pagination button{margin-left:6px;min-height:34px;padding:7px 12px}
+.note{font-size:.84rem;margin-top:12px}
+details{margin:30px auto 0;padding:18px 24px;scroll-margin-top:12px}
+summary{font-weight:600;cursor:pointer}
+summary span{float:right;font-weight:400;color:var(--mute);font-size:.91rem}
+#explanation{max-width:82ch;overflow-wrap:anywhere}
+#explanation p{margin-top:13px}
+footer{font-size:.68rem;letter-spacing:.04em;font-weight:400;margin:28px 0 42px}
+#cases{scroll-margin-top:22px}
+@media(max-width:870px){
+.instrument{grid-template-columns:1fr}
+.settings{border:0;border-bottom:1px solid var(--rule)}
+.stats{margin-top:16px;padding-top:14px}
+.teams .bars,.teams td:last-child{display:none}
+th,td{padding:12px}
+#decisions table th:last-child{width:22%}
+}
+@media(max-width:620px){
+.wrap{width:92%}.mast{min-height:62px}.identity svg{width:64px}.identity span,.local,#print,.sep{display:none}
+.eyebrow span:first-child{display:block}
+.intro{margin:24px 0 20px}
+h1{font-size:2.05rem;line-height:1.12}
+h2{font-size:1.78rem}
+.subline,.section-title,.filters,footer{align-items:flex-start;flex-direction:column;gap:8px}
+.subline,.section-title p{font-size:.9rem}
+.settings,.graph{padding:18px}
+.readout{margin-top:8px}
+output{font-size:3rem}
+.stats b{font-size:2rem}
+.stats span,.legend{font-size:.78rem}
+.legend{gap:11px}.key::before{width:12px;margin-right:4px}
+.title{font-size:1rem}
+.graph .between{flex-wrap:wrap;gap:6px}
+#plot{height:196px}
+.section-title{margin-top:28px}
+th,td{padding:10px 5px}
+th{font-size:.62rem;letter-spacing:0}
+td,.teams .link{font-size:.82rem}
+.teams th:first-child{width:28%}
+.teams td:first-child,.teams th:first-child{padding-left:10px}
+.teams td:nth-last-child(2),.teams th:nth-last-child(2){padding-right:10px}
+.teams th{overflow-wrap:anywhere}
+select{max-width:100%;width:100%}
+.tabs{flex-wrap:nowrap;gap:3px;width:100%}
+.tabs button{padding:7px 5px;flex-grow:1;font-size:.8rem}
+#decisions thead{display:none}
+#decisions tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 15px;padding:12px 15px;border-bottom:1px solid var(--rule)}
+#decisions tr.with-text{border-bottom:0;padding-bottom:4px}
+#decisions tr td,#decisions tr td:first-child{display:block;width:auto;border:0;padding:0;text-align:left;font-size:.88rem}
+#decisions tr td::before{display:block;content:attr(data-name);color:var(--mute);font-size:.71rem}
+#decisions tr td:first-child{grid-column:1/-1;font-size:.8rem;color:var(--mute)}
+#decisions tr td:first-child::before{display:inline;margin-right:6px}
+#decisions tr:has(.message){padding-top:0}
+#decisions tr td.message{font-size:.86rem}
+.pagination{padding:10px;gap:4px;font-size:.8rem}
+.pagination button{padding:6px 9px;font-size:.78rem;margin-left:3px}
+details{padding:14px}
+summary span{display:none}
+}
+@media print{
+body{background:white}.wrap{width:100%}.actions,.presets,input,.link#reset,.filters,.pagination,#lines,.subline a,#cases{display:none}
+.card{break-inside:avoid}*{print-color-adjust:exact}.instrument{display:block}.settings,.graph{padding:14px}.intro{margin:10px 0}h1{font-size:2rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+.identity span,.eyebrow{overflow-wrap:anywhere}
+.identity{min-width:0}.identity svg{flex:none}
+.actions{flex-shrink:0}
+#target{margin-top:6px;text-align:left}
+#insight{padding:13px 20px;background:#f9f9f3;color:var(--mute);font-size:.91rem;border-top:1px solid #e5e6de;overflow-wrap:anywhere}
+.selectors{display:flex;gap:8px;min-width:0;max-width:50%}
+.selectors select{max-width:100%;min-width:0}
+.selectors #order{flex:none}
+.graph{justify-content:space-between}
+#risk{margin-top:0}
+@media(max-width:800px){
+  .selectors{max-width:100%;width:100%}
+  .filters{flex-direction:column;align-items:flex-start}
+  .selectors select{width:50%}
+}
+@media(max-width:620px){
+  .identity span{display:none}
+  .selectors select{font-size:.82rem;min-width:0;padding:9px 5px;flex:1}
+  .selectors #order{flex:1}
+  #insight{padding:12px}
+  .graph .between{align-items:flex-start;flex-direction:column}
+  #population{display:block}
+}
+@media print{#target{display:none}}
+
+:root{--a:#096956;--b:#994323}
+.paired{--ink2:#374841;overflow-wrap:anywhere}
+.c0{--t:var(--a);--bg:#e1f1eb}
+.c1{--t:var(--b);--bg:#fae9dc}
+.paired .intro{margin:34px 0 22px}
+.paired h1{font-size:clamp(2rem,4vw,3.25rem);text-wrap:pretty}
+.paired #lede,.paired #hint{color:var(--mute);font-size:.97rem}
+.scores,#splits,.costrow,.choices{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.model{padding:20px 26px;min-width:0}
+.model label{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:.88rem;font-weight:600;flex:none}
+.letter{display:inline-grid;place-items:center;width:28px;height:28px;font-weight:700;background:var(--bg);color:var(--t);border-radius:7px}
+.model select{color:var(--t);font-size:1rem;max-width:72%;min-width:0;width:auto;flex:1;text-align:right;padding-block:5px}
+.metric{display:flex;align-items:center;gap:22px;margin:10px 0 15px}
+.metric b{font:500 clamp(2.25rem,4vw,3.7rem)/1 var(--serif);letter-spacing:-.05em;color:var(--t)}
+.metric span{display:block;color:var(--mute);font-size:.89rem}
+.metric span:first-child{font-weight:650;color:var(--ink)}
+.meter{height:7px;background:#e7e9e1;overflow:hidden;border-radius:4px}
+.meter span{display:block;height:100%;background:var(--t)}
+#splits{grid-template-columns:repeat(4,1fr);margin:16px 0 24px;gap:8px}
+#splits button{display:flex;justify-content:center;align-items:center;gap:10px;background:#edeee7;color:var(--ink2);font-weight:500;font-size:.91rem;padding:9px}
+#splits button b{font:600 1.4rem var(--serif);color:var(--t,var(--ink))}
+#splits button:hover{border-color:var(--rule);background:var(--card)}
+.paired .settings,.paired .graph{padding:26px}
+.paired .title{font-size:1.1rem}
+.paired #plot{height:200px;margin:6px 0}
+.paired .axis{margin:5px 0 0}
+.paired #legend{margin-top:10px;flex-wrap:wrap;gap:5px 16px}
+.paired #legend span::before{border-color:var(--t)}
+.paired #legend .c1::before{border-top-style:dashed}
+.paired .note{margin:0}
+.paired .mini{margin:14px 0 8px}
+.paired .mini td,.paired .mini th{background:none;text-align:right;width:26%;padding:6px 3px;font-size:.86rem;letter-spacing:0}
+.paired .mini th{font:500 .79rem "Segoe UI",system-ui,sans-serif;text-transform:none}
+.paired .mini td:first-child,.paired .mini th:first-child{width:22%;text-align:left}
+.paired .mini td:last-child{color:var(--t);font-weight:700}
+#overlap{text-align:center;padding-top:10px}
+#lede{text-wrap:pretty}
+#cost{margin-top:15px}
+#cost .note{margin-top:10px}
+.costrow{grid-template-columns:1fr 1fr 2fr;align-items:end;margin-top:12px}
+.costrow input{display:block;width:100%;font:inherit;background:transparent;border:1px solid #aaa;padding:7px 8px;border-radius:5px}
+.costrow label{min-width:0;font-size:.88rem}
+#groups th,#groups td{padding:10px 18px}
+#groups .link{overflow-wrap:anywhere;text-align:left}
+#groups th{font-size:.7rem;letter-spacing:.04em}
+#groups td:first-child,#groups th:first-child{width:28%}
+#groups tr:last-child td{border:none}
+#groups td.c0,#groups td.c1{color:var(--t);font-weight:650}
+#groups tbody tr:hover{background:#f3f6ef}
+.paired .filters{justify-content:flex-start}
+.paired .filters select{width:32%;max-width:44%}
+.record{padding:20px 24px;border-bottom:1px solid var(--rule)}
+.record .meta{display:flex;gap:8px 22px;flex-wrap:wrap;font-size:.9rem;color:var(--mute)}
+.record .meta b{color:var(--ink)}
+.record .text{margin:12px 0;white-space:pre-wrap;line-height:1.6}
+.choices{font-size:.9rem;margin-top:12px;gap:10px}
+.choices>div{border-left:3px solid var(--t);background:var(--paper);padding:8px 12px}
+.choices b{display:block;color:var(--t)}
+.choices span{display:block;font-size:.82rem;color:var(--mute)}
+#records .empty{padding:24px;text-align:center}
+.paired #privacy{margin-top:10px}
+@media(max-width:800px){
+.model{padding:14px}.model .between{gap:6px}.model select{max-width:100%;width:100%;font-size:.91rem}
+.model .between,.metric{flex-direction:column;align-items:stretch}
+.metric{gap:5px}.metric span{font-size:.82rem}
+#splits{grid-template-columns:repeat(2,1fr)}
+#groups th,#groups td{padding:8px}
+.paired .filters{align-items:stretch;display:grid;grid-template-columns:1fr 1fr auto}
+.paired .filters select{max-width:100%;width:100%;min-width:0;padding:8px}
+.costrow{grid-template-columns:1fr 1fr}
+#estimate{grid-column:1/-1}
+}
+@media(max-width:580px){
+.paired .intro{margin:20px 0 16px}
+.paired .eyebrow{font-size:.68rem}.paired h1{font-size:1.9rem}
+.paired #lede{font-size:.9rem}
+.scores{gap:8px}.model{padding:12px 9px}.model select{font-size:.81rem;padding:4px 3px}.model label{font-size:.8rem}
+.metric b{font-size:2.1rem}
+#splits{gap:5px;margin:10px 0 15px}
+#splits button{font-size:.8rem;gap:7px;padding:6px}
+.paired .settings,.paired .graph{padding:16px}
+.paired .graph .between{flex-direction:row;align-items:center}
+.paired .graph .note{font-size:.75rem}
+.paired .title{font-size:1rem}
+#groups th,#groups td{padding:8px 5px}
+#groups .link{font-size:.82rem}
+#groups th{letter-spacing:0;font-size:.64rem}
+.paired .filters{grid-template-columns:1fr;gap:7px}
+.choices{grid-template-columns:1fr}
+.record{padding:16px}
+.record .meta{gap:5px 10px;font-size:.82rem}
+.record .text{font-size:.92rem}
+}
+@media print{.paired #cases,.paired button,#cost,.paired #splits{display:none}.paired .model select{appearance:none;border:none}.paired .card{box-shadow:none}}
+
+#policy{padding:22px 26px;margin-bottom:24px}
+.policy-top,.switches{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.policy-top{justify-content:space-between}
+.policy-top h2{margin:4px 0}
+.switches label{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:.9rem;font-weight:600;padding:7px}
+.switches input{width:18px;height:18px;accent-color:var(--a);margin:0}
+.policy-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}
+.policy-stats button{display:block;text-align:left;border:1px solid var(--rule);background:var(--paper);color:var(--ink2);font-size:.9rem;padding:12px 15px}
+.policy-stats button:hover{border-color:var(--a)}
+.policy-stats b{display:block;font:500 1.9rem/1.2 var(--serif);margin-bottom:3px}
+#caughtRows{color:var(--a);background:#e1f1eb}
+#escapedRows{color:var(--b);background:#fae9dc}
+#policy p{margin:0}
+@media(max-width:760px){
+  #policy{padding:16px}
+  .switches{gap:0}
+  .policy-stats{grid-template-columns:1fr 1fr}
+  .policy-stats button{font-size:.83rem;padding:10px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap mast"><div class="identity"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 254 100" fill="#1a1916" role="img" aria-label="JJM">
+  <title>JJM</title>
+  <defs>
+    <clipPath id="m-clip">
+      <rect width="90" height="100"/>
+    </clipPath>
+  </defs>
+  <g id="j">
+    <rect x="20" y="0" width="34" height="14"/>
+    <rect x="36" y="21" width="18" height="79"/>
+    <rect y="82" width="54" height="18"/>
+  </g>
+  <use href="#j" x="80"/>
+  <g transform="translate(164)" clip-path="url(#m-clip)">
+    <rect width="18" height="100"/>
+    <rect x="72" width="18" height="100"/>
+    <path d="M4 -16 L45 70 L86 -16" fill="none" stroke="#1a1916" stroke-width="18" stroke-linejoin="miter" stroke-miterlimit="8"/>
+  </g>
+</svg><span>Decision report</span></div>
+<div class="actions"><span class="local"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 018 0v3M10 12v3"/></svg>Offline</span>
+<button class="quiet" id="print">Print</button>
+<button id="export"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Export summary</button></div></div></header>
+<main class="wrap paired">
+<noscript>This report needs JavaScript enabled. All data is embedded in this file.</noscript>
+<section class="intro" aria-label="Comparison">
+<div class="eyebrow" id="subtitle"></div>
+<h1 id="headline" aria-live="polite"></h1>
+<p id="lede"></p>
+</section>
+<section class="scores" aria-label="Choose a pair">
+<article class="card model c0">
+<div class="between"><label for="model0"><span class="letter">A</span>Model A</label><select id="model0"></select></div>
+<div class="metric"><b id="acc0"></b><div><span id="count0"></span><span id="wrong0"></span></div></div>
+<div class="meter"><span id="bar0"></span></div>
+</article>
+<article class="card model c1">
+<div class="between"><label for="model1"><span class="letter">B</span>Model B</label><select id="model1"></select></div>
+<div class="metric"><b id="acc1"></b><div><span id="count1"></span><span id="wrong1"></span></div></div>
+<div class="meter"><span id="bar1"></span></div>
+</article>
+</section>
+<div id="splits" aria-label="Jump to cases"></div>
+<section class="card" id="policy" aria-label="Simulate review checks" hidden>
+<div class="policy-top">
+<div><div class="eyebrow">Review experiment</div><h2 class="title">When should A hold a decision?</h2></div>
+<div class="switches">
+<label><input type="checkbox" id="checkPeer" checked>Require B to agree</label>
+<label><input type="checkbox" id="checkRule" checked>Require verifier to agree</label>
+</div></div>
+<div class="policy-stats" aria-live="polite">
+<button id="heldRows"><b id="heldCount"></b>Held for review ›</button>
+<button id="caughtRows"><b id="caughtCount"></b>Errors caught ›</button>
+<button id="extraRows"><b id="extraCount"></b>Correct but held ›</button>
+<button id="escapedRows"><b id="escapedCount"></b>Errors passed ›</button>
+</div>
+<p class="note" id="explainPolicy"></p>
+</section>
+<section class="instrument card" aria-label="Compare review queues">
+<div class="settings">
+<div class="between"><label class="title" for="budget">Review budget</label><button class="link" id="reset">Reset</button></div>
+<div class="readout"><output for="budget" id="percent"></output><span id="capacity"></span></div>
+<input id="budget" type="range" min="0" max="100" step="1">
+<div class="presets" id="presets"><button>0%</button><button>5%</button><button>10%</button><button>20%</button><button>50%</button></div>
+<div class="mini"><table><thead><tr><th>Model</th><th>Reviews</th><th>Flagged errors</th><th>Missed errors</th></tr></thead><tbody id="impact"></tbody></table></div>
+<p class="note" id="tie"></p>
+</div>
+<div class="graph"><div class="between"><h2 class="title">Errors outside review</h2><span class="note">Lower is better</span></div>
+<div id="legend" class="legend"></div>
+<svg id="plot" role="img"></svg>
+<div class="axis">Review budget</div><p id="overlap" class="note"></p>
+</div>
+</section>
+<details class="card" id="cost"><summary>What could that cost?<span>Optional scenario</span></summary>
+<p class="note">Estimate the cost of reviewing selected cases plus the errors left outside review. Use the same units for both. This assumes every reviewed error gets fixed and excludes inference costs.</p>
+<div class="costrow"><label>Cost per review <input id="reviewCost" type="number" min="0" step="any" placeholder="e.g. 1"></label><label>Cost per missed error <input id="errorCost" type="number" min="0" step="any" placeholder="e.g. 20"></label><p id="estimate" aria-live="polite"></p></div>
+</details>
+<section id="bygroup">
+<div class="section-title"><div><h2>Where the models differ</h2><p>Choose a row to inspect its cases. Counts show errors before review.</p></div>
+<select aria-label="Group by" id="dimension"><option value="1">Known category</option></select></div>
+<div class="card tablebox" id="groups"></div></section>
+<section id="cases"><div class="section-title"><div><h2 id="caseTitle" tabindex="-1">Inspect the decisions</h2><p id="hint"></p></div><button id="exportLines" class="quiet">Filtered lines · CSV</button></div>
+<div class="filters"><select id="filter" aria-label="Show cases"></select><select id="group" aria-label="Restrict to group"></select>
+<button class="link" id="clear">Clear filters</button></div>
+<div class="card tablebox"><div id="records"></div>
+<div class="pagination"><span id="showing" role="status"></span><div><button id="prev" class="quiet">Previous</button><button id="next" class="quiet">Next</button></div></div></div>
+<p class="note" id="privacy"></p>
+</section>
+<details class="card"><summary>Data &amp; method</summary><div id="explanation">
+<p>Each CSV row contains one known answer and every model’s saved prediction and score. All supplied rows count, including duplicates. Use held-out examples. Errors are disagreements with the supplied answers. These results describe this sample.</p>
+<p>Rank 1 is the first case a model would send to review. The lowest scores go first. The file order breaks display ties only. A tie crossing the budget boundary stays outside the queue. The chart shows error counts left outside review at each whole percentage. Scores are rounded for display. Hover over a score for full precision. Review by itself makes no corrections. Scores from different systems need not use the same scale.</p>
+<p>A model can disagree with the other even when both are wrong. The two exclusive wins, shared errors and shared successes always add to the full case count. Changing filters only changes the case list. Export summary saves aggregates for the selected pair, including model and group names.</p>
+</div></details>
+<footer><span id="version"></span><span>Offline · No external services</span></footer></main>
+<script type="application/json" id="data">{"engine":"jjm-engine 0.1.0.dev0","title":"24 synthetic log claims","budget":10,"checks":["contradicted","not_observable","supported","contradicted","supported","not_observable","contradicted","not_observable","supported","not_observable","contradicted","supported","supported","contradicted","not_observable","supported","not_observable","contradicted","contradicted","supported","not_observable","supported","contradicted","not_observable"],"columns":{"label":"label","text":"message","prediction_0":"jev","score_0":"jev_gap","prediction_1":"plain","score_1":"plain_gap","slice":"topic","check_answer":"verifier"},"includesText":true,"models":[{"name":"AutoTrust JEV","results":[["not_observable",0.20333416665664145],["not_observable",0.6658959358108224],["supported",0.9205446354382303],["contradicted",0.24135284561325476],["supported",0.2944538492734468],["contradicted",0.3927331740057176],["contradicted",0.862364332586113],["not_observable",0.029493040172378637],["contradicted",0.508755805554377],["not_observable",0.9960963631406939],["not_observable",0.07576281479938918],["supported",0.9665865200700661],["supported",0.7328249430369483],["contradicted",0.815322115015942],["not_observable",0.9813010852582723],["supported",0.9700286276915127],["not_observable",0.8372414822432472],["contradicted",0.5417570300019023],["not_observable",0.02407599953124906],["supported",0.736186444755172],["not_observable",0.7243306102551585],["supported",0.7377379040873043],["contradicted",0.7630378166854821],["not_observable",0.7895209636336522]],"order":[18,7,10,0,3,4,5,8,17,1,20,12,19,21,22,23,13,16,6,2,11,15,14,9],"errors":5,"curve":[{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":0,"errors_in_review":0,"remaining_errors":5},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":1,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":2,"errors_in_review":1,"remaining_errors":4},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":3,"errors_in_review":2,"remaining_errors":3},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":4,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":5,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":6,"errors_in_review":3,"remaining_errors":2},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":7,"errors_in_review":4,"remaining_errors":1},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":8,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":9,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":10,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":11,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":12,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":13,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":14,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":15,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":16,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":17,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":18,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":19,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":20,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":21,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":22,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":23,"errors_in_review":5,"remaining_errors":0},{"review":24,"errors_in_review":5,"remaining_errors":0}]},{"name":"JJM plain","results":[["supported",0.9999999517868299],["contradicted",0.999949293689483],["supported",0.9999999999300052],["contradicted",0.9918595068658652],["supported",0.9999999982682458],["contradicted",0.9999998832168836],["contradicted",0.9885776230468548],["supported",0.9999999297500802],["supported",0.9999954773743357],["not_observable",0.9994773909837383],["contradicted",0.8889014707262503],["supported",0.9999999986513081],["supported",0.9999999999458348],["supported",0.9501510635762733],["not_observable",0.999477551138496],["supported",0.9999999999861509],["not_observable",0.9999999429559348],["supported",0.2834163987200247],["not_observable",0.7944317666276914],["supported",0.9999999296762355],["contradicted",0.999890978341409],["supported",0.9999999997606097],["contradicted",0.8232000557157322],["not_observable",0.9706924936181376]],"order":[17,18,22,10,13,23,6,3,9,14,20,1,8,5,19,7,16,0,4,11,21,2,12,15],"errors":8,"curve":[{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":0,"errors_in_review":0,"remaining_errors":8},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":1,"errors_in_review":1,"remaining_errors":7},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":2,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":3,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":4,"errors_in_review":2,"remaining_errors":6},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":5,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":6,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":7,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":8,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":9,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":10,"errors_in_review":3,"remaining_errors":5},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":11,"errors_in_review":4,"remaining_errors":4},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":12,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":13,"errors_in_review":5,"remaining_errors":3},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":14,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":15,"errors_in_review":6,"remaining_errors":2},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":16,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":17,"errors_in_review":7,"remaining_errors":1},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":18,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":19,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":20,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":21,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":22,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":23,"errors_in_review":8,"remaining_errors":0},{"review":24,"errors_in_review":8,"remaining_errors":0}]}],"rows":[[2,"contradicted","time","log-01 / Batch Seven occurred at 2026-04-01T16:00:00Z. Batch Eight occurred at 2026-04-01T16:00:00Z. Claim: Batch Seven occurred before Batch Eight. Check basis: same instant."],[3,"not_observable","time","log-02 / Pickup occurred before Closing. Intake occurred before Closing. Claim: Pickup occurred after Intake. Check basis: order not established."],[4,"supported","time","log-03 / Sorting occurred after Arrival. Loading occurred after Sorting. Claim: Arrival occurred before Loading. Check basis: order established."],[5,"contradicted","time","log-04 / Dispatch occurred at 2026-04-01T09:00:00+05:00. Filing occurred at 2026-04-01T09:00:00Z. Claim: Filing occurred before Dispatch. Check basis: reverse order."],[6,"supported","time","log-05 / Departure occurred at 2026-04-01T07:00:00-08:00. Arrival occurred at 2026-04-01T12:00:00-05:00. Claim: Departure occurred before Arrival. Check basis: order established."],[7,"not_observable","time","log-06 / Alarm occurred after Opening. Restart occurred after Opening. Claim: Restart occurred before Alarm. Check basis: order not established."],[8,"contradicted","time","log-07 / Lockup occurred after Inspection. Delivery occurred before Inspection. Claim: Delivery occurred after Lockup. Check basis: reverse order."],[9,"not_observable","time","log-08 / Backup occurred before Launch. Reboot occurred after Backup. Launch occurred after Review. Claim: Review occurred before Reboot. Check basis: order not established."],[10,"supported","time","log-09 / Scan occurred at 2026-04-02T00:01:00+02:00. Upload occurred at 2026-04-01T23:05:00Z. Claim: Upload occurred after Scan. Check basis: order established."],[11,"not_observable","time","log-10 / Checkin occurred at 2026-04-01T14:00:00Z. Boarding occurred after Checkin. Claim: Boarding occurred at 2026-04-01T14:15:00Z. Check basis: time not fixed."],[12,"contradicted","time","log-11 / Weighing occurred at 2026-04-01T12:10:00Z. Sealing occurred before Weighing. Claim: Sealing occurred at 2026-04-01T12:11:00Z. Check basis: outside time bounds."],[13,"supported","time","log-12 / Drying occurred before Packing. Packing occurred at 2026-04-01T12:15:00Z. Collection occurred at 2026-04-01T12:16:00Z. Claim: Drying occurred before Collection. Check basis: order established."],[14,"supported","quantity","log-13 / East logged 7 crates. West logged 5 crates. Claim: East and West together logged exactly 12 crates. Check basis: exact amount."],[15,"contradicted","quantity","log-14 / Scale logged 0.300 kg. Claim: Scale logged more than 0.30 kg. Check basis: exact amount."],[16,"not_observable","quantity","log-15 / Van logged at least 14 boxes. Van logged at most 17 boxes. Claim: Van logged exactly 16 boxes. Check basis: interval."],[17,"supported","quantity","log-16 / Tank logged 0.10 L. Drum logged 0.20 L. Claim: Tank and Drum together logged exactly 0.30 L. Check basis: exact amount."],[18,"not_observable","quantity","log-17 / Depot logged 22 boxes. Claim: Depot logged at least 22 kg. Check basis: different units."],[19,"contradicted","quantity","log-18 / Dock logged 12 crates. Wharf logged 3 crates. Claim: Dock and Wharf together logged exactly 12 crates. Check basis: exact amount."],[20,"contradicted","quantity","log-19 / Press logged at most 9 sheets. Printer logged at most 10 sheets. Claim: Press and Printer together logged at least 20 sheets. Check basis: interval."],[21,"supported","quantity","log-20 / North logged at least 7 trips. South logged at least 5 trips. Claim: North and South together logged at least 12 trips. Check basis: interval."],[22,"not_observable","quantity","log-21 / Studio logged at most 20 frames. Claim: Studio logged less than 20 frames. Check basis: interval."],[23,"supported","quantity","log-22 / Freezer logged -2.5 C. Claim: Freezer logged at most -2.5 C. Check basis: exact amount."],[24,"contradicted","quantity","log-23 / Gauge logged 19.999 mm. Claim: Gauge logged at least 20 mm. Check basis: exact amount."],[25,"not_observable","quantity","log-24 / Hall logged 8 seats. Balcony logged at least 2 seats. Claim: Hall and Balcony together logged exactly 10 seats. Check basis: interval."]]}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('data').textContent);
+const {models,rows}=data, n=rows.length;
+const num=x=>x.toLocaleString('en-US',{maximumFractionDigits:1});
+const pct=x=>num(x*100)+'%';
+const add=(parent,tag,text,cls)=>{
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  if(cls)node.className=cls;
+  parent.append(node);
+  return node;
+};
+const set=(id,text)=>{$(id).textContent=text;};
+const pick=[0,1],perPage=6;
+const ranks=models.map(m=>{
+  const rank=[];
+  m.order.forEach((i,k)=>{rank[i]=k+1;});
+  return rank;
+});
+const displayScore=x=>x<1 && x>.9999?'>0.9999':x>0 && x<.0001?'<0.0001':x.toFixed(4);
+let pair,buckets,queues,visible,page=0,groups;
+const idx=rows.map((r,i)=>i);
+const bad=(j,i)=>pair[j].results[i][0]!==rows[i][1];
+const different=i=>pair[0].results[i][0]!==pair[1].results[i][0];
+const budget=()=>Number($('budget').value);
+const fold=(indices,fn)=>indices.reduce((s,i)=>s+Number(fn(i)),0);
+const point=j=>pair[j].curve[budget()];
+function count(indices) {
+  const both=fold(indices,i=>!bad(0,i)&&!bad(1,i));
+  const onlyA=fold(indices,i=>!bad(0,i)&&bad(1,i));
+  const onlyB=fold(indices,i=>bad(0,i)&&!bad(1,i));
+  return {cases:indices.length,bothCorrect:both,onlyA,onlyB,bothWrong:indices.length-both-onlyA-onlyB,
+          disagree:fold(indices,different),sameError:fold(indices,i=>bad(0,i)&&!different(i)),errorsA:fold(indices,i=>bad(0,i)),errorsB:fold(indices,i=>bad(1,i))};
+}
+function download(file,text,type){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([text],{type}));
+  link.download=file;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+}
+function updatePair() {
+  pair=pick.map(i=>models[i]);
+  const [a,b]=pair;
+  buckets=count(idx);
+  const diff=Math.abs(a.errors-b.errors);
+  set('headline',diff ? (a.errors<b.errors?a.name:b.name)+' got '+num(diff)+' more '+(diff===1?'case':'cases')+' right.' :
+    'Both models got '+num(n-a.errors)+' right.');
+  set('lede',num(buckets.disagree)+' disagreements across '+num(n)+' cases. They gave the same wrong answer on '+num(buckets.sameError)+(buckets.sameError===1?' case.':' cases.'));
+  $('legend').replaceChildren();
+  pair.forEach((m,j)=>{
+    const select=$('model'+j);
+    select.value=String(pick[j]);
+    set('acc'+j,pct(1-m.errors/n));
+    set('count'+j,num(n-m.errors)+' of '+num(n)+' correct');
+    set('wrong'+j,num(m.errors)+(m.errors===1?' error':' errors')+' before review');
+    $('bar'+j).style.width=(100-100*m.errors/n)+'%';
+    add($('legend'),'span','AB'[j]+' · '+m.name,'key c'+j);
+  });
+  $('splits').replaceChildren();
+  for(const [k,label,cls] of [['bothCorrect','Both right',''],['onlyA','Only A right','c0'],['onlyB','Only B right','c1'],['bothWrong','Both wrong','']]){
+    const button=add($('splits'),'button',undefined,cls);
+    add(button,'b',num(buckets[k]));
+    button.append(label+' ›');
+    button.onclick=()=>inspect(k,'all');
+  }
+  groupTable();
+  updatePolicy();
+  updateBudget(budget());
+}
+function updateBudget(value){
+  $('budget').value=value;
+  const p=budget(), cap=Math.floor(n*p/100);
+  set('percent',p+'%');
+  $('budget').style.setProperty('--fill',p+'%');
+  $('budget').setAttribute('aria-valuetext',p+' percent, up to '+num(cap)+' cases per model');
+  set('capacity','Up to '+num(cap)+' per model');
+  for(const b of $('presets').children)b.setAttribute('aria-pressed',String(parseInt(b.textContent)===p));
+  $('impact').replaceChildren();
+  queues=pair.map((m,j)=>{
+    const t=point(j), tr=add($('impact'),'tr',undefined,'c'+j);
+    add(add(tr,'td'),'span','AB'[j],'letter');
+    [t.review,t.errors_in_review,t.remaining_errors].forEach(v=>add(tr,'td',num(v)));
+    return new Set(m.order.slice(0,t.review));
+  });
+  const common=fold(idx,i=>queues[0].has(i)&&queues[1].has(i));
+  set('overlap',common===0?'No cases in both review queues.':num(common)+(common===1?' case is':' cases are')+' in both review queues.');
+  set('tie',queues.some(q=>q.size<cap)?'Tied scores stay together. A queue may leave review slots unused.':
+    'Each model sends its lowest scores to review. No corrections are assumed.');
+  draw();
+  updateCost();
+  listCases(0);
+}
+function updateCost(){
+  const costs=[$('reviewCost').valueAsNumber,$('errorCost').valueAsNumber];
+  const values=pair.map((m,j)=>point(j).review*costs[0]+point(j).remaining_errors*costs[1]);
+  set('estimate',costs.every(v=>Number.isFinite(v)&&v>=0)&&values.every(Number.isFinite)?
+    values.map((v,j)=>'AB'[j]+' · '+v.toLocaleString('en-US',{maximumFractionDigits:2})).join('    /    ')+' cost units':
+    'Enter two nonnegative amounts.');
+}
+const plot=$('plot'),left=34,right=17;
+function draw(){
+  const width=plot.clientWidth,height=plot.clientHeight;
+  if(width<120)return;
+  const max=Math.max(...pair.map(m=>m.errors),1);
+  const X=i=>left+(width-left-right)*i/100,Y=v=>height-26-(height-42)*v/max;
+  const put=(tag,attrs,txt)=>{
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+    if(txt!==undefined)node.textContent=txt;
+    plot.append(node);
+  };
+  const line=(x1,y1,x2,y2,stroke)=>put('line',{x1,y1,x2,y2,stroke});
+  const label=(x,y,txt,align)=>put('text',{x,y,'text-anchor':align,'font-size':11,fill:'#636861'},txt);
+  plot.replaceChildren();
+  plot.setAttribute('viewBox','0 0 '+width+' '+height);
+  plot.setAttribute('aria-label',pair.map((m,j)=>m.name+' leaves '+point(j).remaining_errors+' errors outside review').join('. '));
+  for(const i of [0,25,50,75,100]) label(X(i),height-6,i+'%','middle');
+  for(const v of new Set([0,.25,.5,.75,1].map(k=>Math.round(k*max)))){
+    line(left,Y(v),X(100),Y(v),'#e0e2dc');
+    label(left-7,Y(v)+4,num(v),'end');
+  }
+  line(X(budget()),Y(max),X(budget()),Y(0),'#91958c');
+  pair.forEach((m,j)=>{
+    const col=j?'#994323':'#096956';
+    put('path',{d:m.curve.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.remaining_errors)).join(' '),
+      'stroke-width':3,stroke:col,fill:'none','stroke-dasharray':j?'6 4':'none','stroke-linejoin':'round'});
+    put('circle',{cx:X(budget()),cy:Y(point(j).remaining_errors),r:j?4:7,fill:col,stroke:'white','stroke-width':1.5});
+  });
+}
+function groupTable(){
+  const field=Number($('dimension').value), map=new Map();
+  idx.forEach(i=>{
+    const key=rows[i][field];
+    if(!map.has(key))map.set(key,[]);
+    map.get(key).push(i);
+  });
+  groups=Array.from(map,([name,items])=>({name,...count(items)})).sort((a,b)=>b.disagree-a.disagree||b.cases-a.cases);
+  const active=$('group').value==='all'?null:$('group').selectedOptions[0]?.textContent;
+  $('group').replaceChildren(new Option('All groups','all'));
+  $('groups').replaceChildren();
+  const table=add($('groups'),'table'), heading=add(add(table,'thead'),'tr');
+  for(const col of [field===1?'Category':'Group','Cases','A errors','B errors','Disagree']) add(heading,'th',col).scope='col';
+  const body=add(table,'tbody');
+  groups.forEach((g,k)=>{
+    $('group').add(new Option(g.name,k));
+    if(active===g.name)$('group').value=String(k);
+    const tr=add(body,'tr');
+    const button=add(add(tr,'td'),'button',g.name,'link');
+    button.onclick=()=>inspect('all',String(k));
+    add(tr,'td',num(g.cases));
+    add(tr,'td',num(g.errorsA),'c0');
+    add(tr,'td',num(g.errorsB),'c1');
+    add(tr,'td',num(g.disagree));
+  });
+}
+function inspect(filter,group){
+  $('group').value=group;
+  $('filter').value=filter;
+  listCases(0);
+  $('caseTitle').focus({preventScroll:true});
+  $('cases').scrollIntoView();
+}
+const hold=i=>($('checkPeer').checked && different(i)) ||
+  ($('checkRule').checked && pair[0].results[i][0]!==data.checks[i]);
+const caught=i=>hold(i)&&bad(0,i);
+const extra=i=>hold(i)&&!bad(0,i);
+const escaped=i=>!hold(i)&&bad(0,i);
+let experiment;
+function updatePolicy(){
+  if(!data.checks)return;
+  const held=fold(idx,hold), errorsCaught=fold(idx,caught);
+  experiment={requireB:$('checkPeer').checked,requireVerifier:$('checkRule').checked,
+    held,errorsCaught,correctHeld:held-errorsCaught,errorsPassed:pair[0].errors-errorsCaught};
+  set('heldCount',num(held)+' / '+num(n));
+  set('caughtCount',num(errorsCaught)+' / '+num(pair[0].errors));
+  set('extraCount',num(experiment.correctHeld));
+  set('escapedCount',num(experiment.errorsPassed));
+  set('explainPolicy',pair[0].name+' would pass '+num(n-held)+' of '+num(n)+
+    ' decisions. This simulation compares saved answers only. The review budget below is a separate experiment.');
+}
+const filters={
+  ...(data.checks?{held:['Held for review',hold],caught:['Errors caught',caught],
+    extra:['Correct but held',extra],escaped:['Errors passed',escaped]}:{}),
+  disagree:['Disagreements',different],
+  onlyA:['Only A right',i=>!bad(0,i)&&bad(1,i)],
+  onlyB:['Only B right',i=>bad(0,i)&&!bad(1,i)],
+  sameError:['Same wrong answer',i=>!different(i)&&bad(0,i)],
+  bothWrong:['Both wrong',i=>bad(0,i)&&bad(1,i)],
+  bothCorrect:['Both right',i=>!bad(0,i)&&!bad(1,i)],
+  missedA:['A missed errors',i=>bad(0,i)&&!queues[0].has(i)],
+  missedB:['B missed errors',i=>bad(1,i)&&!queues[1].has(i)],
+  queueA:['A review queue',i=>queues[0].has(i)],
+  queueB:['B review queue',i=>queues[1].has(i)],
+  all:['All cases',()=>true]
+};
+function listCases(next){
+  const k=$('filter').value, g=$('group').value;
+  const order=k==='queueA'?pair[0].order:k==='queueB'?pair[1].order:idx;
+  const subset=order.filter(i=>g==='all'||rows[i][Number($('dimension').value)]===groups[Number(g)].name);
+  for(const option of $('filter').options){
+    const [label,fn]=filters[option.value];
+    option.textContent=label+' · '+num(fold(subset,fn));
+  }
+  visible=subset.filter(filters[k][1]);
+  page=Math.max(0,Math.min(next,Math.ceil(visible.length/perPage)-1));
+  const start=page*perPage, end=Math.min(visible.length,start+perPage);
+  $('records').replaceChildren();
+  if(!visible.length)add($('records'),'p','No cases match these filters. Choose All cases to see the full set.','empty');
+  visible.slice(start,end).forEach(i=>{
+    const [line,label,segment,text]=rows[i];
+    const item=add($('records'),'article',undefined,'record');
+    const meta=add(item,'div',undefined,'meta');
+    add(meta,'span','Case '+(i+1)+' · CSV line '+line);
+    if(segment)add(meta,'span',segment);
+    add(meta,'b','Known answer · '+label);
+    if(data.checks)add(meta,'span','Verifier · '+data.checks[i]+' / A would '+(hold(i)?'hold':'pass'));
+    if(data.includesText)add(item,'p',text,'text');
+    const choices=add(item,'div',undefined,'choices');
+    pair.forEach((m,j)=>{
+      const [guess,gap]=m.results[i];
+      const box=add(choices,'div',undefined,'c'+j);
+      add(box,'b','AB'[j]+' · '+m.name);
+      add(box,'div',guess+' · '+(bad(j,i)?'Wrong':'Correct'));
+      const note=add(box,'span','Score '+displayScore(gap)+' · Rank '+num(ranks[pick[j]][i])+' of '+num(n)+' · '+(queues[j].has(i)?'In review':'Outside review'));
+      note.title='Full score '+gap;
+    });
+  });
+  $('prev').disabled=page===0;
+  $('next').disabled=end===visible.length;
+  $('exportLines').disabled=!visible.length;
+  set('showing',visible.length?num(start+1)+'–'+num(end)+' of '+num(visible.length):'0 cases');
+}
+
+document.title=(data.title?data.title+' · ':'')+'Model comparison · JJM';
+document.querySelector('.identity span').textContent='Model comparison';
+set('subtitle',(data.title?data.title+' / ':'')+num(n)+' matched cases · '+models.length+' models');
+set('version',data.engine);
+set('hint','Rank 1 goes to review first. Filtering the list keeps both full queues intact.');
+set('privacy',(data.includesText?'This file contains the original messages. ':'Original messages are omitted. ')+'The filtered CSV contains only line numbers from the source file.');
+if(data.checks){
+  $('policy').hidden=false;
+  $('checkPeer').onchange=$('checkRule').onchange=()=>{updatePolicy();listCases(0);};
+  for(const key of ['held','caught','extra','escaped']){
+    $(key+'Rows').onclick=()=>inspect(key,'all');
+  }
+}
+for(const [k,[label]] of Object.entries(filters))$('filter').add(new Option(label,k));
+if(data.columns.slice){
+  $('dimension').add(new Option('By '+data.columns.slice,2));
+  $('dimension').value='2';
+}
+$('dimension').onchange=()=>{$('group').selectedIndex=0;groupTable();listCases(0);};
+for(let j=0;j<2;j++){
+  const select=$('model'+j);
+  models.forEach((m,i)=>select.add(new Option(m.name,i)));
+  select.onchange=()=>{
+    const selected=Number(select.value);
+    if(selected===pick[1-j])pick[1-j]=pick[j];
+    pick[j]=selected;
+    updatePair();
+  };
+}
+$('filter').onchange=$('group').onchange=()=>listCases(0);
+$('clear').onclick=()=>{$('filter').value='all';$('group').value='all';listCases(0);};
+$('next').onclick=()=>listCases(page+1);
+$('prev').onclick=()=>listCases(page-1);
+$('budget').oninput=e=>updateBudget(e.target.value);
+$('reset').onclick=()=>updateBudget(data.budget);
+$('reviewCost').oninput=$('errorCost').oninput=updateCost;
+for(const button of $('presets').children)button.onclick=()=>updateBudget(parseInt(button.textContent));
+plot.onclick=e=>updateBudget(Math.round(100*(e.clientX-plot.getBoundingClientRect().left-left)/(plot.clientWidth-left-right)));
+$('print').onclick=()=>window.print();
+$('export').onclick=()=>download('jjm-comparison.json',JSON.stringify({
+  engine:data.engine,budgetPercent:budget(),paired:buckets,experiment,
+  models:pair.map((m,j)=>({name:m.name,errors:m.errors,accuracy:1-m.errors/n,...point(j)})),
+  dimension:$('dimension').value==='1'?'category':'slice',groups
+},null,2),'application/json');
+$('exportLines').onclick=()=>download('jjm-filtered-lines.csv','csv_line\r\n'+visible.map(i=>rows[i][0]).join('\r\n')+'\r\n','text/csv');
+$('budget').value=data.budget;
+updatePair();
+if(!buckets.disagree){$('filter').value=buckets.bothWrong?'bothWrong':'all';listCases(0);}
+for(const event of ['resize','beforeprint','afterprint'])window.addEventListener(event,draw);
+</script>
+</body>
+</html>

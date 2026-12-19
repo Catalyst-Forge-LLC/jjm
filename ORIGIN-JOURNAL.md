@@ -33,3 +33,9 @@ AutoTrust led the trial. The new [paired report](docs/REPORT.md#compare-models) 
 ## December 19, 2026 · Giving the winner a seat at the table
 
 The model that led the first comparison became a [JJM backend](docs/AUTOTRUST.md). In the first live dispatch example it correctly identified the crates and rejected the claim that nineteen met a threshold of twenty. The same snapshot produced a pass for the cargo type and a hold for the threshold. That distinction is the point of JJM. Now what should happen when two models agree on a mistake?
+
+## December 19, 2026 · Two judges missed the same ceiling
+
+A press could produce at most nine sheets, a printer at most ten. Both models said there was too little information to tell whether they reached twenty. The exact counts were missing, but the ceiling was enough. The same thing happened with a question about event order.
+
+On the [24 log cases](docs/LOG-TRIAL.md), checking the bounds and the timeline caught all five primary errors. Adding a second model held five more cases, all correct. The [interactive comparison](site/static/log-checks.html) lets anyone turn each requirement off and see which cases move. The next question is what that kind of precision buys on records supplied by an actual operator, including the records our small grammar cannot read.

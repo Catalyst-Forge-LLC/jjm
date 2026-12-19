@@ -32,6 +32,7 @@ class Row:
     margin: float = 0.0
     series: tuple[tuple[str, float], ...] = ()
     segment: str = ""
+    check_answer: str = ""
 
 
 def _column(names, explicit, choices, option):
@@ -51,7 +52,7 @@ def _columns(header, args):
     for i, (_, prediction, score) in enumerate(args.model or []):
         selected[f"prediction_{i}"] = _column(names, prediction, set(), "model")
         selected[f"score_{i}"] = _column(names, score, set(), "model")
-    for key in ("time", "group", "prediction", "margin", "slice"):
+    for key in ("time", "group", "prediction", "margin", "slice", "check_answer"):
         if getattr(args, key):
             selected[key] = _column(names, getattr(args, key), set(), key)
     if len(set(selected.values())) != len(selected):
@@ -86,12 +87,14 @@ def _read(args):
         names = [m[0].strip().casefold() for m in args.model]
         if len(names) < 2 or len(set(names)) != len(names) or any(not k or len(k) > 80 for k in names):
             raise invalid("Repeat --model for two or more distinct names up to 80 characters each.")
+    elif args.check_answer is not None:
+        raise invalid("--check-answer requires --model.")
     elif args.slice is not None:
         raise invalid("--slice requires --model.")
     if not 0 <= args.review_percent <= 100:
         raise invalid("Use --review-percent from 0 through 100.")
     if any(getattr(args, key) is not None and not getattr(args, key).strip()
-           for key in ("text", "label", "time", "group", "prediction", "margin", "slice")):
+           for key in ("text", "label", "time", "group", "prediction", "margin", "slice", "check_answer")):
         raise invalid("Column names cannot be blank.")
     if (args.prediction is None) != (args.margin is None):
         raise invalid("Supply --prediction and --margin together to audit an existing model.")
@@ -135,6 +138,7 @@ def _read(args):
                     row.series = tuple((values[f"prediction_{i}"], _score(values[f"score_{i}"], line))
                                        for i in range(len(args.model)))
                     row.segment = values.get("slice", "")
+                    row.check_answer = values.get("check_answer", "")
                 rows.append(row)
     except UnicodeError:
         raise invalid("Save the CSV as UTF-8 and try again.") from None
@@ -146,6 +150,7 @@ def _read(args):
         raise invalid("The CSV needs data below the header.")
     labels = {r.actual for r in rows} | {r.predicted for r in rows if r.predicted}
     labels.update(predicted for row in rows for predicted, _ in row.series)
+    labels.update(row.check_answer for row in rows if row.check_answer)
     if args.slice and (len({row.segment for row in rows}) > 100 or any(len(row.segment) > 120 for row in rows)):
         raise invalid("Choose a slice with at most 100 groups and names up to 120 characters.")
     if len(labels) > 26 or max(map(len, labels)) > 120:

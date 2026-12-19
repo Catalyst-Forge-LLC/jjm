@@ -98,6 +98,18 @@ Repeat `--model NAME PREDICTION SCORE` two or more times. Quote names with space
 * The CLI prints aggregate results for all pairs. The browser exports the selected pair and group counts. Neither export includes source text. Model names, labels and groups can still reveal sensitive information.
 * The [90-claim example](PAIRED.md) includes former model outputs, a frozen scoring protocol and known limitations. It tests only this particular exercise.
 
+### Test a second opinion and a verifier
+
+[Open the offline log experiment](../site/static/log-checks.html) after downloading it, or regenerate it from the saved synthetic results.
+
+```sh
+uv run jjm report examples/log-comparison.csv --model "AutoTrust JEV" jev jev_gap --model "JJM plain" plain plain_gap --check-answer verifier --slice topic --title "24 synthetic log claims" --include-text
+```
+
+Model A is the primary. Clear **Require verifier to agree**, then open **Errors passed**. Two mistakes survived model agreement. Enable the verifier again and clear **Require B to agree** to see the review cost of each check individually. Swap the models to change the primary. Export summary records your current settings and counts.
+
+For your own CSV, `--check-answer COLUMN` takes one independently derived verdict per row in the same vocabulary as the predictions. A separate header is required. Never copy the answer key into this column or use a verifier that saw the labels. The simulator holds model A whenever an enabled check gives a different answer. It only uses the known label to count errors. It assumes complete judgments and omits unavailable checks, timeouts and other operational gates. The review budget below it measures a separate, score-ranked queue. HTML embeds the verifier's answers even with message text hidden.
+
 ## Read the report
 
 1. Move the slider or click the chart. JJM rounds the review count down and leaves a tied group outside if the whole group cannot fit. The highlighted percentage is the share of all errors in review. The dashed comparison is the expectation for a random sample of the same actual size.

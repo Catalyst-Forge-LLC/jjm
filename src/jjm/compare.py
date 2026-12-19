@@ -22,6 +22,7 @@ def comparison(args, rows, columns):
         })
     return {
         "engine": ENGINE_VERSION, "title": args.title, "budget": args.review_percent,
+        **({"checks": [row.check_answer for row in rows]} if args.check_answer else {}),
         "columns": columns, "includesText": args.include_text, "models": models,
         "rows": [[r.line, r.actual, r.segment] + ([r.text] if args.include_text else []) for r in rows],
     }
