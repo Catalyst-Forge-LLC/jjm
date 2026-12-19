@@ -1,0 +1,9 @@
+# Paired trial plan · December 18, 2026
+
+Freeze before scoring. Each of 90 original fictional records has one claim. Each of six topics has five supported, five contradicted and five unresolved claims. The cases are shuffled once. A later explicit correction supersedes a draft. A plan alone leaves completion unresolved. If equally credible accounts conflict, distinguish claims about the sources from claims about what actually happened. Missing information is insufficient to infer the opposite.
+
+The primary pair is JJM’s opt-in plain assertion style on Qwen3-4B vs AutoTrust JEV using the same passage, claim, question prefix and three verdict descriptions. Each runtime supplies its own internal framing and readout. The prior default JJM style is a secondary, predefined baseline. All calls are single-shot with no retrieval, fine-tuning, retries based on correctness or manual edits after results. Abort on invalid output. Use one unrelated warm-up per method.
+
+Compare total correct and count exclusive wins on identical cases. Report per-verdict and per-topic results, wrong endorsements of contradicted or unresolved claims, and residual errors under a 10% review budget. Rank each model separately by the gap between its two highest weights, smallest first, leaving exact ties intact. Do not treat weights as calibrated or review as correction. Elapsed calls include host-specific execution paths. Do not interpret these as hardware-controlled speed measurements.
+
+A local Qwen4 drafted 60 cases. The evaluator edited ambiguous records and supplied 30 additional examples and checked the key. A second blind reading by the same drafting model disagreed on cases 18, 48 and 87. We kept all three labels and will disclose a sensitivity check excluding those cases. There is no independent human adjudication.
