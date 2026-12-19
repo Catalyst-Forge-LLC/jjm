@@ -17,3 +17,9 @@ The CPU model got 2,950 of 3,080 tickets right. That left 130 mistakes somewhere
 The first 308 tickets in order of smallest margin held 92 mistakes. In our ten-ticket tutorial the same idea missed the only error. Both observations belong in the story. Developers can now [replay their labels and build a queue](docs/REPLAY.md) before handing real work to a model.
 
 A parallel [assertion trial](docs/ASSERTIONS.md) improved the score by changing the way a claim was presented. A corrected schedule still fooled it completely. The next question is whether a reviewer can reliably spot the confident errors that survive both a good model and a good queue.
+
+## December 18, 2026 · One file makes the experiment portable
+
+The routing study had a convincing result, but repeating it meant understanding a policy template, a profile and several commands. Could someone bring a CSV and see their own difficult decisions before learning any of those things?
+
+The [offline report](docs/REPORT.md) now learns from labeled rows or reads an existing model’s predictions. Replaying saved Banking77 predictions reproduced all 101 budgets. A fictional [bike shop](examples/bike-shop.csv) made the value of inspecting misses visible. At 10% review, seven of the twelve missed errors were booking requests. The interesting next test is whether an actual shop would send those requests to a different person and save time by doing so.

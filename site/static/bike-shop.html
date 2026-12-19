@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Decision report · JJM</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1e2522;--mute:#5c635f;--rule:#deded4;--paper:#f6f5ef;--card:#fffefa;--teal:#086b58;--rust:#b8411a;--mono:ui-monospace,Consolas,monospace;--serif:Georgia,"Times New Roman",serif;--tint:#e6f1ea}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1120px,91%);margin-inline:auto}
+header{border-bottom:1px solid var(--rule);background:var(--card)}
+.mast,.actions,.identity,.local,.between,.section-title,.filters,.legend,.readout,.pagination,footer,.subline{display:flex;align-items:center;gap:14px}
+.mast,.between,.section-title,.filters,.pagination,footer{justify-content:space-between}
+.mast{min-height:76px}
+.identity{font-size:.96rem;font-weight:600;letter-spacing:-.02em}
+.identity svg{width:85px}
+.identity span{border-left:1px solid #c3c5bb;padding-left:16px}
+button,select{font-size:.88rem;line-height:1.2;font-family:inherit;font-weight:600;cursor:pointer;border:1px solid transparent;border-radius:7px;min-height:40px;background:var(--ink);color:white;padding:10px 15px;transition:background .15s}
+button:hover{background:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button svg,.local svg{width:17px;height:17px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.6;vertical-align:middle;margin-right:7px}
+.actions{gap:10px}
+.local{gap:0;color:var(--teal);font-size:.85rem;font-weight:600;margin-right:8px}
+.quiet,select,.presets button{background:var(--card);border-color:#cfd2c9;color:var(--ink)}
+.quiet:hover,select:hover,.presets button:hover,.tabs button:hover{background:#eef1e9}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+a,.link{color:var(--teal);text-underline-offset:4px;font-weight:600}
+.link{padding:0;background:none;border:0;border-radius:1px;min-height:30px;font-size:.88rem}
+.link:hover{background:none;text-decoration:underline}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.035em;line-height:1.13}
+.intro{margin:40px 0 28px}
+.eyebrow,footer,.axis,th{font:600 .74rem/1.45 var(--mono);letter-spacing:.075em;text-transform:uppercase;color:var(--mute)}
+.eyebrow{color:var(--teal)}
+.sep{margin-inline:12px;color:#a3aaa1}
+h1{font-size:clamp(2.15rem,4.2vw,3.65rem);margin:12px 0 11px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--teal)}
+h2{font-size:2.05rem}
+.subline,.section-title p,.note,#risk,.notice,#explanation{color:var(--mute);font-size:.94rem}
+.subline a{font-size:.86rem}
+.card{border:1px solid #dadbd1;background:var(--card);border-radius:16px;box-shadow:0 3px 10px #29332204,0 1px 2px #29332206}
+.instrument{display:grid;grid-template-columns:minmax(330px,38%) 1fr;overflow:hidden}
+.settings,.graph{padding:clamp(22px,3vw,36px)}
+.settings{background:linear-gradient(142deg,#fbfcf7,#f0f4eb);border-right:1px solid var(--rule)}
+.title{font:650 1.1rem/1.4 "Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.readout{margin:14px 0 6px;align-items:baseline;gap:12px;flex-wrap:wrap}
+output{font:500 3.75rem/1 var(--serif);letter-spacing:-.055em;color:var(--teal)}
+#volume{font-size:.9rem;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer;height:34px;margin:0 0 6px;background:transparent;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:30px;background:linear-gradient(to right,var(--teal) var(--fill),#d7dfd4 var(--fill))}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--teal);border:3px solid white;width:22px;height:22px;box-shadow:0 0 0 1px #327d69,0 3px 6px #0002;border-radius:50%;margin-top:-8px}
+input[type=range]::-moz-range-track{height:6px;background:#d7dfd4}
+input[type=range]::-moz-range-progress{background:var(--teal);height:6px}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.presets button{font-size:.84rem;padding:7px 1px;min-height:35px}
+.presets button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d3dbd0;margin:25px 0 16px;padding-top:19px}
+.stats>div+div{border-left:1px solid #d3dbd0;padding-left:20px}
+.stats b{display:block;font:500 2.4rem/1.1 var(--serif);letter-spacing:-.04em;color:var(--teal)}
+.stats span{font-size:.85rem;color:var(--mute)}
+#missed{color:var(--rust)}
+#comparison{font-size:.94rem}
+#ties{margin-top:10px}
+.graph{min-width:0;display:flex;flex-direction:column}
+.legend{font-size:.82rem;font-weight:500;color:var(--mute);gap:16px}
+.key::before{display:inline-block;vertical-align:middle;content:"";margin-right:7px;width:17px;border-top:3px solid var(--teal)}
+.random::before{border-top:2px dashed #8c9089}
+.in::before,.out::before{border:0;background:var(--teal);height:10px;width:10px;border-radius:3px}
+.out::before{background:var(--rust)}
+#plot{width:100%;height:238px;display:block;margin-top:12px;cursor:crosshair;touch-action:pan-y;overflow:visible}
+.axis{text-align:center;font-size:.68rem;font-weight:500}
+#risk{margin-top:auto;text-align:center;padding:17px 0 0;font-size:.89rem}
+#risk b{color:var(--ink)}
+.notice{border-left:3px solid #b76327;padding:12px 18px;background:#fff4df;margin-top:18px;color:#634021}
+.section-title{align-items:flex-end;margin:38px 0 16px}
+.section-title p{margin-top:6px}
+.tablebox{overflow:hidden}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{padding:14px 20px;border-bottom:1px solid #e5e6de;text-align:right}
+th{font-size:.71rem;background:#fafaf6}
+th:first-child,td:first-child{text-align:left;width:23%}
+.teams .bars{width:26%}
+td{font-size:.94rem;overflow-wrap:anywhere}
+.teams tr:last-child td{border:none}
+.teams .link{font-size:.95rem;text-align:left;overflow-wrap:anywhere}
+.teams tbody tr:hover,.teams tr.selected{background:#f3f6ef}
+.track{display:flex;gap:0;width:100%;background:#eeefe9;border-radius:4px;overflow:hidden;height:13px}
+.track span{background:var(--teal)}
+.track span+span{background:var(--rust)}
+.filters{margin:10px 0 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{color:var(--mute);background:none;padding-inline:12px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:white}
+select{max-width:48%;text-overflow:ellipsis}
+#decisions table th,#decisions table td{text-align:left}
+#decisions table th:first-child{width:13%}
+#decisions table th:last-child{width:18%;text-align:right}
+#decisions td:last-child{text-align:right}
+#decisions td{vertical-align:top}
+#decisions tr.with-text td{border-bottom:none;padding-bottom:4px}
+#decisions td.message{color:var(--mute);font-size:.92rem;text-align:left;padding-top:2px;white-space:pre-wrap}
+#decisions .empty{padding:28px;text-align:center;color:var(--mute)}
+.badge{font-size:.8rem;font-weight:600;color:#315849;background:var(--tint);padding:4px 9px;border-radius:20px;display:inline-block}
+.badge.error{color:#90330d;background:#fae8df}
+.pagination{padding:14px 20px;color:var(--mute);font-size:.87rem}
+.pagination button{margin-left:6px;min-height:34px;padding:7px 12px}
+.note{font-size:.84rem;margin-top:12px}
+details{margin:30px auto 0;padding:18px 24px;scroll-margin-top:12px}
+summary{font-weight:600;cursor:pointer}
+summary span{float:right;font-weight:400;color:var(--mute);font-size:.91rem}
+#explanation{max-width:82ch;overflow-wrap:anywhere}
+#explanation p{margin-top:13px}
+footer{font-size:.68rem;letter-spacing:.04em;font-weight:400;margin:28px 0 42px}
+#cases{scroll-margin-top:22px}
+@media(max-width:870px){
+.instrument{grid-template-columns:1fr}
+.settings{border:0;border-bottom:1px solid var(--rule)}
+.stats{margin-top:16px;padding-top:14px}
+.teams .bars,.teams td:last-child{display:none}
+th,td{padding:12px}
+#decisions table th:last-child{width:22%}
+}
+@media(max-width:620px){
+.wrap{width:92%}.mast{min-height:62px}.identity svg{width:64px}.identity span,.local,#print,.sep{display:none}
+.eyebrow span:first-child{display:block}
+.intro{margin:24px 0 20px}
+h1{font-size:2.05rem;line-height:1.12}
+h2{font-size:1.78rem}
+.subline,.section-title,.filters,footer{align-items:flex-start;flex-direction:column;gap:8px}
+.subline,.section-title p{font-size:.9rem}
+.settings,.graph{padding:18px}
+.readout{margin-top:8px}
+output{font-size:3rem}
+.stats b{font-size:2rem}
+.stats span,.legend{font-size:.78rem}
+.legend{gap:11px}.key::before{width:12px;margin-right:4px}
+.title{font-size:1rem}
+.graph .between{flex-wrap:wrap;gap:6px}
+#plot{height:196px}
+.section-title{margin-top:28px}
+th,td{padding:10px 5px}
+th{font-size:.62rem;letter-spacing:0}
+td,.teams .link{font-size:.82rem}
+.teams th:first-child{width:28%}
+.teams td:first-child,.teams th:first-child{padding-left:10px}
+.teams td:nth-last-child(2),.teams th:nth-last-child(2){padding-right:10px}
+.teams th{overflow-wrap:anywhere}
+select{max-width:100%;width:100%}
+.tabs{flex-wrap:nowrap;gap:3px;width:100%}
+.tabs button{padding:7px 5px;flex-grow:1;font-size:.8rem}
+#decisions thead{display:none}
+#decisions tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 15px;padding:12px 15px;border-bottom:1px solid var(--rule)}
+#decisions tr.with-text{border-bottom:0;padding-bottom:4px}
+#decisions tr td,#decisions tr td:first-child{display:block;width:auto;border:0;padding:0;text-align:left;font-size:.88rem}
+#decisions tr td::before{display:block;content:attr(data-name);color:var(--mute);font-size:.71rem}
+#decisions tr td:first-child{grid-column:1/-1;font-size:.8rem;color:var(--mute)}
+#decisions tr td:first-child::before{display:inline;margin-right:6px}
+#decisions tr:has(.message){padding-top:0}
+#decisions tr td.message{font-size:.86rem}
+.pagination{padding:10px;gap:4px;font-size:.8rem}
+.pagination button{padding:6px 9px;font-size:.78rem;margin-left:3px}
+details{padding:14px}
+summary span{display:none}
+}
+@media print{
+body{background:white}.wrap{width:100%}.actions,.presets,input,.link#reset,.filters,.pagination,#lines,.subline a,#cases{display:none}
+.card{break-inside:avoid}*{print-color-adjust:exact}.instrument{display:block}.settings,.graph{padding:14px}.intro{margin:10px 0}h1{font-size:2rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+.identity span,.eyebrow{overflow-wrap:anywhere}
+.identity{min-width:0}.identity svg{flex:none}
+.actions{flex-shrink:0}
+#target{margin-top:6px;text-align:left}
+#insight{padding:13px 20px;background:#f9f9f3;color:var(--mute);font-size:.91rem;border-top:1px solid #e5e6de;overflow-wrap:anywhere}
+.selectors{display:flex;gap:8px;min-width:0;max-width:50%}
+.selectors select{max-width:100%;min-width:0}
+.selectors #order{flex:none}
+.graph{justify-content:space-between}
+#risk{margin-top:0}
+@media(max-width:800px){
+  .selectors{max-width:100%;width:100%}
+  .filters{flex-direction:column;align-items:flex-start}
+  .selectors select{width:50%}
+}
+@media(max-width:620px){
+  .identity span{display:none}
+  .selectors select{font-size:.82rem;min-width:0;padding:9px 5px;flex:1}
+  .selectors #order{flex:1}
+  #insight{padding:12px}
+  .graph .between{align-items:flex-start;flex-direction:column}
+  #population{display:block}
+}
+@media print{#target{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap mast"><div class="identity"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 254 100" fill="#1a1916" role="img" aria-label="JJM">
+  <title>JJM</title>
+  <defs>
+    <clipPath id="m-clip">
+      <rect width="90" height="100"/>
+    </clipPath>
+  </defs>
+  <g id="j">
+    <rect x="20" y="0" width="34" height="14"/>
+    <rect x="36" y="21" width="18" height="79"/>
+    <rect y="82" width="54" height="18"/>
+  </g>
+  <use href="#j" x="80"/>
+  <g transform="translate(164)" clip-path="url(#m-clip)">
+    <rect width="18" height="100"/>
+    <rect x="72" width="18" height="100"/>
+    <path d="M4 -16 L45 70 L86 -16" fill="none" stroke="#1a1916" stroke-width="18" stroke-linejoin="miter" stroke-miterlimit="8"/>
+  </g>
+</svg><span>Decision report</span></div>
+<div class="actions"><span class="local"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 018 0v3M10 12v3"/></svg>Offline</span>
+<button class="quiet" id="print">Print</button>
+<button id="export"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Export summary</button></div></div></header>
+<main class="wrap">
+<noscript>This local report needs JavaScript enabled to display the results.</noscript>
+<div class="intro">
+<div class="eyebrow"><span id="method"></span><span class="sep">/</span><span id="population"></span></div>
+<h1 id="headline" aria-live="polite"></h1>
+<div class="subline"><span id="summary"></span><a href="#methodology" id="inspect">How we tested</a></div>
+</div>
+<section class="instrument card" aria-label="Review budget experiment">
+<div class="settings">
+<div class="between"><label for="budget" class="title">Review budget</label><button class="link" id="reset">Reset</button></div>
+<div class="readout"><output id="percent" for="budget"></output><span id="volume"></span></div>
+<input type="range" min="0" max="100" step="1" id="budget" aria-describedby="volume">
+<div id="presets" class="presets"><button>5%</button><button>10%</button><button>20%</button><button>50%</button><button>100%</button></div>
+<div class="stats">
+<div><b id="caught"></b><span>Errors in review</span></div>
+<div><b id="missed"></b><span>Errors left out</span></div>
+</div>
+<p id="comparison"></p>
+<button id="target" class="link" hidden></button>
+<p class="note" id="ties" hidden></p>
+</div>
+<div class="graph">
+<div class="between"><h2 class="title">Share of errors in review</h2>
+<div class="legend"><span class="key ranked">Ranked</span><span class="key random">Random</span></div></div>
+<svg id="plot" role="img" aria-label="Share of errors surfaced as the review budget increases"></svg>
+<div class="axis">Review budget</div>
+<p id="risk"></p>
+</div>
+</section>
+<div id="warning" class="notice" hidden></div>
+<section class="breakdown" aria-labelledby="section-cats">
+<div class="section-title"><div><h2 id="section-cats">Where errors land</h2>
+<p>Select a known category to inspect its cases.</p></div>
+<div class="legend"><span class="key in">In review</span><span class="key out">Left out</span></div></div>
+<div class="card tablebox">
+<table class="teams"><thead><tr><th>Category</th><th>Cases</th><th>Errors</th><th>In review</th><th>Left out</th><th class="bars">Error count</th></tr></thead><tbody id="categories"></tbody></table>
+<div id="insight" hidden></div>
+</div>
+</section>
+<section id="cases" aria-labelledby="section-cases">
+<div class="section-title"><div><h2 id="section-cases" tabindex="-1">Inspect decisions</h2><p id="sortnote"></p></div>
+<button id="lines" class="quiet"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Full review list · CSV</button>
+</div>
+<div class="filters">
+<div class="tabs" aria-label="Filter cases" role="group"><button id="outside">Missed errors</button><button id="inside">In review</button><button id="all">All cases</button></div>
+<div class="selectors"><select id="category" aria-label="Known category"></select><select id="order" aria-label="Sort cases"><option value="low">Closest first</option><option value="high">Widest gap first</option></select></div>
+</div>
+<div class="card tablebox"><div id="decisions"></div>
+<div class="pagination"><span id="showing" role="status"></span><div><button id="prev" class="quiet">Previous</button><button id="next" class="quiet">Next</button></div></div>
+</div>
+<p id="privacy" class="note"></p>
+</section>
+<details id="methodology" class="card">
+<summary>Data &amp; method <span id="method-label"></span></summary>
+<div id="explanation"></div>
+</details>
+<footer><span id="version"></span><span>Generated locally · No external services</span></footer>
+</main>
+<script type="application/json" id="data">{"engine":"jjm-engine 0.1.0.dev0","title":"Bike shop \u00b7 Fictional data","budget":10,"sourceRows":192,"columns":{"label":"team","text":"message"},"notes":[],"labels":["Bookings","Parts","Returns","Workshop"],"details":{"method":"5-fold stratified test","model":"JJM TF-IDF + logistic regression","sklearn":"1.9.1","settings":{"ngram_range":[1,2],"min_df":1,"max_features":60000,"C":4.0,"max_iter":1000},"training_rows":[153,153,154,154,154],"unique_rows":192,"groups":192},"includesText":true,"curve":[{"budget_percent":0,"review":0,"errors_in_review":0,"random_expected_errors_in_review":0.0,"remaining":192,"remaining_errors":22,"remaining_accuracy":0.8854166666666666},{"budget_percent":1,"review":1,"errors_in_review":1,"random_expected_errors_in_review":0.11458333333333333,"remaining":191,"remaining_errors":21,"remaining_accuracy":0.8900523560209423},{"budget_percent":2,"review":3,"errors_in_review":3,"random_expected_errors_in_review":0.34375,"remaining":189,"remaining_errors":19,"remaining_accuracy":0.8994708994708995},{"budget_percent":3,"review":5,"errors_in_review":3,"random_expected_errors_in_review":0.5729166666666666,"remaining":187,"remaining_errors":19,"remaining_accuracy":0.8983957219251337},{"budget_percent":4,"review":7,"errors_in_review":3,"random_expected_errors_in_review":0.8020833333333334,"remaining":185,"remaining_errors":19,"remaining_accuracy":0.8972972972972972},{"budget_percent":5,"review":9,"errors_in_review":5,"random_expected_errors_in_review":1.03125,"remaining":183,"remaining_errors":17,"remaining_accuracy":0.907103825136612},{"budget_percent":6,"review":11,"errors_in_review":7,"random_expected_errors_in_review":1.2604166666666667,"remaining":181,"remaining_errors":15,"remaining_accuracy":0.9171270718232044},{"budget_percent":7,"review":13,"errors_in_review":8,"random_expected_errors_in_review":1.4895833333333333,"remaining":179,"remaining_errors":14,"remaining_accuracy":0.9217877094972067},{"budget_percent":8,"review":15,"errors_in_review":9,"random_expected_errors_in_review":1.71875,"remaining":177,"remaining_errors":13,"remaining_accuracy":0.9265536723163842},{"budget_percent":9,"review":17,"errors_in_review":9,"random_expected_errors_in_review":1.9479166666666667,"remaining":175,"remaining_errors":13,"remaining_accuracy":0.9257142857142857},{"budget_percent":10,"review":19,"errors_in_review":10,"random_expected_errors_in_review":2.1770833333333335,"remaining":173,"remaining_errors":12,"remaining_accuracy":0.930635838150289},{"budget_percent":11,"review":21,"errors_in_review":10,"random_expected_errors_in_review":2.40625,"remaining":171,"remaining_errors":12,"remaining_accuracy":0.9298245614035088},{"budget_percent":12,"review":23,"errors_in_review":10,"random_expected_errors_in_review":2.6354166666666665,"remaining":169,"remaining_errors":12,"remaining_accuracy":0.9289940828402367},{"budget_percent":13,"review":24,"errors_in_review":10,"random_expected_errors_in_review":2.75,"remaining":168,"remaining_errors":12,"remaining_accuracy":0.9285714285714286},{"budget_percent":14,"review":26,"errors_in_review":10,"random_expected_errors_in_review":2.9791666666666665,"remaining":166,"remaining_errors":12,"remaining_accuracy":0.927710843373494},{"budget_percent":15,"review":28,"errors_in_review":10,"random_expected_errors_in_review":3.2083333333333335,"remaining":164,"remaining_errors":12,"remaining_accuracy":0.926829268292683},{"budget_percent":16,"review":30,"errors_in_review":11,"random_expected_errors_in_review":3.4375,"remaining":162,"remaining_errors":11,"remaining_accuracy":0.9320987654320988},{"budget_percent":17,"review":32,"errors_in_review":11,"random_expected_errors_in_review":3.6666666666666665,"remaining":160,"remaining_errors":11,"remaining_accuracy":0.93125},{"budget_percent":18,"review":34,"errors_in_review":12,"random_expected_errors_in_review":3.8958333333333335,"remaining":158,"remaining_errors":10,"remaining_accuracy":0.9367088607594937},{"budget_percent":19,"review":36,"errors_in_review":12,"random_expected_errors_in_review":4.125,"remaining":156,"remaining_errors":10,"remaining_accuracy":0.9358974358974359},{"budget_percent":20,"review":38,"errors_in_review":13,"random_expected_errors_in_review":4.354166666666667,"remaining":154,"remaining_errors":9,"remaining_accuracy":0.9415584415584416},{"budget_percent":21,"review":40,"errors_in_review":13,"random_expected_errors_in_review":4.583333333333333,"remaining":152,"remaining_errors":9,"remaining_accuracy":0.9407894736842105},{"budget_percent":22,"review":42,"errors_in_review":13,"random_expected_errors_in_review":4.8125,"remaining":150,"remaining_errors":9,"remaining_accuracy":0.94},{"budget_percent":23,"review":44,"errors_in_review":15,"random_expected_errors_in_review":5.041666666666667,"remaining":148,"remaining_errors":7,"remaining_accuracy":0.9527027027027027},{"budget_percent":24,"review":46,"errors_in_review":15,"random_expected_errors_in_review":5.270833333333333,"remaining":146,"remaining_errors":7,"remaining_accuracy":0.952054794520548},{"budget_percent":25,"review":48,"errors_in_review":15,"random_expected_errors_in_review":5.5,"remaining":144,"remaining_errors":7,"remaining_accuracy":0.9513888888888888},{"budget_percent":26,"review":49,"errors_in_review":15,"random_expected_errors_in_review":5.614583333333333,"remaining":143,"remaining_errors":7,"remaining_accuracy":0.951048951048951},{"budget_percent":27,"review":51,"errors_in_review":16,"random_expected_errors_in_review":5.84375,"remaining":141,"remaining_errors":6,"remaining_accuracy":0.9574468085106383},{"budget_percent":28,"review":53,"errors_in_review":16,"random_expected_errors_in_review":6.072916666666667,"remaining":139,"remaining_errors":6,"remaining_accuracy":0.9568345323741008},{"budget_percent":29,"review":55,"errors_in_review":16,"random_expected_errors_in_review":6.302083333333333,"remaining":137,"remaining_errors":6,"remaining_accuracy":0.9562043795620438},{"budget_percent":30,"review":57,"errors_in_review":16,"random_expected_errors_in_review":6.53125,"remaining":135,"remaining_errors":6,"remaining_accuracy":0.9555555555555556},{"budget_percent":31,"review":59,"errors_in_review":17,"random_expected_errors_in_review":6.760416666666667,"remaining":133,"remaining_errors":5,"remaining_accuracy":0.9624060150375939},{"budget_percent":32,"review":61,"errors_in_review":17,"random_expected_errors_in_review":6.989583333333333,"remaining":131,"remaining_errors":5,"remaining_accuracy":0.9618320610687023},{"budget_percent":33,"review":63,"errors_in_review":17,"random_expected_errors_in_review":7.21875,"remaining":129,"remaining_errors":5,"remaining_accuracy":0.9612403100775194},{"budget_percent":34,"review":65,"errors_in_review":17,"random_expected_errors_in_review":7.447916666666667,"remaining":127,"remaining_errors":5,"remaining_accuracy":0.9606299212598425},{"budget_percent":35,"review":67,"errors_in_review":17,"random_expected_errors_in_review":7.677083333333333,"remaining":125,"remaining_errors":5,"remaining_accuracy":0.96},{"budget_percent":36,"review":69,"errors_in_review":17,"random_expected_errors_in_review":7.90625,"remaining":123,"remaining_errors":5,"remaining_accuracy":0.959349593495935},{"budget_percent":37,"review":71,"errors_in_review":17,"random_expected_errors_in_review":8.135416666666666,"remaining":121,"remaining_errors":5,"remaining_accuracy":0.9586776859504132},{"budget_percent":38,"review":72,"errors_in_review":18,"random_expected_errors_in_review":8.25,"remaining":120,"remaining_errors":4,"remaining_accuracy":0.9666666666666667},{"budget_percent":39,"review":74,"errors_in_review":18,"random_expected_errors_in_review":8.479166666666666,"remaining":118,"remaining_errors":4,"remaining_accuracy":0.9661016949152542},{"budget_percent":40,"review":76,"errors_in_review":18,"random_expected_errors_in_review":8.708333333333334,"remaining":116,"remaining_errors":4,"remaining_accuracy":0.9655172413793104},{"budget_percent":41,"review":78,"errors_in_review":18,"random_expected_errors_in_review":8.9375,"remaining":114,"remaining_errors":4,"remaining_accuracy":0.9649122807017544},{"budget_percent":42,"review":80,"errors_in_review":18,"random_expected_errors_in_review":9.166666666666666,"remaining":112,"remaining_errors":4,"remaining_accuracy":0.9642857142857143},{"budget_percent":43,"review":82,"errors_in_review":18,"random_expected_errors_in_review":9.395833333333334,"remaining":110,"remaining_errors":4,"remaining_accuracy":0.9636363636363636},{"budget_percent":44,"review":84,"errors_in_review":19,"random_expected_errors_in_review":9.625,"remaining":108,"remaining_errors":3,"remaining_accuracy":0.9722222222222222},{"budget_percent":45,"review":86,"errors_in_review":19,"random_expected_errors_in_review":9.854166666666666,"remaining":106,"remaining_errors":3,"remaining_accuracy":0.9716981132075472},{"budget_percent":46,"review":88,"errors_in_review":19,"random_expected_errors_in_review":10.083333333333334,"remaining":104,"remaining_errors":3,"remaining_accuracy":0.9711538461538461},{"budget_percent":47,"review":90,"errors_in_review":19,"random_expected_errors_in_review":10.3125,"remaining":102,"remaining_errors":3,"remaining_accuracy":0.9705882352941176},{"budget_percent":48,"review":92,"errors_in_review":19,"random_expected_errors_in_review":10.541666666666666,"remaining":100,"remaining_errors":3,"remaining_accuracy":0.97},{"budget_percent":49,"review":94,"errors_in_review":19,"random_expected_errors_in_review":10.770833333333334,"remaining":98,"remaining_errors":3,"remaining_accuracy":0.9693877551020408},{"budget_percent":50,"review":96,"errors_in_review":19,"random_expected_errors_in_review":11.0,"remaining":96,"remaining_errors":3,"remaining_accuracy":0.96875},{"budget_percent":51,"review":97,"errors_in_review":19,"random_expected_errors_in_review":11.114583333333334,"remaining":95,"remaining_errors":3,"remaining_accuracy":0.968421052631579},{"budget_percent":52,"review":99,"errors_in_review":20,"random_expected_errors_in_review":11.34375,"remaining":93,"remaining_errors":2,"remaining_accuracy":0.978494623655914},{"budget_percent":53,"review":101,"errors_in_review":20,"random_expected_errors_in_review":11.572916666666666,"remaining":91,"remaining_errors":2,"remaining_accuracy":0.978021978021978},{"budget_percent":54,"review":103,"errors_in_review":20,"random_expected_errors_in_review":11.802083333333334,"remaining":89,"remaining_errors":2,"remaining_accuracy":0.9775280898876404},{"budget_percent":55,"review":105,"errors_in_review":20,"random_expected_errors_in_review":12.03125,"remaining":87,"remaining_errors":2,"remaining_accuracy":0.9770114942528736},{"budget_percent":56,"review":107,"errors_in_review":20,"random_expected_errors_in_review":12.260416666666666,"remaining":85,"remaining_errors":2,"remaining_accuracy":0.9764705882352941},{"budget_percent":57,"review":109,"errors_in_review":21,"random_expected_errors_in_review":12.489583333333334,"remaining":83,"remaining_errors":1,"remaining_accuracy":0.9879518072289156},{"budget_percent":58,"review":111,"errors_in_review":21,"random_expected_errors_in_review":12.71875,"remaining":81,"remaining_errors":1,"remaining_accuracy":0.9876543209876543},{"budget_percent":59,"review":113,"errors_in_review":21,"random_expected_errors_in_review":12.947916666666666,"remaining":79,"remaining_errors":1,"remaining_accuracy":0.9873417721518988},{"budget_percent":60,"review":115,"errors_in_review":21,"random_expected_errors_in_review":13.177083333333334,"remaining":77,"remaining_errors":1,"remaining_accuracy":0.987012987012987},{"budget_percent":61,"review":117,"errors_in_review":21,"random_expected_errors_in_review":13.40625,"remaining":75,"remaining_errors":1,"remaining_accuracy":0.9866666666666667},{"budget_percent":62,"review":119,"errors_in_review":21,"random_expected_errors_in_review":13.635416666666666,"remaining":73,"remaining_errors":1,"remaining_accuracy":0.9863013698630136},{"budget_percent":63,"review":120,"errors_in_review":21,"random_expected_errors_in_review":13.75,"remaining":72,"remaining_errors":1,"remaining_accuracy":0.9861111111111112},{"budget_percent":64,"review":122,"errors_in_review":21,"random_expected_errors_in_review":13.979166666666666,"remaining":70,"remaining_errors":1,"remaining_accuracy":0.9857142857142858},{"budget_percent":65,"review":124,"errors_in_review":21,"random_expected_errors_in_review":14.208333333333334,"remaining":68,"remaining_errors":1,"remaining_accuracy":0.9852941176470589},{"budget_percent":66,"review":126,"errors_in_review":21,"random_expected_errors_in_review":14.4375,"remaining":66,"remaining_errors":1,"remaining_accuracy":0.9848484848484849},{"budget_percent":67,"review":128,"errors_in_review":21,"random_expected_errors_in_review":14.666666666666666,"remaining":64,"remaining_errors":1,"remaining_accuracy":0.984375},{"budget_percent":68,"review":130,"errors_in_review":21,"random_expected_errors_in_review":14.895833333333334,"remaining":62,"remaining_errors":1,"remaining_accuracy":0.9838709677419355},{"budget_percent":69,"review":132,"errors_in_review":21,"random_expected_errors_in_review":15.125,"remaining":60,"remaining_errors":1,"remaining_accuracy":0.9833333333333333},{"budget_percent":70,"review":134,"errors_in_review":22,"random_expected_errors_in_review":15.354166666666666,"remaining":58,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":71,"review":136,"errors_in_review":22,"random_expected_errors_in_review":15.583333333333334,"remaining":56,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":72,"review":138,"errors_in_review":22,"random_expected_errors_in_review":15.8125,"remaining":54,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":73,"review":140,"errors_in_review":22,"random_expected_errors_in_review":16.041666666666668,"remaining":52,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":74,"review":142,"errors_in_review":22,"random_expected_errors_in_review":16.270833333333332,"remaining":50,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":75,"review":144,"errors_in_review":22,"random_expected_errors_in_review":16.5,"remaining":48,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":76,"review":145,"errors_in_review":22,"random_expected_errors_in_review":16.614583333333332,"remaining":47,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":77,"review":147,"errors_in_review":22,"random_expected_errors_in_review":16.84375,"remaining":45,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":78,"review":149,"errors_in_review":22,"random_expected_errors_in_review":17.072916666666668,"remaining":43,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":79,"review":151,"errors_in_review":22,"random_expected_errors_in_review":17.302083333333332,"remaining":41,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":80,"review":153,"errors_in_review":22,"random_expected_errors_in_review":17.53125,"remaining":39,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":81,"review":155,"errors_in_review":22,"random_expected_errors_in_review":17.760416666666668,"remaining":37,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":82,"review":157,"errors_in_review":22,"random_expected_errors_in_review":17.989583333333332,"remaining":35,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":83,"review":159,"errors_in_review":22,"random_expected_errors_in_review":18.21875,"remaining":33,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":84,"review":161,"errors_in_review":22,"random_expected_errors_in_review":18.447916666666668,"remaining":31,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":85,"review":163,"errors_in_review":22,"random_expected_errors_in_review":18.677083333333332,"remaining":29,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":86,"review":165,"errors_in_review":22,"random_expected_errors_in_review":18.90625,"remaining":27,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":87,"review":167,"errors_in_review":22,"random_expected_errors_in_review":19.135416666666668,"remaining":25,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":88,"review":168,"errors_in_review":22,"random_expected_errors_in_review":19.25,"remaining":24,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":89,"review":170,"errors_in_review":22,"random_expected_errors_in_review":19.479166666666668,"remaining":22,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":90,"review":172,"errors_in_review":22,"random_expected_errors_in_review":19.708333333333332,"remaining":20,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":91,"review":174,"errors_in_review":22,"random_expected_errors_in_review":19.9375,"remaining":18,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":92,"review":176,"errors_in_review":22,"random_expected_errors_in_review":20.166666666666668,"remaining":16,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":93,"review":178,"errors_in_review":22,"random_expected_errors_in_review":20.395833333333332,"remaining":14,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":94,"review":180,"errors_in_review":22,"random_expected_errors_in_review":20.625,"remaining":12,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":95,"review":182,"errors_in_review":22,"random_expected_errors_in_review":20.854166666666668,"remaining":10,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":96,"review":184,"errors_in_review":22,"random_expected_errors_in_review":21.083333333333332,"remaining":8,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":97,"review":186,"errors_in_review":22,"random_expected_errors_in_review":21.3125,"remaining":6,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":98,"review":188,"errors_in_review":22,"random_expected_errors_in_review":21.541666666666668,"remaining":4,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":99,"review":190,"errors_in_review":22,"random_expected_errors_in_review":21.770833333333332,"remaining":2,"remaining_errors":0,"remaining_accuracy":1.0},{"budget_percent":100,"review":192,"errors_in_review":22,"random_expected_errors_in_review":22.0,"remaining":0,"remaining_errors":0,"remaining_accuracy":null}],"rows":[[75,1,2,0.0015630347840991932,"Want a compatible wheelset upgrade \u2014 148mm spacing, boost standard. What's available?"],[6,3,2,0.001687898883824479,"My e-bike battery drains completely within ten minutes of riding."],[193,2,3,0.008102112918573545,"Returning road bike pedals, the cleat engagement mechanism feels faulty."],[180,0,0,0.013656367818565607,"Booking a tune-up for my cargo bike before the school run season starts."],[174,3,3,0.014056167005327913,"Bottom bracket seems creaky. Do you diagnose and service that in-house?"],[154,3,3,0.014138252862744838,"My trail bike's fork has developed stiction after sitting all winter. Service available?"],[9,2,2,0.019335270766792978,"The e-bike battery I bought last month won't hold a full charge."],[114,3,0,0.026336940931524944,"Looking to get the wheel trued and spokes tensioned before winter commuting."],[135,1,0,0.03242651086949544,"Need a replacement charger specific to my e-bike's battery pack."],[77,2,1,0.03402862872034279,"Rear shock was dead on arrival. Looking for a refund rather than a repair."],[163,1,0,0.03731259536489978,"Need brake cables and housing \u2014 can I pick them up this week?"],[85,2,2,0.03743350440080001,"My new fenders cracked after one ride \u2014 can I get a replacement pair?"],[87,1,0,0.04067679665146867,"Want a dynamo hub light conversion kit for my commuter build."],[38,3,3,0.042409423718784645,"Front light keeps flickering even after charging the battery fully."],[156,0,3,0.04413407197162644,"Need a slot this week \u2014 my mountain bike's rear shock needs attention urgently."],[50,3,3,0.04611953922417439,"Fenders are rattling against the tires and I can't figure out why."],[42,3,3,0.04935448029983647,"Bent rear derailleur hanger on my mountain bike. Do you do straightening or replacement?"],[158,3,3,0.06603167354968514,"Need a safety check before touring season \u2014 brakes, tires, quick releases."],[176,0,1,0.08187976978090666,"Scheduling a brake adjustment \u2014 mornings or afternoons better for you?"],[167,1,1,0.08250251347522153,"Looking for a gear-indexing tool or cassette lockring wrench."],[58,3,3,0.08703952985024582,"Creaking noise from the bottom bracket area when pedaling under load. Need a diagnosis."],[190,3,3,0.08979525405829575,"Helmet strap buckle snapped. Can you fix it or suggest a replacement?"],[157,2,2,0.0911423582795321,"Refund request on trail bike tape \u2014 color is nothing like what was shown online."],[166,3,3,0.09240060925521404,"Rear light housing cracked and LEDs are half dead \u2014 repairable?"],[130,3,3,0.09318926747828196,"Brake caliper is dragging on one side \u2014 any estimate for a fix?"],[26,3,3,0.09395707121269903,"Front suspension feels mushy on descents. What's your rate for a full service?"],[110,3,3,0.09502139195998749,"Cracked tire sidewall on my commuter \u2014 worth repairing or should I swap?"],[93,2,2,0.09658456807122234,"Exchanged my trail grips once already \u2014 these are also too large. Second exchange?"],[48,0,1,0.10048046543404016,"What pickup windows do you offer for bike servicing drop-offs?"],[123,1,1,0.10051710080171641,"Looking for spoke guards and rim tape for tubeless mountain bike wheel builds."],[111,1,1,0.10212968940510689,"Want clip-on bar ends for my road bike. Which models fit?"],[181,2,2,0.11276187725090975,"Sending back the wheel reflector kit \u2014 wrong color from what I ordered."],[168,0,1,0.11876363292299058,"Looking for a Saturday appointment \u2014 how far out are you booked?"],[63,1,1,0.11939025887949373,"Are those clipless pedals compatible with my road bike's existing crankset?"],[159,1,1,0.12055435991285102,"Any lightweight road helmets under $100 with MIPS certification?"],[126,3,3,0.12705844736987093,"Pedals feel loose and wobble side to side. Can your mechanic look?"],[113,2,2,0.12789821094841852,"Road bike tires came with a puncture out of the box \u2014 swap?"],[136,0,3,0.13316202226130763,"Reserving time to have rear light wiring installed on my commuter."],[169,2,2,0.13504386943597357,"Battery pack swelled slightly \u2014 shop says return it for testing?"],[165,2,2,0.13624344819218975,"Warranty claim: the cargo bike fender bracket broke within two weeks."],[149,2,2,0.14148949021263768,"These commuter pedals spin freely on one side \u2014 exchange or refund?"],[133,2,2,0.14412318311464983,"Rack arrived scratched and missing bolts. Would like a replacement sent out."],[84,0,3,0.14569869578700217,"Any openings Monday for a full wheel service on my bike?"],[182,3,1,0.15275736511854565,"How much do you charge for replacing gear cables?"],[10,3,3,0.15510728526890963,"My trail bike's rear shock is leaking oil \u2014 can you estimate the repair cost?"],[89,2,2,0.16052123197588336,"E-bike display screen has a dead pixel cluster \u2014 refund or replace?"],[25,2,2,0.16723019529225297,"Want to exchange my rear light \u2014 the mount doesn't fit my handlebar."],[153,2,2,0.17063515726342732,"Gear shifter grip cracked on day three. Warranty replacement please."],[170,3,3,0.17244726343763023,"Dropper post travel is sticking halfway through its range. Can someone look at it?"],[51,1,3,0.17592427879093533,"Need replacement fender stays \u2014 mine snapped on a pothole."],[90,3,3,0.17973771193579977,"Suspension pivot bearings are knocking \u2014 wondering if your workshop handles bearing replacements."],[138,3,3,0.18221829717432386,"Rear wheel won't stay true \u2014 rims might be warped. Looking for a rebuild quote."],[160,0,0,0.18564666404731933,"Do you need an appointment for a pedal and tire installation?"],[30,3,3,0.18641081888302913,"Can you quote me for a full gear tune-up on a city bike?"],[121,2,2,0.1923894923349757,"The dynamo light flickers under vibration \u2014 within the warranty window?"],[173,2,2,0.19426438693458892,"Purchased a mountain bike saddle that's too narrow. Exchange for a wider model?"],[79,1,1,0.1981621656659856,"Need a spare set of 26-inch commuter tires. Can you order them?"],[106,3,0,0.198834669438619,"Full suspension tune-up needed for my enduro bike. What turnaround time do you offer?"],[73,2,2,0.19935167491684752,"Battery charger arrived dead. Looking for a warranty swap."],[118,3,3,0.20095908376431107,"Hub dynamo light dims constantly when I pedal uphill."],[134,3,3,0.2014844060570521,"Battery won't charge past 80% \u2014 is this a cell problem?"],[175,1,1,0.2032585481286392,"Need platform pedals with a wider surface \u2014 good for flat shoes."],[183,1,1,0.2043876002466728,"Carrying any integrated e-bike lights with battery indicators?"],[14,3,3,0.20702623563927974,"My road bike keeps making a clicking sound when I pedal uphill."],[145,2,2,0.20944446292058902,"Warranty claim: city bike tire tread separated after 200 miles of use."],[65,2,2,0.21006453028103755,"City bike tires have a manufacturing defect \u2014 sidewall bulge after one month."],[86,3,3,0.21842323991731316,"Brake lever feels spongy and the display shows a battery fault code."],[102,3,3,0.22033050929779552,"Need my derailleur tuned \u2014 shifting is rough across all sprockets."],[122,3,3,0.22066580907183242,"Brake pads grabbing intermittently on the mountain bike. Could be a caliper alignment issue."],[46,3,3,0.22129589373060943,"The rear wheel wobbles badly after I hit a pothole last week."],[70,3,3,0.2217783235314518,"E-bike motor cuts out on bumps \u2014 suspect a wiring issue."],[139,1,3,0.22295430627623167,"Need a rear shock bushing kit. Not sure the exact part number \u2014 can you help?"],[98,3,3,0.2235050005627229,"My cargo bike's brakes feel spongy and I'm worried about safety."],[19,1,1,0.2295049530691201,"Looking for a heavy-duty rear rack that fits a cargo bike."],[131,1,1,0.23662291101674954,"Looking for quick-release skewers that fit oversized cargo bike hubs."],[17,2,2,0.24105961248661023,"The road tires I bought are too wide for my frame \u2014 refund?"],[55,1,1,0.2449196508855331,"Does your shop carry a heavy-duty U-lock with anti-saw cables?"],[127,1,1,0.25322419330523427,"Do you have folding pedals I could swap onto my travel bike?"],[189,2,2,0.2618263528442717,"Suspension linkage bearing failed within warranty period. Replacement part or full unit?"],[41,2,2,0.2631303843764944,"Received the wrong gear cassette, need the 11-36t not 11-42t."],[117,2,2,0.2668747456795749,"The brake lever set has a defect \u2014 hoping to swap under warranty."],[53,2,2,0.26713074841891515,"The cargo bike wheelset I ordered arrived with a bent axle."],[18,3,3,0.2717530793856983,"The rear wheel keeps going out of true after just two weeks of riding."],[140,0,1,0.2829132983344811,"Do you take walk-ins for minor trail bike adjustments, or must I book ahead?"],[57,2,2,0.28602274062974753,"Lock key is sticking badly \u2014 can I return it for a replacement?"],[21,2,2,0.2878847820496771,"Requesting a refund on the rear rack, it didn't fit my frame."],[43,1,1,0.2904483809658529,"Need replacement derailleur hangers for a 2022 mountain bike frame. Have those?"],[162,3,3,0.2909023229237381,"Fender bolts keep loosening on my commuter \u2014 can you check the mount?"],[82,3,3,0.2916841654739448,"Front wheel hub seems loose \u2014 is that something you'd service in-house?"],[103,1,1,0.29594766645642545,"Any compatible 500Wh battery available for a 2021 RadRover model?"],[81,2,2,0.29745224077469945,"Want to return the clipless pedals, they don't fit my riding style."],[27,1,1,0.3049268513380736,"Looking for a 150mm shock for my full-suss trail bike. Any recommendations?"],[137,2,2,0.30532368471088567,"Want to exchange my U-lock for the larger size. Receipt attached."],[54,3,3,0.3066036984192966,"Can someone look at my Shimano gear shifter? It won't click into third."],[107,1,1,0.30771484174971886,"Aftermarket trail stems in 35mm \u2014 anything in stock right now?"],[39,1,1,0.3214492713225331,"Need a new Shimano Cassette 11-42t \u2014 have any in stock?"],[69,2,2,0.3220772710069755,"Want to return the commuter saddle \u2014 it's too narrow for me."],[76,0,0,0.32314241768260143,"Looking for a pickup window after my bike is repaired \u2014 Thursday afternoon possible?"],[152,0,3,0.3263384085250697,"Can I schedule a battery health check and gear tune in one visit?"],[68,0,0,0.32785568594382336,"Want to schedule a pickup for my commuter after the brake repair."],[83,1,1,0.3372411682147938,"Checking if you have disc brake rotors in 180mm front size."],[142,3,3,0.3438873564599798,"Chain skips under load on hills. Is this a cassette or chain issue?"],[88,0,0,0.344881466783855,"Booking a slot to swap my battery \u2014 do I need to bring the old one?"],[109,2,2,0.345863967011544,"The wheelset QRs don't match my frame spacing. Return or swap for 148mm?"],[13,2,2,0.3459238513646624,"My trail wheelset arrived with a cracked spoke flange \u2014 requesting an exchange."],[64,0,0,0.34791589318023336,"Booking a slot for new tire installation \u2014 how far out is it?"],[35,1,1,0.34907176629660086,"Any stock of V-brake pads compatible with Shimano Deore calipers?"],[148,0,1,0.35006035853233686,"Do you have evening slots? I work days and can't do mornings."],[96,0,0,0.35261813483276183,"Is there availability Wednesday evening for a helmet and tire fitting?"],[92,0,0,0.3573410827213822,"Want to schedule a full suspension refresh. What's your earliest opening?"],[56,0,0,0.3600694185429323,"Is there a pickup window available Thursday for my repaired bike?"],[74,3,3,0.3609408972496589,"Popped a spoke on my trail wheelset after hitting a rock. Can you replace it and true the wheel?"],[186,3,3,0.36150666644588536,"Cracked linkage on the rear triangle of my mountain bike. Do you fabricate fixes?"],[125,2,2,0.36302545713872836,"Warranty claim on a Fox suspension fork \u2014 seal failed after three trail rides."],[2,3,3,0.36396594596052,"My commuter bike's disc brakes are squealing loudly \u2014 can you take a look?"],[60,0,0,0.36641592342557056,"Can I book a 30-minute fitting to check trail bike compatibility with new parts?"],[185,2,2,0.3707987923262085,"Ordered a folding lock but need the black version, not silver. Exchange?"],[116,0,0,0.37706795474733423,"Can I book a 30-minute slot just to get fenders adjusted?"],[62,3,3,0.3796273988170566,"Brake pads are squealing on wet days \u2014 need them checked or replaced."],[150,3,3,0.38191522675602196,"Chain drops gear under load, wondering if the cassette needs replacing."],[115,1,1,0.38548307167271945,"Are those full-cover fenders you stock universal or size-specific?"],[34,3,3,0.3926319778295311,"Need a quote for replacing worn brake pads on my cargo bike."],[172,0,0,0.39300390094413684,"Can I schedule a pickup for next Wednesday if my repair is completed by then?"],[188,0,0,0.4029328886916359,"Want to reserve time for a wheelset consultation and possible fork service together."],[143,1,1,0.4049146993943158,"Looking for Kevlar-belted tires in 35mm width for gravel-city hybrid use."],[144,0,0,0.40704189160632365,"Reserving a time to pick up my repaired city bike this weekend."],[112,0,0,0.4079183068585123,"Want to book a full road bike service \u2014 earliest date available?"],[71,1,1,0.41461920865170476,"Checking if you sell spare gear housing and inner wire separately."],[72,0,0,0.4157610263929673,"Need an appointment to fit a new lock mount \u2014 how long does it take?"],[94,3,3,0.4214178335396238,"Shifting feels sluggish on my road bike, maybe the cables need replacing?"],[141,2,2,0.4220600958977478,"Got the wrong cassette with my wheelset order. Can I swap it in-store?"],[23,1,1,0.4331310941283024,"Looking for a compatible rear light with a built-in rechargeable cell."],[99,1,0,0.4340396462863221,"Want to order a pannier rack for my longtail cargo bike."],[78,3,3,0.43885804522341143,"I'd like someone to true my front wheel and adjust the disc brakes."],[97,2,2,0.443113493873557,"Exchanged helmet last month but the new one still doesn't fit right."],[104,0,0,0.4447802872080805,"Any openings Monday morning for a full drivetrain service?"],[22,3,3,0.4459145134414767,"The rear gears skip on every climb \u2014 need a quote for repair."],[128,0,0,0.4574697359138758,"My appointment conflicts with work. Could I move it to Friday?"],[105,2,2,0.4598504001447136,"Derailleur I purchased online is incompatible. Can I return it in-store?"],[146,3,3,0.47751734847248617,"The quick-release on my rear wheel won't clamp tight anymore."],[80,0,0,0.4826845041726632,"I'd like to drop in Thursday afternoon for a pedal swap."],[192,0,0,0.49696543414806443,"I need to come in next Tuesday to collect my serviced road bike."],[129,2,2,0.49855287279605814,"Requesting a refund on pedals that arrived scratched and dented."],[91,1,1,0.536247059548201,"Do you sell fork seals and bushings for a RockShox Pike? Need specific sizes."],[52,0,0,0.5415695922990109,"Is there an afternoon window available this week for a rack install?"],[191,1,1,0.5419245424225408,"Do you stock Schwalbe Marathon tires, or should I order them in?"],[61,2,2,0.5422339653800546,"Mountain bike pedals I purchased last month are creaking. Warranty replacement possible?"],[124,0,0,0.5437850854117675,"I'd like an appointment to discuss wheelset options before committing to a build."],[67,1,1,0.5518782580242538,"Do you sell 36-hole wheel rims suitable for a loaded commuter?"],[119,1,1,0.5523453325744501,"Do you sell a spare trigger shifter for this drivetrain?"],[132,0,0,0.5570746893759441,"Looking for a time next week to drop my cargo bike in for tuning."],[151,1,1,0.5575550749729923,"Do you have folding locks that fit under a frame bag?"],[147,1,1,0.5587010273816426,"Do you carry reflective tire inserts for commuter night riding?"],[31,1,1,0.5606479674040558,"Looking for flat-platform city bike pedals with grip pins \u2014 any in stock?"],[45,2,2,0.563153585065452,"Ordered the wrong size dropper post \u2014 would you accept a return for store credit?"],[179,1,1,0.5685688220821628,"Do you carry rims and hubs separately for a custom wheel build?"],[178,3,3,0.583447679857751,"Can you quote me for a full brake bleed and wheel bearing service?"],[95,1,1,0.5938238222559213,"Checking if you carry reflective white wall tires for vintage city bikes."],[15,1,1,0.5941821026582563,"Do you carry 700x28c road tires in puncture-resistant compound?"],[66,3,3,0.5945058627745643,"Can someone tune the gears on my daily commuter? Shifting feels rough."],[24,0,0,0.5980194646600606,"Can I reschedule my Saturday tune-up to next Wednesday afternoon?"],[7,1,1,0.6032109449986498,"Do you stock replacement batteries for the Bosch Performance Line system?"],[40,0,0,0.6138711166790073,"Want to book a gear adjustment session this weekend if possible."],[177,2,2,0.6183542799779065,"Helmet buckle broke within the warranty period \u2014 replacement please."],[49,2,2,0.6198932429098667,"Pedals were defective after two rides. Warranty replacement or store credit?"],[20,0,0,0.6240498153346894,"Can I book a wheel-truing slot this weekend? Prefer Saturday morning."],[187,1,1,0.6314134372043466,"Want a new saddle for my trail rig \u2014 wide, short-nose style. Do you carry those?"],[37,2,2,0.6425884541725116,"These brake pads came with the wrong mounting hardware \u2014 warranty swap please."],[47,1,1,0.6432666838870977,"Need a replacement helmet for a large head. Brands you stock?"],[32,0,0,0.6467013282918816,"Can I reschedule my Saturday fitting to Monday morning instead?"],[164,0,0,0.6489706234231145,"Need to reschedule \u2014 my commuter's ready for pickup whenever suits you."],[4,0,0,0.6572729829882865,"I'd like to drop off my cargo bike for a brake service Thursday."],[3,1,1,0.6725161838956453,"Do you carry mudguards in 29-inch size for my commuter frame?"],[120,0,0,0.6806848514780388,"I have a workshop booking Friday but need to move it to Sunday."],[184,0,0,0.6841841870525146,"Want to book a fitting for a new lock rack next week."],[29,2,2,0.6877317617509628,"The suspension fork I bought has excessive play. Can I return it under warranty?"],[161,2,2,0.6990480965131807,"Bought the wrong tire size. Can I exchange for 700x32c instead?"],[108,0,0,0.7057779807849102,"Booked a tune-up but need to move it to Saturday. Any openings?"],[12,0,0,0.7084474321937282,"Want to drop off my mountain bike for a suspension service next Tuesday morning."],[100,0,0,0.7088681862719972,"I need to change my booking from Friday to sometime next Tuesday."],[59,1,1,0.7092849709600726,"Checking if you stock 200mm downtube guards that fit trail geometry frames."],[28,0,0,0.7137606083947815,"Is there a weekend slot available to book a wheel build appointment?"],[36,0,0,0.7264398529302883,"Moving house next week \u2014 need to reschedule my fender fitting appointment."],[44,0,0,0.7462938320851044,"Need to reschedule my Friday repair slot \u2014 something next week works better."],[171,1,1,0.7516633279224789,"Any 12-speed cassettes compatible with SRAM Eagle that you stock in-store?"],[33,2,2,0.7545423762211306,"Helmet arrived in the wrong size. Can I exchange for a medium?"],[155,1,1,0.7674764857886722,"Do you carry offset crowns for trail forks?"],[101,2,2,0.7713425833197205,"Ordered the wrong wheel size online, store credit or exchange?"],[8,0,0,0.7749027730330608,"I'd like to drop off my e-bike for a battery diagnostic \u2014 earliest slot?"],[5,2,2,0.8371064972139778,"The fenders I bought last month are the wrong size \u2014 can I exchange?"],[16,0,0,0.8385896327670358,"I need to schedule a wheel truing appointment sometime next week."],[11,1,1,0.9019834897663231,"Do you carry 29-inch trail wheelsets with Shimano-compatible hubs in stock?"]]}</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('data').textContent);
+const {rows, labels, curve, details, notes} = data;
+const n = rows.length, total = curve[0].remaining_errors;
+const num = x => x.toLocaleString('en-US',{maximumFractionDigits:1});
+const pct = x => num(x * 100) + '%';
+const named = (x, word) => num(x) + ' ' + word + (x === 1 ? '' : 's');
+const el = (tag, parent, text, css) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (css) node.className = css;
+  parent.append(node);
+  return node;
+};
+const set = (id, value) => { $(id).textContent = value; };
+const error = r => r[1] !== r[2];
+const saved = details.method === 'Saved predictions';
+const score = saved ? 'Score' : 'Margin';
+let point, cats, page = 0, mode = total ? 'outside' : 'all';
+const perPage = 8;
+const tabs = ['outside','inside','all'];
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], {type}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url),10000);
+}
+function profile() {
+  if(data.title)document.title=data.title+' · JJM';
+  set('method',(data.title?data.title+' / ':'')+details.method);
+  if(saved){
+    $('order').options[0].text='Lowest first';
+    $('order').options[1].text='Highest first';
+  }
+  const aim=curve.find(p=>p.errors_in_review>=total*.8);
+  if(total && aim){
+    $('target').hidden=false;
+    set('target','See the budget for 80% of errors →');
+    $('target').onclick=()=>update(aim.budget_percent);
+  }
+  set('population',named(n,'decision') + ' · ' + num(labels.length) + (labels.length===1?' category':' categories'));
+  set('summary',pct(1-total/n)+' correct before review. '+(saved ? 'Lowest scores go first.' : 'The closest calls go first.'));
+  set('sortnote','Line numbers refer to the original CSV. The review list includes all categories.');
+  set('method-label',details.model);
+  set('version',data.engine);
+  set('privacy',(data.includesText ? 'This file contains original messages.' : 'Original messages are omitted. Match each case to the CSV by line number.') +
+      ' The review list contains line numbers only. The summary includes category names and aggregate counts.');
+  const select = $('category');
+  select.add(new Option('All categories','all'));
+  labels.forEach((label,i) => select.add(new Option(label,i)));
+  const info = text => el('p',$('explanation'),text);
+  info(named(data.sourceRows,'source row')+' · '+num(n)+' scored. Columns used for this run include '+
+       Object.entries(data.columns).map(([k,v])=>k+' → '+v).join(', ')+'.');
+  if (saved) {
+    info('JJM ranked your saved predictions using the supplied score. It did not train a model. Use scores where lower values mean closer calls.');
+  } else {
+    info(details.model+' · scikit-learn '+details.sklearn+'. Each fit builds its own vocabulary of single words and word pairs. Only the message text is used as input. No model is saved.');
+    info(details.method.startsWith('Latest') ?
+      'The latest fifth of the data is the test period. Equal timestamps stay together and overlapping groups are removed from training. Timestamps without a zone use UTC.' :
+      'Each message was tested once by a model fitted on other folds. This replay pools their margins. A model retrained on all rows may rank cases differently.');
+    info(num(details.unique_rows)+' unique messages in '+num(details.groups)+' groups. Training set sizes were '+details.training_rows.map(num).join(', ')+'. The margin is the gap between the two highest model weights. It is not a probability.');
+  }
+  info('Errors are disagreements with your labels. Review ranks the lowest '+score.toLowerCase()+'s first. Exact ties stay together, so the queue can be smaller than the budget. The random comparison uses the same number of cases. No corrections or time savings are assumed.');
+  info('Check labels and related examples before drawing conclusions. Test a chosen budget on separate, later data. This report never routes a case or changes your live policy.');
+  if (notes.length) {
+    $('warning').hidden = false;
+    notes.forEach(note=>el('p',$('warning'),note));
+  }
+}
+function headline() {
+  const h = $('headline');
+  h.replaceChildren();
+  if (!total) {
+    h.textContent = 'No errors in this sample.';
+  } else {
+    h.append(named(point.review,'review')+' would surface ');
+    el('em',h,num(point.errors_in_review)+' of '+num(total));
+    h.append(total === 1 ? ' error.' : ' errors.');
+  }
+  set('percent',point.budget_percent+'%');
+  set('volume',num(point.review)+' of '+num(n)+' cases');
+  set('caught',num(point.errors_in_review));
+  set('missed',num(point.remaining_errors));
+  const random = point.random_expected_errors_in_review;
+  const comparison = $('comparison');
+  comparison.replaceChildren();
+  if (total && point.review && point.remaining) {
+    comparison.append('A random sample this size would include ');
+    el('b',comparison,random < .05 ? 'under 0.1 errors' : num(random)+' errors');
+    comparison.append(' on average.');
+  } else {
+    comparison.textContent = !total ? 'Test more examples before drawing conclusions.' :
+      point.remaining ? 'No cases selected for review.' : 'Every case is in review.';
+  }
+  const left = $('risk');
+  left.replaceChildren();
+  if (point.remaining) {
+    left.append('Outside review, ');
+    el('b',left,num(point.remaining_errors)+' of '+num(point.remaining));
+    left.append(' cases '+(point.remaining_errors===1?'is':'are')+' wrong ('+pct(point.remaining_errors/point.remaining)+').');
+  } else left.textContent = 'No cases remain outside review.';
+  const limit = Math.floor(n*point.budget_percent/100);
+  $('ties').hidden = point.review === limit && (point.review > 0 || !point.budget_percent);
+  set('ties',limit ? 'Tied '+score.toLowerCase()+'s stay together. '+named(limit-point.review,'slot')+' unused.' :
+                         'This budget is smaller than one case. Increase the percentage.');
+  $('lines').disabled = !point.review;
+  $('budget').style.setProperty('--fill',point.budget_percent+'%');
+  $('budget').setAttribute('aria-valuetext',point.budget_percent+' percent, '+named(point.review,'review'));
+  for (const button of $('presets').children) {
+    button.setAttribute('aria-pressed',String(parseInt(button.textContent)===point.budget_percent));
+  }
+}
+const plot = $('plot'), inset = 44, pad = 19;
+function draw() {
+  const w = plot.clientWidth, h = plot.clientHeight;
+  if (w < 120) return;
+  const width = w-inset-pad, height = h-45;
+  const X = p => inset + width*p/100, Y = f => h-29-height*f;
+  const teal='#086b58', soft='#69716b';
+  const put = (tag,attrs,txt,root=plot) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for (const [a,b] of Object.entries(attrs)) node.setAttribute(a,b);
+    if (txt !== undefined) node.textContent=txt;
+    root.append(node);
+    return node;
+  };
+  const line = (x1,y1,x2,y2,stroke,more={}) => put('line',{x1,y1,x2,y2,stroke,...more});
+  const label = (x,y,txt,anchor='middle') => put('text',{x,y,'text-anchor':anchor,'font-size':11,fill:soft},txt);
+  plot.replaceChildren();
+  plot.setAttribute('viewBox','0 0 '+w+' '+h);
+  plot.setAttribute('aria-label',total ? 'At '+point.budget_percent+'% review budget, '+pct(point.errors_in_review/total)+' of errors land in review. Random selection averages '+pct(point.review/n)+'.' : 'No observed errors.');
+  if (!total) {label(w/2,h/2,'No observed errors to rank.');return;}
+  for(const k of [0,25,50,75,100]) {
+    line(inset,Y(k/100),X(100),Y(k/100),'#e0e3da');
+    label(inset-9,Y(k/100)+4,k+'%','end');
+    label(X(k),h-6,k+'%');
+  }
+  const area = put('linearGradient',{id:'area',x1:0,x2:0,y1:0,y2:1},undefined,put('defs',{}));
+  put('stop',{offset:'0%','stop-color':teal,'stop-opacity':.13},undefined,area);
+  put('stop',{offset:'100%','stop-color':teal,'stop-opacity':.01},undefined,area);
+  function path(key) {
+    return curve.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p[key]/total)).join(' ');
+  }
+  const d=path('errors_in_review');
+  put('path',{d:d+' L'+X(100)+' '+Y(0)+' L'+X(0)+' '+Y(0)+'Z',fill:'url(#area)'});
+  put('path',{d:path('random_expected_errors_in_review'),stroke:'#88938d','stroke-width':1.7,'stroke-dasharray':'5 5',fill:'none'});
+  put('path',{d,stroke:teal,'stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
+  const x = X(point.budget_percent), y = Y(point.errors_in_review/total);
+  line(x,y,x,Y(0),teal,{'stroke-dasharray':'3 4'});
+  put('circle',{cx:x,cy:y,r:6,fill:teal,stroke:'white','stroke-width':2});
+  const tipX = Math.min(X(100)-29,Math.max(inset+29,x)),tipY=y<44?y+13:y-37;
+  put('rect',{x:tipX-29,y:tipY,rx:5,width:58,height:24,fill:teal});
+  put('text',{x:tipX,y:tipY+16,'text-anchor':'middle','font-size':12,'font-weight':600,fill:'white'},pct(point.errors_in_review/total));
+}
+function categories() {
+  cats=labels.map(label=>({label,cases:0,errors:0,inReview:0,leftOut:0}));
+  rows.forEach((row,i)=>{
+    const c=cats[row[1]];
+    c.cases++;
+    if(error(row)){c.errors++;if(i<point.review)c.inReview++;else c.leftOut++;}
+  });
+  const max=Math.max(1,...cats.map(c=>c.errors));
+  const pairs = new Map();
+  for(let i=point.review;i<n;i++){
+    const r=rows[i];
+    if(!error(r))continue;
+    const key=r[1]*labels.length+r[2];
+    pairs.set(key,(pairs.get(key)||0)+1);
+  }
+  $('insight').hidden=!pairs.size;
+  if(pairs.size) {
+    const [key,count]=Array.from(pairs.entries()).sort((a,b)=>b[1]-a[1])[0];
+    const from=labels[Math.floor(key/labels.length)], to=labels[key%labels.length];
+    set('insight','Outside review, '+named(count,'case')+' labeled “'+from+'” '+(count===1?'was':'were')+' classified as “'+to+'”.');
+  }
+  const body=$('categories');
+  body.replaceChildren();
+  const sorted = cats.map((c,i)=>({...c,i})).sort((a,b)=>b.errors-a.errors || b.cases-a.cases);
+  for(const c of sorted) {
+    const tr=el('tr',body);
+    tr.classList.toggle('selected',String(c.i)===$('category').value);
+    const button=el('button',el('td',tr),c.label,'link');
+    button.onclick=()=>{
+      $('category').value=String(c.i);
+      mode=c.leftOut?'outside':'all';
+      cases(0);
+      categories();
+      $('section-cases').focus({preventScroll:true});
+      $('cases').scrollIntoView();
+    };
+    for(const k of ['cases','errors','inReview','leftOut'])el('td',tr,num(c[k]));
+    const track=el('div',el('td',tr),undefined,'track');
+    track.setAttribute('aria-hidden','true');
+    for(const value of [c.inReview,c.leftOut]) el('span',track).style.width=value*100/max+'%';
+  }
+}
+function cases(nextPage) {
+  const f=$('category').value;
+  const indices=rows.map((_,i)=>i).filter(i=>f==='all'||rows[i][1]===Number(f));
+  const options={outside:indices.filter(i=>i>=point.review&&error(rows[i])),inside:indices.filter(i=>i<point.review),all:indices};
+  for(const key of tabs) {
+    $(key).setAttribute('aria-pressed',String(key===mode));
+    set(key,({outside:'Missed errors',inside:'In review',all:'All cases'})[key]+' · '+num(options[key].length));
+  }
+  const list=options[mode];
+  if($('order').value==='high')list.reverse();
+  page=Math.max(0,Math.min(nextPage,Math.ceil(list.length/perPage)-1));
+  const start=page*perPage,end=Math.min(start+perPage,list.length);
+  const container=$('decisions');
+  container.replaceChildren();
+  if(!list.length){
+    el('p',container,mode==='outside'?'No missed errors in this selection. Try All cases.':'No cases here. Change the budget or category.', 'empty');
+  } else {
+    const table=el('table',container);
+    const tr=el('tr',el('thead',table));
+    const titles=['CSV line','Known','Predicted',score,'Review status'];
+    for(const t of titles)el('th',tr,t).scope='col';
+    const body=el('tbody',table);
+    for(const i of list.slice(start,end)){
+      const row=rows[i],bad=error(row),inside=i<point.review;
+      const line=el('tr',body);
+      const values=[row[0],labels[row[1]],labels[row[2]],row[3].toFixed(4)];
+      values.forEach((v,j)=>{el('td',line,v).dataset.name=titles[j];});
+      const status=el('td',line);
+      status.dataset.name=titles[4];
+      el('span',status,bad?(inside?'Error in review':'Missed error'):(inside?'Correct in review':'Correct'),bad?'badge error':'badge');
+      if(data.includesText){
+        line.className='with-text';
+        el('td',el('tr',body),row[4],'message').colSpan=5;
+      }
+    }
+  }
+  $('prev').disabled=!page;
+  $('next').disabled=end===list.length;
+  set('showing',list.length?num(start+1)+'–'+num(end)+' of '+num(list.length):'0 cases');
+}
+function update(value) {
+  $('budget').value=value;
+  point=curve[Number($('budget').value)];
+  headline();
+  draw();
+  categories();
+  cases(0);
+}
+$('budget').oninput = e=>update(e.target.value);
+$('reset').onclick=()=>update(data.budget);
+for(const button of $('presets').children) button.onclick=()=>update(parseInt(button.textContent));
+plot.onclick=e=>{
+  const box=plot.getBoundingClientRect();
+  update(Math.round(100*(e.clientX-box.left-inset)/(box.width-inset-pad)));
+};
+for(const key of tabs)$(key).onclick=()=>{mode=key;cases(0);};
+$('order').onchange=()=>cases(0);
+$('category').onchange=()=>{categories();cases(0);};
+$('prev').onclick=()=>cases(page-1);
+$('next').onclick=()=>cases(page+1);
+$('inspect').onclick=()=>{$('methodology').open=true;};
+$('print').onclick=()=>window.print();
+$('export').onclick=()=>download('jjm-summary.json',JSON.stringify({
+  engine:data.engine,method:details.method,model:details.model,scored:n,errors:total,
+  review_budget_percent:point.budget_percent,reviews:point.review,errors_in_review:point.errors_in_review,
+  random_expectation:point.random_expected_errors_in_review,remaining_errors:point.remaining_errors,
+  remaining_accuracy:point.remaining_accuracy,categories:cats
+},null,2),'application/json');
+$('lines').onclick=()=>download('jjm-review-lines.csv','csv_line\r\n'+rows.slice(0,point.review).map(r=>r[0]).join('\r\n')+'\r\n','text/csv');
+profile();
+update(data.budget);
+if (location.hash==='#methodology') $('methodology').open=true;
+window.addEventListener('resize',draw);
+window.addEventListener('beforeprint',draw);
+window.addEventListener('afterprint',draw);
+</script>
+</body>
+</html>

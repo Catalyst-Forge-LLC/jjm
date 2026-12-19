@@ -20,3 +20,6 @@ site/node_modules/
 site/.filepress/
 site/.filepress-genie/
 site/.filepress-import/
+# Local CSV decision reports may contain raw examples.
+*.jjm.html
+*.jjm-*.html

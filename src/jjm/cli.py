@@ -91,6 +91,13 @@ def cmd_review(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_report(args: argparse.Namespace) -> int:
+    from jjm.report import write_report
+
+    _emit(write_report(args))
+    return EXIT_OK
+
+
 def cmd_models(args: argparse.Namespace) -> int:
     from jjm.discover import discover
 
@@ -310,6 +317,20 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "replay":
             budget.add_argument("--curve", action="store_true", help="report all 101 whole-percent budgets")
         review.set_defaults(func=cmd_review)
+    report = sub.add_parser("report", help="turn a labeled CSV into an offline review report",
+                            description="Test a local CPU classifier on labeled examples, or audit saved predictions.")
+    report.add_argument("csv", help="UTF-8 CSV with a header, e.g. message,label")
+    report.add_argument("--title", default="", help="optional title displayed inside the report")
+    report.add_argument("--text", help="input text column (auto-detected by default)")
+    report.add_argument("--label", help="known outcome column (auto-detected by default)")
+    report.add_argument("--group", help="keep related examples, such as one customer, together during fitting")
+    report.add_argument("--time", help="test the latest 20%% using this ISO date or timestamp column")
+    report.add_argument("--prediction", help="audit this column of saved predictions instead of fitting")
+    report.add_argument("--margin", help="saved score column, 0 to 1, lowest first (requires --prediction)")
+    report.add_argument("--include-text", action="store_true", help="embed original messages in the local HTML")
+    report.add_argument("--review-percent", type=int, default=10, metavar="0..100", help="initial review budget")
+    report.add_argument("-o", "--output", help="new .html path (default beside the CSV, never overwrites)")
+    report.set_defaults(func=cmd_report)
     models = sub.add_parser("models", help="list local Hugging Face and Ollama models; loads nothing")
     models.add_argument("--ollama-host", default="http://localhost:11434")
     models.set_defaults(func=cmd_models)

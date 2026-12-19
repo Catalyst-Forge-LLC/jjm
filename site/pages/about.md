@@ -11,7 +11,7 @@ order: 1
 <h1>Which decisions need a second look?</h1>
 <p class="value-lede">JJM lets your app choose from a fixed set of answers and flag close calls for review. It runs locally, even on a CPU.</p>
 <p class="review-story">We routed 3,080 support messages to eight teams. The model made 130 mistakes. <strong>Reviewing just 10% of the queue would put 92 of them in front of a human.</strong></p>
-<div class="cta-row"><a class="cta cta-primary" href="#replay-a-queue">Try it on CPU</a><a class="cta cta-secondary" href="/routing-benchmark#review-budget">Check the numbers</a></div>
+<div class="cta-row"><a class="cta cta-primary" href="/bike-shop.html">Explore a report</a><a class="cta cta-secondary" href="#try-your-own-csv">Use your CSV</a></div>
 </div>
 <div class="value-proof review-card">
 <p class="review-caption">Banking77 &nbsp; / &nbsp; 3,080 tickets</p>
@@ -47,10 +47,22 @@ order: 1
 </div>
 </div>
 </fieldset>
-<p class="review-limit">Each dot is one routing error. JJM ranks the smallest gaps between the top two answers first. The count shows errors sent for review, before any corrections.</p>
+<p class="review-limit">Each dot is one routing error. JJM ranks the smallest gaps between the top two answers first. The count shows errors sent for review, before any corrections. <a href="/routing-benchmark#review-budget">Check the numbers</a>.</p>
 </div>
 </div>
 </section>
+
+## Try your own CSV
+
+[Open a sample report](/bike-shop.html) built from 192 fictional bike-shop messages. Pick a review budget, then open **Bookings** to see which appointment requests the model got wrong. The banking results above come from a separate study.
+
+To run your own experiment, use a UTF-8 CSV with a message and its final category on each row. From the [JJM repository](https://github.com/Catalyst-Forge-LLC/jjm) with Python 3.10+ and uv, run this command.
+
+~~~sh
+uv run --extra text jjm report tickets.csv
+~~~
+
+Open `tickets.jjm.html` beside your CSV. The report works offline and omits the original messages by default. It includes row numbers, labels and predictions, so keep it private. You can also [audit an existing model’s predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md) without training anything.
 
 ## Replay a queue
 

@@ -11,6 +11,18 @@ On one [eight-team routing test](docs/REPLAY.md#the-banking77-run), the CPU mode
 
 **Alpha · Apache 2.0.** [Try CPU replay](docs/REPLAY.md) · [Test the experimental assertion profile](docs/ASSERTIONS.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)
 
+## One CSV to an interactive report
+
+From this checkout with Python 3.10+ and uv, run the [fictional bike-shop example](examples/bike-shop.csv).
+
+~~~sh
+uv run --extra text jjm report examples/bike-shop.csv --include-text
+~~~
+
+Open `examples/bike-shop.jjm.html`. Move the review slider, click a category and inspect the misses. Try **Widest gap first** to find errors that looked easy. An [offline example](site/static/bike-shop.html) is also included. Download the HTML to interact with it.
+
+For your own UTF-8 CSV, use columns `message,label` and run `uv run --extra text jjm report tickets.csv`. Messages stay out of the HTML unless you explicitly include them. The report contains row-level results. Keep it private. [Column mapping, time and group splits, saved predictions, and exports](docs/REPORT.md).
+
 ## Try a fitted judgment
 
 **Task:** assign “The settings screen closes itself as soon as it opens” to `billing` or `technical`, the two teams defined in the request.
