@@ -1,6 +1,6 @@
 # JJM experiment log
 
-Last updated: 2026-10-15 (Wilson interval and held-aside wording appended)
+Updated December 18, 2026
 
 This is a lab notebook for the judgment experiments. It is not a model card (that describes a model you ship) and not a test plan (that is a walkthrough of the product). Each entry records one comparison: the question, what each method was allowed to see, the result, and what that result does and does not support.
 
@@ -316,3 +316,8 @@ The same cutoff on messages that never entered an earlier accuracy table.
 ### Caveat
 
 Nineteen errors is a small count. The interval is wide for that reason.
+
+## December 18, 2026 · Review budgets and assertion wording
+
+* [CPU routing replay](REPLAY.md#the-banking77-run) asks how many mistakes fit inside a limited review queue. It records a separate validation-selected fixed gate, its workload drift, the unsuccessful tiny example and the reproduction procedure. Next, use an independent domain and check the errors reviewers actually correct.
+* [Paired assertion trial](ASSERTIONS.md) tests two renderings on the same 4B checkpoint. The opt-in wording improved contradiction recognition. A corrected schedule still caused three misses. The report preserves a disputed label and an exclusion analysis. Next, test independent cases with explicit source precedence.

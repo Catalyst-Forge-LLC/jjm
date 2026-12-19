@@ -3,11 +3,13 @@
 
 # JJM — Just Judgment Machine
 
-**Turn fixed-choice questions into decisions your app can use.**
+**Which decisions need a second look?**
 
-Use JJM when an application must choose among fixed options, such as assigning support messages to teams. Fit a local decision model on labeled examples, then receive a selected option, weights, provenance, and acceptance checks your application can use to route or request review.
+JJM runs fixed-choice decisions locally. Give it the allowed answers, evidence and checks. Your app gets a selection, weights, provenance and a pass, hold or reject result. Replay labeled cases to measure what a review queue would catch. Then rank incoming cases without labels.
 
-**Status: alpha.** This repository is public so people can try it and argue with the numbers. The eight-ticket fitted-head walkthrough is the way to try a real judgment. It downloads one small encoder and has been run on the author's machine. The synthetic commands need no model and only show the envelope. Measured runs are in [Real-model results so far](#real-model-results-so-far). Read [Limits of the numbers](#limits-of-the-numbers) for what those runs cover.
+On one [eight-team routing test](docs/REPLAY.md#the-banking77-run), the CPU model made 130 mistakes in 3,080 tickets. **The first 308 tickets in review order contained 92 of the mistakes.** A random 308 would contain 13 on average. The remaining 38 errors are why the test includes the cost of letting a decision through.
+
+**Alpha · Apache 2.0.** [Try CPU replay](docs/REPLAY.md) · [Test the experimental assertion profile](docs/ASSERTIONS.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)
 
 ## Try a fitted judgment
 

@@ -12,6 +12,27 @@ The supervision differs: JJM and TF-IDF learned from this task's labels; Laya re
 
 [Download the reproducibility bundle](/benchmarks/routing-2026-10-15.zip) · [Try JJM's new CPU text backend](/tfidf)
 
+## Review budget
+
+How many misroutes would a reviewer see? We replayed the same 3,080 test messages through the integrated JJM TF-IDF backend above. Of 3,080 predictions, 2,950 were right and 130 were wrong. Two workflows answer different questions.
+
+**A batch is already waiting.** Rank the tickets by the gap between the top two weights, smallest first. The model sees the ticket alone. The label tells us afterward whether the prediction was correct. A random queue of the same size would include the fraction of errors expected under uniform sampling without replacement.
+
+| Review budget | Tickets | Errors in review | Expected at random | Errors left |
+| --- | ---: | ---: | ---: | ---: |
+| 1% | 30 | 18 | 1.27 | 112 |
+| 5% | 154 | 64 | 6.5 | 66 |
+| 10% | 308 | 92 | 13 | 38 |
+| 20% | 616 | 117 | 26 | 13 |
+
+At 10%, the queue contained 70.8% of the mistakes. The other 2,772 tickets contained 38 misroutes. These figures measure error concentration. We did not measure reviewer performance, time saved or corrections.
+
+**Tickets arrive one at a time.** We set aside 400 validation examples from the original training pool, selected a minimum margin of 0.3191555671818906 for a 40-ticket review budget there and froze it. Applying that requirement to the test set held 275 tickets (8.9%), including 85 mistakes. Of 2,805 that passed, 45 were wrong. The review rate can drift even on a related queue.
+
+Both runs used the same fitted CPU head and the same fixed eight-team mapping. The replay uses a standard margin ranking. It measures the model and policy together. It provides no evidence that the runtime by itself improves classification. Both the task and test split have been studied before. Choose thresholds on your own validation set and measure on separate examples.
+
+[Download the full curve and fixed-policy results](/review-curve.json) · [Run the replay from source](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPLAY.md)
+
 ## Accuracy at two label budgets
 
 Banking77 contains customer messages labeled with 77 banking intents. We fixed a mapping from those intents to eight operational teams: cards, payments, transfers, top-ups, cash, fees and FX, security, and account. This is an **eight-class derived task**, not the standard 77-class Banking77 leaderboard.

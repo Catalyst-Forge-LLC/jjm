@@ -1,18 +1,91 @@
 ---
-title: "Turn fixed-choice questions into decisions your app can use."
-description: "Use JJM when an application must choose among fixed options, such as assigning support messages to teams. Fit a local decision model on labeled examples, then receive a selected option, weights, provenance, and acceptance checks your application can use to route or request review."
+title: "Which decisions need a second look?"
+description: "JJM makes fixed-choice decisions locally. Replay labeled examples to see which mistakes a review queue could surface before you automate."
 order: 1
 ---
 
-<section class="value-hero" aria-label="JJM overview"><div class="value-intro"><div class="value-headline"><p class="value-kind">Local judgment runtime for developers · alpha</p><h1 class="hero-phrased"><span class="hero-phrase">Turn fixed-choice</span> <span class="hero-phrase">questions into decisions</span> <span class="hero-phrase">your app can use.</span></h1></div><div class="value-pitch"><p class="value-lede">Use JJM when an application must choose among fixed options, such as assigning support messages to teams. Fit a local decision model on labeled examples, then receive a selected option, weights, provenance, and acceptance checks your application can use to route or request review.</p><div class="cta-row"><a class="cta cta-primary" href="#try-a-fitted-judgment">Try the local example</a><a class="cta cta-secondary" href="#judgment-example">See a response and routing decision</a></div><p class="value-limit">Alpha. Fit and evaluate on your own labeled cases. Weights are not calibrated probabilities.</p></div></div>
-<figure class="value-proof worked-example" id="judgment-example" tabindex="-1">
-<figcaption>Teach a local model your support categories</figcaption>
-<p class="example-context">The runnable eight-ticket walkthrough uses invented training examples and two teams. It demonstrates fitting and evaluation, not production routing accuracy.</p>
-<section class="example-step" aria-labelledby="example-step-1"><h2 id="example-step-1"><span>1 · Your task</span> Choose billing or technical support</h2><blockquote><p>The settings screen closes itself as soon as it opens.</p></blockquote><p>The application defines two categories: <strong>billing</strong> for charges and refunds, and <strong>technical</strong> for defects and failed operations.</p></section>
-<section class="example-step example-report" aria-labelledby="example-step-2"><h2 id="example-step-2"><span>2 · Fit and evaluate</span> Learn from labeled tickets</h2><p><code>jjm fit</code> fits a small head on eight example tickets. <code>jjm evaluate</code> applies it to the new message and returns the selected team, a weight for each team, and the method and model used.</p><p><a href="#try-a-fitted-judgment">Run the exact commands below</a>.</p></section>
-<section class="example-step" aria-labelledby="example-step-3"><h2 id="example-step-3"><span>3 · Your application decides</span> Route a result or ask for review</h2><p>Your code reads the selection alongside <code>acceptance</code> and provenance. With a backend evaluated for your task, route results your policy accepts, send held results for review, and refuse rejected results.</p><p class="example-payoff">The app gets explicit fields for a defined decision instead of parsing an open-ended paragraph.</p></section>
-<p class="value-note">The tutorial model remains <code>fitted_unvalidated</code> until scope acceptance. Eight rows are enough to demonstrate the commands, not to establish reliable routing. Weights are not calibrated probabilities.</p>
-</figure></section>
+<section class="value-hero" aria-label="JJM overview">
+<div class="value-intro">
+<div class="value-headline">
+<p class="value-kind">Just Judgment Machine · Apache 2.0 · Alpha</p>
+<h1>Which decisions need a second look?</h1>
+<p class="value-lede">JJM lets your app choose from a fixed set of answers and flag close calls for review. It runs locally, even on a CPU.</p>
+<p class="review-story">We routed 3,080 support messages to eight teams. The model made 130 mistakes. <strong>Reviewing just 10% of the queue would put 92 of them in front of a human.</strong></p>
+<div class="cta-row"><a class="cta cta-primary" href="#replay-a-queue">Try it on CPU</a><a class="cta cta-secondary" href="/routing-benchmark#review-budget">Check the numbers</a></div>
+</div>
+<div class="value-proof review-card">
+<p class="review-caption">Banking77 &nbsp; / &nbsp; 3,080 tickets</p>
+<fieldset class="review-picker"><legend>How much can you review?</legend>
+<input type="radio" name="budget" id="budget-1"><label for="budget-1">1%</label>
+<input type="radio" name="budget" id="budget-5"><label for="budget-5">5%</label>
+<input type="radio" name="budget" id="budget-10" checked><label for="budget-10">10%</label>
+<input type="radio" name="budget" id="budget-20"><label for="budget-20">20%</label>
+<div class="review-results" aria-live="polite" aria-atomic="true">
+<div class="budget-result result-1" data-found="18" data-review="30">
+<p><strong>18</strong> of 130 mistakes in 30 tickets</p>
+<div class="mistakes" aria-hidden="true" style="--rows:0;--tail:18"></div>
+<p class="review-key"><span>18 in review</span><span>112 missed</span></p>
+<p class="review-random">Picking 30 at random would include <b>1.3</b> on average.</p>
+</div>
+<div class="budget-result result-5" data-found="64" data-review="154">
+<p><strong>64</strong> of 130 mistakes in 154 tickets</p>
+<div class="mistakes" aria-hidden="true" style="--rows:2;--tail:12"></div>
+<p class="review-key"><span>64 in review</span><span>66 missed</span></p>
+<p class="review-random">Picking 154 at random would include <b>6.5</b> on average.</p>
+</div>
+<div class="budget-result result-10" data-found="92" data-review="308">
+<p><strong>92</strong> of 130 mistakes in 308 tickets</p>
+<div class="mistakes" aria-hidden="true" style="--rows:3;--tail:14"></div>
+<p class="review-key"><span>92 in review</span><span>38 missed</span></p>
+<p class="review-random">Picking 308 at random would include <b>13</b> on average.</p>
+</div>
+<div class="budget-result result-20" data-found="117" data-review="616">
+<p><strong>117</strong> of 130 mistakes in 616 tickets</p>
+<div class="mistakes" aria-hidden="true" style="--rows:4;--tail:13"></div>
+<p class="review-key"><span>117 in review</span><span>13 missed</span></p>
+<p class="review-random">Picking 616 at random would include <b>26</b> on average.</p>
+</div>
+</div>
+</fieldset>
+<p class="review-limit">Each dot is one routing error. JJM ranks the smallest gaps between the top two answers first. The count shows errors sent for review, before any corrections.</p>
+</div>
+</div>
+</section>
+
+## Replay a queue
+
+From the [JJM repository](https://github.com/Catalyst-Forge-LLC/jjm), try a tiny example with Python 3.10+ and uv. The CPU backend learns from eight invented tickets and tests on ten more. It needs no model download or API key.
+
+~~~sh
+uv sync --locked --extra text
+uv run jjm --profiles examples/tfidf/profile.json fit \
+    --profile route-text --criterion examples/tfidf/criterion.json \
+    --examples examples/tfidf/examples.jsonl --promote
+uv run jjm --profiles examples/tfidf/profile.json evaluate \
+    --request examples/tfidf/request.json
+uv run jjm --profiles examples/tfidf/profile.json replay \
+    --request examples/tfidf/request.json \
+    --examples examples/tfidf/replay.jsonl --review-percent 10
+~~~
+
+The single ticket says “The app crashes with an error when I log in.” The response includes these fields, rounded here.
+
+~~~json
+{
+  "prediction": {
+    "selected": "technical",
+    "weights": {"billing": 0.345, "technical": 0.655},
+    "margin": 0.310
+  },
+  "acceptance": {"status": "pass"}
+}
+~~~
+
+A pass means the request’s checks succeeded. The margin is the gap between the two weights. With a minimum margin of 0.35, this same result would be held for review. Your app decides what happens next.
+
+**Try to catch the mistake.** In our ten-ticket example the model made one error. Reviewing the closest call missed it. Change the budget or use `--curve` to see when it enters the queue. Then [replay your own labeled cases](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPLAY.md). Weights are not calibrated probabilities.
+
+**Build the review list.** Replace `replay` with `queue` in the last command. It ignores labels and returns file line numbers in review order. It keeps existing holds and rejects separate. No ticket is changed.
 
 ## Try a fitted judgment
 
@@ -73,7 +146,7 @@ Weights are a normalized readout. Accepting a held-out report records that scope
 
 For a download-free view of the envelope, use the separate [contract demonstration](#check-the-contract-with-no-model). Its synthetic weights do not classify tickets.
 
-## New routing benchmark
+## Comparing models
 
 On our eight-team Banking77 task, Qwen embeddings with a fitted head through JJM
 reached **96.69%**, pretrained Laya **55.32%**, and TF-IDF **95.65%**. JJM and
@@ -83,7 +156,7 @@ median on CPU.
 [Read the full comparison, methods, limits, and reproducible results](/routing-benchmark).
 You can also [try TF-IDF as a JJM backend](/tfidf), with the same judgment contract.
 
-## What has been tried
+## Earlier experiments
 
 Banking77, 77 intents mapped to eight teams, scored against the human labels, on one laptop GPU.
 

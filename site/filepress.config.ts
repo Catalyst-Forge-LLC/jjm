@@ -4,7 +4,7 @@ const github = 'https://github.com/Catalyst-Forge-LLC/jjm';
 
 export default defineFilepressConfig({
 	title: 'JJM',
-	description: "Use JJM when an application must choose among fixed options, such as assigning support messages to teams. Fit a local decision model on labeled examples, then receive a selected option, weights, provenance, and acceptance checks your application can use to route or request review.",
+	description: "JJM makes fixed-choice decisions locally. Replay labeled examples to see which mistakes a review queue could surface before you automate.",
 	tagline: 'Just judgment.',
 	lede: "Local judgment runtime for developers · alpha",
 	url: 'https://jjm.dev',
