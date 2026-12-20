@@ -4,9 +4,9 @@ const github = 'https://github.com/Catalyst-Forge-LLC/jjm';
 
 export default defineFilepressConfig({
 	title: 'JJM',
-	description: "Use a small CPU model for routine decisions. Route low scores to a larger local model and keep a record of both judgments.",
-	tagline: 'Local decision routing.',
-	lede: "Intelligent local routing for developers · alpha",
+	description: "Use a small model for everyday decisions. Bring in a larger one when needed. See how much time you save and which answers change.",
+	tagline: 'Just Judgment Machine',
+	lede: "Every model wants to answer your question. JJM helps you decide which model should.",
 	url: 'https://jjm.dev',
 	author: 'Catalyst Forge LLC',
 	logo: '/wordmark.svg',
@@ -14,9 +14,9 @@ export default defineFilepressConfig({
 	homePage: 'about',
 	nav: [
 		{ label: 'Home', href: '/' },
-		{ label: 'Routing', href: '/routing' },
-		{ label: 'Benchmark', href: '/routing-benchmark' },
-		{ label: 'CPU backend', href: '/tfidf' },
+		{ label: 'How it works', href: '/routing' },
+		{ label: 'Timing', href: '/news' },
+		{ label: 'Studies', href: '/routing-benchmark' },
 		{ label: 'GitHub', href: github, icon: 'github' }
 	],
 	footerLinks: [

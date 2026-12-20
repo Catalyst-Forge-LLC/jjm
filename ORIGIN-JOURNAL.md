@@ -59,3 +59,11 @@ Most of those bulletins used the phase word, so we tried 89 from six other provi
 The most useful part of the incident experiment lived in a trial script. To try the same idea on a different queue, a developer would have to rebuild it. We made [`jjm route`](docs/ROUTING.md) a command and a Python API. Preview shows which records would reach another model, even on a laptop where that model has never run.
 
 The new path reproduced all 342 decisions and their call counts. The tiny [eight-bulletin demo](examples/routing/demo.py) taught a different lesson. Five records would have gone to JEV, yet one of two CPU errors would have stayed behind. We now show that number before the first live call. What should a team spend its next model call on?
+
+## December 20, 2026 · Did it actually save time?
+
+“CPU alone” sounded like a choice about hardware. Both models could run on equipment the reader already owned. The question underneath it was simpler. **Every model wants to answer your question. JJM helps you decide which model should.**
+
+Counting calls was only half an answer, so we [wrote down the comparison first](trials/news-protocol.md) and timed a [news desk sorting 240 headlines](docs/NEWS.md). The small model alone finished in just over half a second. The larger one took about 69 seconds. Choosing between them took about 38 seconds and matched 10 more of the source categories than the larger model alone. The three timings varied, even though all the decisions repeated.
+
+The fastest option was the one that made the most mistakes. How many seconds would a team spend to prevent one more wrong decision?

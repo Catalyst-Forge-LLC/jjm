@@ -1,117 +1,172 @@
 ---
-title: "Which decisions need a bigger model?"
-description: "Use a small CPU model for routine decisions. Route low scores to a larger local model and keep a record of both judgments."
+title: "Every model wants to answer your question. JJM helps you decide which model should."
+description: "Use a small model for everyday decisions. Bring in a larger one when needed. See how much time you save and which answers change."
 order: 1
 ---
 
-<section class="value-hero" aria-label="Intelligent routing">
+<section class="value-hero" aria-label="Just Judgment Machine">
 <div class="value-intro">
 <div class="value-headline">
-<p class="value-kind">Just Judgment Machine · Apache 2.0 · Alpha</p>
-<h1>Which decisions need a bigger model?</h1>
-<p class="value-lede">Train a small classifier on your past decisions. JJM runs it on your CPU and sends uncertain cases to a larger local model. You set the cutoff.</p>
-<p class="review-story">On 253 public incident updates, JJM matched the accuracy of calling AutoTrust JEV every time, with <strong>77% fewer JEV calls.</strong></p>
-<div class="cta-row"><a class="cta cta-primary" href="/routing">Try intelligent routing</a><a class="cta cta-secondary" href="/log-checks.html">Review incidents</a></div>
+<p class="value-kind">Open source · Runs locally</p>
+<h1>Every model wants to answer your question. <span>JJM helps you decide which model should.</span></h1>
+<p class="value-lede">Imagine sorting a thousand support tickets. A small model handles the familiar ones. When it’s unsure, JJM asks a larger model you choose.</p>
+<ul class="benefits">
+<li>Spend less time waiting on routine decisions.</li>
+<li>Preview what the larger model would see.</li>
+<li>See which mistakes JJM catches on your past work.</li>
+<li>Keep your records on machines you control.</li>
+</ul>
+<div class="cta-row"><a class="cta cta-primary" href="/routing">See how it works</a><a class="cta cta-secondary" href="/bike-shop.html">Try a sample report</a></div>
 </div>
-<div class="value-proof routing-card">
-<fieldset class="route-set"><legend>Public incident updates</legend>
-<input type="radio" name="sample" id="sample-main" checked><label for="sample-main">253 updates</label>
-<input type="radio" name="sample" id="sample-hard"><label for="sample-hard">89 harder cases</label>
+<div class="value-proof proof-card">
+<fieldset><legend>Compare real results</legend>
+<input type="radio" name="proof" id="proof-news" checked><label for="proof-news">News headlines</label>
+<input type="radio" name="proof" id="proof-service"><label for="proof-service">Service updates</label>
+<div class="proof-panels" aria-live="polite" aria-atomic="true">
+<div class="proof-panel proof-news">
+<p class="proof-title">45% less time</p>
+<p class="proof-text">JJM sorted 240 headlines 31 seconds faster than the larger model alone and got 10 more right.</p>
+<div class="proof-grid">
+<span class="column">Approach</span><span class="column number">Time</span><span class="column number">Correct</span>
+<span class="measure">Larger model</span><span class="measure number">68.9s</span><span class="measure number">206</span>
+<span class="track" aria-hidden="true" style="--pct:100.00%;--fill:#ad542b"></span>
+<span class="measure chosen">JJM chooses</span><span class="measure chosen number">37.7s</span><span class="measure chosen number">216</span>
+<span class="track" aria-hidden="true" style="--pct:54.76%;--fill:#176e61"></span>
+<span class="measure">Small model</span><span class="measure number">0.56s</span><span class="measure number">202</span>
+<span class="track" aria-hidden="true" style="--pct:0.81%;--fill:#817568"></span>
+</div>
+<p class="proof-foot">Median of three runs on our setup. Training the small model took 7 seconds up front. <a href="/news">See all three runs</a></p>
+</div>
+<div class="proof-panel proof-service">
+<p class="proof-title">77% fewer calls</p>
+<p class="proof-text">Which stage has a service issue reached? JJM matched the larger model’s score on 253 updates while asking it for help just 58 times.</p>
+<div class="proof-grid">
+<span class="column">Approach</span><span class="column number">Calls</span><span class="column number">Correct</span>
+<span class="measure">Larger model</span><span class="measure number">253</span><span class="measure number">244</span>
+<span class="track" aria-hidden="true" style="--pct:100.00%;--fill:#ad542b"></span>
+<span class="measure chosen">JJM chooses</span><span class="measure chosen number">58</span><span class="measure chosen number">244</span>
+<span class="track" aria-hidden="true" style="--pct:22.92%;--fill:#176e61"></span>
+<span class="measure">Small model</span><span class="measure number">0</span><span class="measure number">224</span>
+<span class="track" aria-hidden="true" style="--pct:0.00%;--fill:#817568"></span>
+</div>
+<p class="proof-foot">Calls count how often the larger model ran. JJM fixed two mistakes and made two new ones. <a href="/log-checks.html#public">See the incident study</a></p>
+</div>
+</div>
 </fieldset>
-<fieldset class="route-modes"><legend>Ask JEV below this CPU score</legend>
-<input type="radio" name="cutoff" id="mode-cpu"><label for="mode-cpu">CPU only</label>
-<input type="radio" name="cutoff" id="mode-70" checked><label for="mode-70">0.70</label>
-<input type="radio" name="cutoff" id="mode-90"><label for="mode-90">0.90</label>
-<input type="radio" name="cutoff" id="mode-jev"><label for="mode-jev">JEV only</label>
-</fieldset>
-<div class="route-results" aria-live="polite" aria-atomic="true">
-<div class="route-result result-main-cpu" data-total="253" data-calls="0" data-correct="224">
-<div class="call-stats"><div><b>0</b> JEV calls</div><div><b>88.5%</b> accuracy</div></div>
-<div class="call-map" aria-hidden="true" style="--cols:23;--lines:11;--solid:0;--partial:0;--empty:0"></div>
-<div class="call-key"><span>253 CPU only</span><span>0 to JEV</span></div>
-<p class="route-note">224 of 253 labels matched · CPU classifier alone.</p>
-</div>
-<div class="route-result result-main-70" data-total="253" data-calls="58" data-correct="244">
-<div class="call-stats"><div><b>58</b> JEV calls</div><div><b>96.4%</b> accuracy</div></div>
-<div class="call-map" aria-hidden="true" style="--cols:23;--lines:11;--solid:2;--partial:12;--empty:0"></div>
-<div class="call-key"><span>195 CPU only</span><span>58 to JEV</span></div>
-<p class="route-note">244 of 253 labels matched · Live routing test.</p>
-</div>
-<div class="route-result result-main-90" data-total="253" data-calls="219" data-correct="244">
-<div class="call-stats"><div><b>219</b> JEV calls</div><div><b>96.4%</b> accuracy</div></div>
-<div class="call-map" aria-hidden="true" style="--cols:23;--lines:11;--solid:9;--partial:12;--empty:0"></div>
-<div class="call-key"><span>34 CPU only</span><span>219 to JEV</span></div>
-<p class="route-note">244 of 253 labels matched · Simulated from saved scores.</p>
-</div>
-<div class="route-result result-main-jev" data-total="253" data-calls="253" data-correct="244">
-<div class="call-stats"><div><b>253</b> JEV calls</div><div><b>96.4%</b> accuracy</div></div>
-<div class="call-map" aria-hidden="true" style="--cols:23;--lines:11;--solid:11;--partial:0;--empty:0"></div>
-<div class="call-key"><span>0 CPU only</span><span>253 to JEV</span></div>
-<p class="route-note">244 of 253 labels matched · Direct AutoTrust JEV.</p>
-</div>
-<div class="route-result result-hard-cpu" data-total="89" data-calls="0" data-correct="48">
-<div class="call-stats"><div><b>0</b> JEV calls</div><div><b>53.9%</b> accuracy</div></div>
-<div class="call-map" aria-hidden="true" style="--cols:15;--lines:6;--solid:0;--partial:0;--empty:1"></div>
-<div class="call-key"><span>89 CPU only</span><span>0 to JEV</span></div>
-<p class="route-note">48 of 89 labels matched · CPU classifier alone.</p>
-</div>
-<div class="route-result result-hard-70" data-total="89" data-calls="58" data-correct="54">
-<div class="call-stats"><div><b>58</b> JEV calls</div><div><b>60.7%</b> accuracy</div></div>
-<div class="call-map" aria-hidden="true" style="--cols:15;--lines:6;--solid:3;--partial:13;--empty:1"></div>
-<div class="call-key"><span>31 CPU only</span><span>58 to JEV</span></div>
-<p class="route-note">54 of 89 labels matched · Live routing test.</p>
-</div>
-<div class="route-result result-hard-90" data-total="89" data-calls="88" data-correct="46">
-<div class="call-stats"><div><b>88</b> JEV calls</div><div><b>51.7%</b> accuracy</div></div>
-<div class="call-map" aria-hidden="true" style="--cols:15;--lines:6;--solid:5;--partial:13;--empty:1"></div>
-<div class="call-key"><span>1 CPU only</span><span>88 to JEV</span></div>
-<p class="route-note">46 of 89 labels matched · Simulated from saved scores.</p>
-</div>
-<div class="route-result result-hard-jev" data-total="89" data-calls="89" data-correct="50">
-<div class="call-stats"><div><b>89</b> JEV calls</div><div><b>56.2%</b> accuracy</div></div>
-<div class="call-map" aria-hidden="true" style="--cols:15;--lines:6;--solid:5;--partial:14;--empty:1"></div>
-<div class="call-key"><span>0 CPU only</span><span>89 to JEV</span></div>
-<p class="route-note">50 of 89 labels matched · Direct AutoTrust JEV.</p>
-</div>
-</div>
-<p class="route-limit">Each dot is one update. The harder test uses six other providers and excludes updates that name their phase. <a href="/log-checks.html#public">Inspect the results</a>.</p>
 </div>
 </div>
 </section>
 
-## Preview a route
+## What would you like to try?
 
-From the [JJM checkout](https://github.com/Catalyst-Forge-LLC/jjm), try eight fictional bulletins with Python 3.10+ and uv. The demo trains a temporary CPU classifier and shows which updates would go to a second model. It makes no JEV calls.
-
-~~~sh
-uv run --extra text python examples/routing/demo.py
-~~~
-
-[Set up your own route](/routing) or [start with a labeled CSV](#try-your-own-csv). Each live decision records the model used and the checks it passed. If required evidence is missing, routing stops for review.
+<details class="deep-dive" id="your-data">
+<summary>Test JJM on your own decisions</summary>
 
 ## Try your own CSV
 
-[Open a sample report](/bike-shop.html) built from 192 fictional bike-shop messages. Pick a review budget, then open **Bookings** to see which appointment requests the model got wrong. The incident results above come from separate studies.
+Start with messages you’ve already sorted. Each row needs the original message and the category you gave it. JJM learns from some of those examples and checks its answers on the rest. Use the report to see which decisions are worth a closer look.
 
-To run your own experiment, use a UTF-8 CSV with a message and its final category on each row. From the [JJM repository](https://github.com/Catalyst-Forge-LLC/jjm) with Python 3.10+ and uv, run this command.
+From the [JJM repository](https://github.com/Catalyst-Forge-LLC/jjm) with Python 3.10+ and uv, use a UTF-8 CSV with columns `message,label`.
 
 ~~~sh
 uv run --extra text jjm report tickets.csv
 ~~~
 
-Open `tickets.jjm.html` beside your CSV. The report works offline and omits the original messages by default. It includes row numbers, labels and predictions, so keep it private. You can also [audit an existing model’s predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md) without training anything.
+Open `tickets.jjm.html` beside your CSV. The report works offline and omits the messages by default. It includes row numbers, labels and predictions, so keep it private. [Audit saved predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md#compare-models) or [open the sample report](/bike-shop.html) built from 192 fictional bike-shop messages.
+
+## Preview a route
+
+To see which cases would reach another model, try eight fictional service updates. This demo starts a temporary small model and never contacts the larger one.
+
+~~~sh
+uv run --extra text python examples/routing/demo.py
+~~~
+
+[Set up your own route](/routing) · [Read the full guide](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/ROUTING.md)
+
+</details>
+
+<details class="deep-dive" id="service-results">
+<summary>Compare two models on real service updates</summary>
 
 ## When should JJM call AutoTrust JEV?
 
-[Review an incident handoff](/log-checks.html). In a synthetic exercise, JJM checked timestamps and counts and flagged seven errors in seven reviews. Checking JEV’s closest calls caught three.
+The job was to identify the stage of a service issue. Was the team investigating, working on a known cause, monitoring a fix or reporting a resolution? The small model learned from earlier updates. The larger model was AutoTrust JEV. Choose when JJM should ask JEV. A higher cutoff means it gets more work. Only the 0.90 setting is simulated.
 
-[See the public-data test](/log-checks.html#public). A small CPU classifier handled 195 of 253 public incident updates. JJM called AutoTrust JEV just 58 times. This matched **244 provider labels**, the same count as running JEV on every update. Try the harder set from six other providers, too.
+<div class="value-proof routing-card">
+<fieldset class="route-set"><legend>Public incident updates</legend>
+<input type="radio" name="sample" id="sample-main" checked><label for="sample-main">253 updates</label>
+<input type="radio" name="sample" id="sample-hard"><label for="sample-hard">89 harder cases</label>
+</fieldset>
+<fieldset class="route-modes"><legend>When should the larger model step in?</legend>
+<input type="radio" name="cutoff" id="mode-cpu"><label for="mode-cpu">Small only</label>
+<input type="radio" name="cutoff" id="mode-70" checked><label for="mode-70">Below 0.70</label>
+<input type="radio" name="cutoff" id="mode-90"><label for="mode-90">Below 0.90</label>
+<input type="radio" name="cutoff" id="mode-jev"><label for="mode-jev">Larger only</label>
+</fieldset>
+<div class="route-results" aria-live="polite" aria-atomic="true">
+<div class="route-result result-main-cpu" data-total="253" data-calls="0" data-correct="224">
+<div class="call-stats"><div><b>0</b> calls to the larger model</div><div><b>88.5%</b> accuracy</div></div>
+<div class="call-map" aria-hidden="true" style="--cols:23;--lines:11;--solid:0;--partial:0;--empty:0"></div>
+<div class="call-key"><span>253 small model only</span><span>0 to the larger model</span></div>
+<p class="route-note">224 of 253 labels matched · Small model alone.</p>
+</div>
+<div class="route-result result-main-70" data-total="253" data-calls="58" data-correct="244">
+<div class="call-stats"><div><b>58</b> calls to the larger model</div><div><b>96.4%</b> accuracy</div></div>
+<div class="call-map" aria-hidden="true" style="--cols:23;--lines:11;--solid:2;--partial:12;--empty:0"></div>
+<div class="call-key"><span>195 small model only</span><span>58 to the larger model</span></div>
+<p class="route-note">244 of 253 labels matched · Live routing test.</p>
+</div>
+<div class="route-result result-main-90" data-total="253" data-calls="219" data-correct="244">
+<div class="call-stats"><div><b>219</b> calls to the larger model</div><div><b>96.4%</b> accuracy</div></div>
+<div class="call-map" aria-hidden="true" style="--cols:23;--lines:11;--solid:9;--partial:12;--empty:0"></div>
+<div class="call-key"><span>34 small model only</span><span>219 to the larger model</span></div>
+<p class="route-note">244 of 253 labels matched · Simulated from saved scores.</p>
+</div>
+<div class="route-result result-main-jev" data-total="253" data-calls="253" data-correct="244">
+<div class="call-stats"><div><b>253</b> calls to the larger model</div><div><b>96.4%</b> accuracy</div></div>
+<div class="call-map" aria-hidden="true" style="--cols:23;--lines:11;--solid:11;--partial:0;--empty:0"></div>
+<div class="call-key"><span>0 small model only</span><span>253 to the larger model</span></div>
+<p class="route-note">244 of 253 labels matched · Direct AutoTrust JEV.</p>
+</div>
+<div class="route-result result-hard-cpu" data-total="89" data-calls="0" data-correct="48">
+<div class="call-stats"><div><b>0</b> calls to the larger model</div><div><b>53.9%</b> accuracy</div></div>
+<div class="call-map" aria-hidden="true" style="--cols:15;--lines:6;--solid:0;--partial:0;--empty:1"></div>
+<div class="call-key"><span>89 small model only</span><span>0 to the larger model</span></div>
+<p class="route-note">48 of 89 labels matched · Small model alone.</p>
+</div>
+<div class="route-result result-hard-70" data-total="89" data-calls="58" data-correct="54">
+<div class="call-stats"><div><b>58</b> calls to the larger model</div><div><b>60.7%</b> accuracy</div></div>
+<div class="call-map" aria-hidden="true" style="--cols:15;--lines:6;--solid:3;--partial:13;--empty:1"></div>
+<div class="call-key"><span>31 small model only</span><span>58 to the larger model</span></div>
+<p class="route-note">54 of 89 labels matched · Live routing test.</p>
+</div>
+<div class="route-result result-hard-90" data-total="89" data-calls="88" data-correct="46">
+<div class="call-stats"><div><b>88</b> calls to the larger model</div><div><b>51.7%</b> accuracy</div></div>
+<div class="call-map" aria-hidden="true" style="--cols:15;--lines:6;--solid:5;--partial:13;--empty:1"></div>
+<div class="call-key"><span>1 small model only</span><span>88 to the larger model</span></div>
+<p class="route-note">46 of 89 labels matched · Simulated from saved scores.</p>
+</div>
+<div class="route-result result-hard-jev" data-total="89" data-calls="89" data-correct="50">
+<div class="call-stats"><div><b>89</b> calls to the larger model</div><div><b>56.2%</b> accuracy</div></div>
+<div class="call-map" aria-hidden="true" style="--cols:15;--lines:6;--solid:5;--partial:14;--empty:1"></div>
+<div class="call-key"><span>0 small model only</span><span>89 to the larger model</span></div>
+<p class="route-note">50 of 89 labels matched · Direct AutoTrust JEV.</p>
+</div>
+</div>
+<p class="route-limit">Each dot is one update. The harder test uses six other providers and excludes updates that name their phase. <a href="/log-checks.html#public">Inspect the results</a>.</p>
+</div>
 
-[Compare JJM backends](/log-checks.html#upgrade) · [Earlier 90-claim experiment](/judges.html) · [Compare your own predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md#compare-models)
+[Inspect the service updates](/log-checks.html#public) · [Read the timed headline test](/news) · [Review a fictional incident](/log-checks.html)
+
+</details>
+
+<details class="deep-dive" id="human-review">
+<summary>See which mistakes a person could catch</summary>
 
 ## What should a person review?
 
-On a separate test, a CPU model routed 3,080 banking messages to eight teams and made 130 mistakes. Reviewing 10% of the queue would put 92 mistakes in front of a person.
+On a separate test, a small model sorted 3,080 banking messages among eight teams and made 130 mistakes. Reviewing 10% of the queue would put 92 mistakes in front of a person.
 
 <div class="value-proof review-card">
 <p class="review-caption">Banking77 &nbsp; / &nbsp; 3,080 tickets</p>
@@ -150,9 +205,16 @@ On a separate test, a CPU model routed 3,080 banking messages to eight teams and
 <p class="review-limit">Each dot is one routing error. JJM ranks the smallest gaps between the top two answers first. The count shows errors sent for review, before any corrections. <a href="/routing-benchmark#review-budget">Check the numbers</a>.</p>
 </div>
 
+[Explore the banking study](/routing-benchmark) · [Compare other models](/judges.html)
+
+</details>
+
+<details class="deep-dive" id="developer-examples">
+<summary>Explore code examples and earlier experiments</summary>
+
 ## Replay a queue
 
-From the [JJM repository](https://github.com/Catalyst-Forge-LLC/jjm), try a tiny example with Python 3.10+ and uv. The CPU backend learns from eight invented tickets and tests on ten more. It needs no model download or API key.
+From the [JJM repository](https://github.com/Catalyst-Forge-LLC/jjm), try a tiny example with Python 3.10+ and uv. The small model learns from eight invented tickets and tests on ten more. It needs no model download or API key.
 
 ~~~sh
 uv sync --locked --extra text
@@ -333,3 +395,5 @@ uv run jjm evaluate --request examples/route-ticket.json
 JJM depends on [AnyJev](https://github.com/nokia-applied-research/AnyJev), Apache-2.0. JJM is not affiliated with TypeSafe AI or Jev.
 
 Built by [Catalyst Forge LLC](https://www.catalystforge.com).
+
+</details>

@@ -3,11 +3,13 @@
 
 # JJM — Just Judgment Machine
 
-**Which decisions need a bigger model?**
+**Every model wants to answer your question. JJM helps you decide which model should.**
 
-Train a small classifier on past decisions and let it handle routine cases on your CPU. With `jjm route`, you choose when a larger local model gets a turn. Preview the split on your own records, measure what each model gets right and inspect the checks behind each decision.
+A small model can sort familiar work quickly. JJM asks a larger model when the first model is unsure. You choose when that happens, preview which records it would see and check the results on past decisions. Both models can run on hardware you control.
 
-On [253 public incident updates](docs/PUBLIC-INCIDENTS.md), the CPU handled 195 and JJM sent 58 to AutoTrust JEV. **244 labels matched, with 77% fewer JEV calls** than asking JEV every time. Two mistakes disappeared and two new ones surfaced. [Try the harder cases](site/static/log-checks.html#public).
+On [240 news headlines](docs/NEWS.md), JJM took **45% less time** than asking the larger model every time and got **10 more right**. Median time fell from 68.9 to 37.7 seconds. Training the small model took 7 seconds once. The [small model alone](site/static/benchmarks/news-decisions.csv) was fastest, with 202 correct versus 216 for JJM choosing between them.
+
+On [253 public service updates](docs/PUBLIC-INCIDENTS.md), JJM matched the larger model’s 244 correct answers in total with **77% fewer calls**. The two methods made different mistakes.
 
 **Alpha · Apache 2.0.** [Routing guide](docs/ROUTING.md) · [Review queue](docs/REPLAY.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)
 

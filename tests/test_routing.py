@@ -258,6 +258,6 @@ def test_public_routing_matches_recorded_live_decisions_and_homepage(cohort, sav
         card = page.split(f'route-result result-{cohort}-{mode}"', 1)[1].split("</p>", 1)[0]
         count, correct, calls = len(rows), decisions[key]["correct"], decisions[key]["calls"]
         assert f"{correct} of {count} labels matched" in card
-        assert f"{calls} to JEV" in card
+        assert f"{calls} to the larger model" in card
         assert f"{correct / count:.1%}" in card
         assert ("Simulated" in card) == (mode == "90")

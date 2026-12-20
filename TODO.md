@@ -3,7 +3,8 @@
 ## Build (current phase)
 
 - [x] Intelligent routing for one decision or a batch, preview, labeled comparisons and a [local demo](docs/ROUTING.md)
-- [ ] Test a frozen cutoff on a new workload and measure end-to-end time, CPU cost and errors alongside calls saved.
+- [x] Time a frozen cutoff on [a new workload](docs/NEWS.md), including fit time, repeat runs and errors.
+- [ ] Measure processor utilization, energy and local vs network timing on fresh batched and concurrent workloads.
 
 - [x] Contract parsing, validation, digests, and criterion compiler
 - [x] Synthetic adapter, gate engine, envelope self-check, and CLI (`evaluate`, `capabilities`, `doctor`)

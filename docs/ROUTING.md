@@ -2,6 +2,8 @@
 
 Which cases deserve a larger model? Give JJM a small classifier, a second profile and a cutoff. It checks each decision, invokes the second model only for eligible low scores and returns a record of what happened. Preview the policy before sending any cases to the second profile.
 
+The **small model** in the examples is a text classifier that learns from labeled decisions. The **larger model** is AutoTrust JEV. Both run locally in our tests. The profile name `cpu` identifies this particular classifier. Processor choice, model size and where you host the model are separate decisions. See the [timed headline comparison](../site/pages/news.md) for the actual setup.
+
 [Run the demo](#run-the-demo) · [Measure a batch](#measure-a-batch) · [Python](#python) · [Read a decision](#read-a-decision) · [Public study](PUBLIC-INCIDENTS.md)
 
 ## Run the demo
@@ -12,14 +14,14 @@ From a checkout with Python 3.10+ and uv, run the following command. The first r
 uv run --extra text python examples/routing/demo.py
 ~~~
 
-The [demo](../examples/routing/demo.py) uses 20 fictional incident bulletins to train and validate a temporary classifier, then previews eight more. What matters is which mistakes stay on the CPU. In our run at 0.40 the preview returned the following counts.
+The [demo](../examples/routing/demo.py) uses 20 fictional incident bulletins to train and validate a temporary classifier, then previews eight more. What matters is which mistakes the small model keeps. In our run at 0.40 the preview returned the following counts.
 
 | Field in `summary` | Value | Meaning |
 | --- | ---: | --- |
-| `paths.primary` | 3 | Three decisions stayed on the CPU. |
+| `paths.primary` | 3 | The small model handled three decisions. |
 | `paths.preview` | 5 | Five records would go to JEV. |
 | `secondary_calls` | 0 | Preview never started JEV. |
-| `primary_errors` | 2 | Two passing CPU predictions were wrong. |
+| `primary_errors` | 2 | The small model made two mistakes. |
 | `primary_errors_referred` | 1 | Only one of those mistakes would reach JEV. |
 | `errors` | 1 | One mistake remained among the three final selections. |
 
