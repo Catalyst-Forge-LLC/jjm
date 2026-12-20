@@ -4,9 +4,9 @@ const github = 'https://github.com/Catalyst-Forge-LLC/jjm';
 
 export default defineFilepressConfig({
 	title: 'JJM',
-	description: "JJM makes fixed-choice decisions locally. Replay labeled examples to see which mistakes a review queue could surface before you automate.",
-	tagline: 'Just judgment.',
-	lede: "Local judgment runtime for developers · alpha",
+	description: "Use a small CPU model for routine decisions. Route low scores to a larger local model and keep a record of both judgments.",
+	tagline: 'Local decision routing.',
+	lede: "Intelligent local routing for developers · alpha",
 	url: 'https://jjm.dev',
 	author: 'Catalyst Forge LLC',
 	logo: '/wordmark.svg',
@@ -14,6 +14,7 @@ export default defineFilepressConfig({
 	homePage: 'about',
 	nav: [
 		{ label: 'Home', href: '/' },
+		{ label: 'Routing', href: '/routing' },
 		{ label: 'Benchmark', href: '/routing-benchmark' },
 		{ label: 'CPU backend', href: '/tfidf' },
 		{ label: 'GitHub', href: github, icon: 'github' }

@@ -4,6 +4,8 @@ Suppose 3,080 tickets arrived overnight and a team can open 308. A model with 95
 
 JJM offers two local commands for this job. `replay` measures what would happen to labeled examples. `queue` picks lines from a real batch without needing labels. Neither command executes actions, promotes a head, updates a policy or writes a review decision.
 
+For a second model to handle low-scoring decisions, use [intelligent routing](ROUTING.md). Its preview shows exactly which rows would leave the first model. The review budgets below rank work for a person.
+
 ## Try the small example
 
 Use Python 3.10+ and uv from the repository root. This fits a CPU classifier using eight invented tickets and the example artifact store under `runs/tfidf`. The fit command promotes this example head there. Use a separate profile and artifact directory if you already rely on a head in that store.

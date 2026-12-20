@@ -62,17 +62,12 @@ def review_curve(passed: list[tuple[float, bool]], budgets: Iterable[int]) -> li
     return points
 
 
-def _score(template: dict, lines: Iterable[bytes], profiles: dict[str, Profile],
-           budgets: Iterable[int], *, labeled: bool, checks: dict) -> dict[str, Any]:
+def load_examples(template: dict, lines: Iterable[bytes], *, labeled: bool) -> list[tuple]:
+    """Validate the entire set before the first call. Labels stay out of requests."""
     if len(template["criteria"]) != 1:
         raise invalid("Use one fixed criterion per request.")
     criterion = template["criteria"][0]
     allowed = outcome_ids(criterion)
-    pid = template["profile_id"]
-    if pid not in profiles or profiles[pid].execution_mode != "real":
-        raise invalid("Use a configured real profile.")
-    budgets = _budgets(budgets)
-    artifact = None
     examples = []
     for number, raw in enumerate(lines, 1):
         if not raw.strip():
@@ -93,6 +88,17 @@ def _score(template: dict, lines: Iterable[bytes], profiles: dict[str, Profile],
         examples.append((number, load_request(json.dumps(request).encode()), row["label"] if labeled else None))
     if not examples:
         raise invalid("Provide at least one example.")
+    return examples
+
+
+def _score(template: dict, lines: Iterable[bytes], profiles: dict[str, Profile],
+           budgets: Iterable[int], *, labeled: bool, checks: dict) -> dict[str, Any]:
+    pid = template["profile_id"]
+    if pid not in profiles or profiles[pid].execution_mode != "real":
+        raise invalid("Use a configured real profile.")
+    budgets = _budgets(budgets)
+    artifact = None
+    examples = load_examples(template, lines, labeled=labeled)
 
     passed = []
     review_rows = []
@@ -131,7 +137,7 @@ def _score(template: dict, lines: Iterable[bytes], profiles: dict[str, Profile],
                 review_rows.append((prediction["margin"], number))
     report = {
         "engine_version": ENGINE_VERSION, "profile_id": pid, "scope_id": template["scope_id"],
-        "criterion_id": criterion["id"], "identity": config, "artifact_id": artifact,
+        "criterion_id": template["criteria"][0]["id"], "identity": config, "artifact_id": artifact,
         "rows": len(examples), "gates": {g: gates[g] for g in ("pass", "hold", "reject")},
         "reasons": dict(reasons), "ranking": "ascending_margin_among_passes_whole_ties",
     }

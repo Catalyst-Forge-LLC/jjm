@@ -53,3 +53,9 @@ Direct JEV beat the upgraded JJM configuration on our 24 examples. Adding just J
 The synthetic demo made the checks look compelling. On [253 later public updates](docs/PUBLIC-INCIDENTS.md), disagreements and score ranking each caught seven of nine errors in 31 reviews. The surprise came when a small classifier got the first chance to decide. It handled 195 updates and referred 58 to JEV. The total matched the provider’s tag as often as calling JEV every time. Two misses disappeared and two new ones took their place.
 
 Most of those bulletins used the phase word, so we tried 89 from six other providers that never used one. Accuracy fell sharply for everyone. CPU-first routing still saved calls, but disagreement checks missed twice as many errors as score ranking at equal review count. Which local policy will keep working when a team changes how it writes?
+
+## December 20, 2026 · A cutoff you can try before you trust it
+
+The most useful part of the incident experiment lived in a trial script. To try the same idea on a different queue, a developer would have to rebuild it. We made [`jjm route`](docs/ROUTING.md) a command and a Python API. Preview shows which records would reach another model, even on a laptop where that model has never run.
+
+The new path reproduced all 342 decisions and their call counts. The tiny [eight-bulletin demo](examples/routing/demo.py) taught a different lesson. Five records would have gone to JEV, yet one of two CPU errors would have stayed behind. We now show that number before the first live call. What should a team spend its next model call on?

@@ -1,0 +1,20 @@
+{"state":{"id":"train-1","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Intermittent latency spike on the payment gateway under investigation.","evidence":[]},"label":"investigating"}
+{"state":{"id":"train-2","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Team is investigating elevated error rates across the search cluster.","evidence":[]},"label":"investigating"}
+{"state":{"id":"train-3","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"We are investigating unusual connection timeouts reported by mobile clients.","evidence":[]},"label":"investigating"}
+{"state":{"id":"train-4","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Ops is investigating packet loss between availability zones two and three.","evidence":[]},"label":"investigating"}
+{"state":{"id":"train-5","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Engineers investigating a sudden drop in cache hit ratios overnight.","evidence":[]},"label":"investigating"}
+{"state":{"id":"train-6","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Root cause identified as a misconfigured load balancer health check.","evidence":[]},"label":"identified"}
+{"state":{"id":"train-7","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"The team identified a memory leak in the session service.","evidence":[]},"label":"identified"}
+{"state":{"id":"train-8","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Incident identified as stemming from an expired TLS certificate.","evidence":[]},"label":"identified"}
+{"state":{"id":"train-9","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"We identified the offending query causing replication lag on replicas.","evidence":[]},"label":"identified"}
+{"state":{"id":"train-10","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Cause identified as a bad deploy that corrupted the config.","evidence":[]},"label":"identified"}
+{"state":{"id":"train-11","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Service is stable after the fix and we are monitoring closely.","evidence":[]},"label":"monitoring"}
+{"state":{"id":"train-12","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Team monitoring error budgets after the database failover completed.","evidence":[]},"label":"monitoring"}
+{"state":{"id":"train-13","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Watching dashboards and monitoring alert thresholds for the next hour.","evidence":[]},"label":"monitoring"}
+{"state":{"id":"train-14","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Monitoring queue depth to confirm the backlog drains fully.","evidence":[]},"label":"monitoring"}
+{"state":{"id":"train-15","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"We are monitoring p99 latency to ensure it stays within bounds.","evidence":[]},"label":"monitoring"}
+{"state":{"id":"train-16","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Patch applied and the issue is fully resolved for all users.","evidence":[]},"label":"resolved"}
+{"state":{"id":"train-17","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Incident resolved after rolling back the problematic configuration change.","evidence":[]},"label":"resolved"}
+{"state":{"id":"train-18","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"The disk space issue is resolved and alerts cleared.","evidence":[]},"label":"resolved"}
+{"state":{"id":"train-19","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Resolved by restarting the stuck worker pool and draining queues.","evidence":[]},"label":"resolved"}
+{"state":{"id":"train-20","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"All symptoms resolved and no further action needed from the team.","evidence":[]},"label":"resolved"}

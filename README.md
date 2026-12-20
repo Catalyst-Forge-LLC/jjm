@@ -3,19 +3,31 @@
 
 # JJM — Just Judgment Machine
 
-**Which decisions need a second look?**
+**Which decisions need a bigger model?**
 
-JJM helps you decide which calls a small CPU model can handle, when to ask a larger local model and what a person should review. Give it the allowed answers, evidence and checks. Your app gets a selection, weights, provenance and a pass, hold or reject decision.
+Train a small classifier on past decisions and let it handle routine cases on your CPU. With `jjm route`, you choose when a larger local model gets a turn. Preview the split on your own records, measure what each model gets right and inspect the checks behind each decision.
 
-[Try incident review](site/static/log-checks.html). Then see how a CPU-first workflow matched 244 of 253 public incident labels with **77% fewer AutoTrust JEV calls** in our [live test](docs/PUBLIC-INCIDENTS.md).
+On [253 public incident updates](docs/PUBLIC-INCIDENTS.md), the CPU handled 195 and JJM sent 58 to AutoTrust JEV. **244 labels matched, with 77% fewer JEV calls** than asking JEV every time. Two mistakes disappeared and two new ones surfaced. [Try the harder cases](site/static/log-checks.html#public).
 
-On one [eight-team routing test](docs/REPLAY.md#the-banking77-run), the CPU model made 130 mistakes in 3,080 tickets. **The first 308 tickets in review order contained 92 of the mistakes.** A random 308 would contain 13 on average. The remaining 38 errors are why the test includes the cost of letting a decision through.
+**Alpha · Apache 2.0.** [Routing guide](docs/ROUTING.md) · [Review queue](docs/REPLAY.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)
 
-**Alpha · Apache 2.0.** [Try CPU replay](docs/REPLAY.md) · [Test the experimental assertion profile](docs/ASSERTIONS.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)
+## Try intelligent routing
+
+From this checkout with Python 3.10+ and uv, try eight fictional incident updates. No model server or GPU needed.
+
+~~~sh
+uv run --extra text python examples/routing/demo.py
+~~~
+
+The demo fits a temporary classifier, then runs `jjm route --preview`. In our run, three decisions stayed on the CPU, five would go to JEV and **zero** went out. One of the CPU’s two mistakes would still have slipped through. Try a different cutoff in the [step-by-step guide](docs/ROUTING.md).
+
+* **Choose the policy.** With `--to jev --below 0.70`, a passing CPU score of 0.69 asks JEV. A score of 0.70 stays on the CPU. Tune this on held-out examples.
+* **Keep requirements in force.** A missing record, failed evidence check or rejected judgment stops that path. Only use the final selection on a pass.
+* **Measure the tradeoff.** Run a labeled batch to see referrals, calls, fixes, regressions and the lines still waiting for review. [See how the live comparison worked](docs/PUBLIC-INCIDENTS.md).
 
 ## One CSV to an interactive report
 
-From this checkout with Python 3.10+ and uv, run the [fictional bike-shop example](examples/bike-shop.csv).
+Run the [fictional bike-shop example](examples/bike-shop.csv).
 
 ~~~sh
 uv run --extra text jjm report examples/bike-shop.csv --include-text
@@ -100,6 +112,10 @@ Criteria in v1:
 - `assertion`: three fixed outcomes. `supported` and `contradicted` mean the supplied evidence settles the question one way or the other. `not_observable` means it does not settle it.
 
 Weights are labeled `normalized_readout`: normalized model output, not calibrated probabilities. Accepting a held-out report does not change that label. A request that requires assessed probability calibration abstains, because JJM does not measure that yet.
+
+## Which tickets need human review?
+
+On one [eight-team routing test](docs/REPLAY.md#the-banking77-run), the CPU model made 130 mistakes in 3,080 tickets. **The first 308 tickets in review order contained 92 of the mistakes.** A random 308 would contain 13 on average. The remaining 38 errors are why the test includes the cost of letting a decision through.
 
 ## Separate routing benchmark
 
@@ -214,9 +230,9 @@ Requests can also come on stdin: `uv run jjm evaluate < request.json`.
 
 | Code | Meaning |
 | ---- | ------- |
-| 0 | An envelope was printed. Read each result's `acceptance`. Exit 0 is not approval. |
+| 0 | Read `acceptance` on evaluations or `status` on routes. Holds also return 0. |
 | 2 | Invalid request or configuration. stdout has `{"error": {...}}` naming the field. |
-| 3 | Execution failure, such as a model that cannot load. |
+| 3 | Execution failure or a rejection from `route` (including any rejected batch row). |
 
 ## Local model route
 

@@ -1,8 +1,8 @@
 """Command line: JSON in, JSON out.
 
-Exit codes: 0 an envelope was produced (read each result's acceptance, exit 0 is not
-approval); 2 invalid request or configuration; 3 execution failure. JSON goes to
-stdout and short diagnostics go to stderr.
+Exit codes: 0 includes holds, 2 invalid request or configuration, 3 execution
+failure or a rejected route. Read acceptance or route status before using a result.
+JSON goes to stdout and short diagnostics go to stderr.
 """
 from __future__ import annotations
 
@@ -51,6 +51,35 @@ def _check_options(parser):
 
 def _checks(args):
     return {"check_with": args.check_with, "verify_facts": args.verify_facts}
+
+
+def cmd_route(args: argparse.Namespace) -> int:
+    from jjm.routing import route, route_batch
+
+    if (args.labeled or args.summary) and not args.examples:
+        raise errors.RequestError(errors.INVALID_REQUEST, "--labeled and --summary require --examples.")
+    if args.examples == "-" and args.request in ("-", None):
+        raise errors.RequestError(errors.INVALID_REQUEST, "Only one input can use stdin.")
+    template = load_request(_read_request(args.request))
+    if args.profile and args.profile != template["profile_id"]:
+        raise errors.RequestError(errors.INVALID_REQUEST, "--profile must match the request's profile_id.")
+    profiles = load_profiles(args.profiles)
+    options = dict(to=args.to, below=args.below, preview=args.preview, verify_facts=args.verify_facts)
+    if args.examples:
+        receipt = route_batch(template, _read_request(args.examples).splitlines(), profiles,
+                              labeled=args.labeled, **options)
+        if args.summary:
+            del receipt["rows"]
+        _emit(receipt)
+        summary = receipt["summary"]
+        paths = summary["paths"]
+        print(f"jjm: {summary['total']} cases, {paths['primary']} primary, {paths['secondary']} referred, "
+              f"{paths['preview']} would refer, {paths['blocked']} blocked", file=sys.stderr)
+        return EXIT_EXECUTION if summary["gates"]["reject"] else EXIT_OK
+    receipt = route(template, profiles, **options)
+    _emit(receipt)
+    print(f"jjm: {receipt['path']} / {receipt['status']}", file=sys.stderr)
+    return EXIT_EXECUTION if receipt["status"] == "reject" else EXIT_OK
 
 
 def cmd_evaluate(args: argparse.Namespace) -> int:
@@ -308,6 +337,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="jjm", description="JJM local judgment runtime")
     parser.add_argument("--profiles", help="operator profile file (default: $JJM_PROFILES)")
     sub = parser.add_subparsers(dest="command", required=True)
+    routing = sub.add_parser("route", help="decide locally first and refer low scores to a second profile",
+                             description="Only passing primary results below the cutoff can reach --to. "
+                                         "The second profile receives the same state, evidence and question.")
+    routing.add_argument("--request", help="one-criterion request file, or - for stdin (default)")
+    routing.add_argument("--profile", help="require this primary profile in the request")
+    routing.add_argument("--to", required=True, metavar="PROFILE", help="operator-selected second profile")
+    routing.add_argument("--below", required=True, type=float, metavar="SCORE",
+                         help="refer when the primary top weight is strictly below this number in [0,1]")
+    routing.add_argument("--preview", action="store_true", help="run the primary only and mark would-be referrals")
+    routing.add_argument("--examples", help="route JSONL states using the request as a template")
+    routing.add_argument("--labeled", action="store_true", help="measure passing decisions against example labels")
+    routing.add_argument("--summary", action="store_true", help="omit individual example rows")
+    routing.add_argument("--verify-facts", action="store_true", help="apply log checks to assertions at both stages")
+    routing.set_defaults(func=cmd_route)
     ev = sub.add_parser("evaluate", help="evaluate one request (JSON file or stdin)")
     ev.add_argument("--request", help="request file, or - for stdin (default)")
     ev.add_argument("--profile", help="refuse the request unless it names this profile")

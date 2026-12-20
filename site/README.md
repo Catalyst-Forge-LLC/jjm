@@ -2,7 +2,7 @@
 
 Public alpha page for [Just Judgment Machine](https://github.com/Catalyst-Forge-LLC/jjm). [FilePress](https://getfilepress.com) (`getfilepress` on npm).
 
-The page states the same limits as the repository README. It does not host inference, and it does not offer a package install.
+The [homepage](pages/about.md) leads with intelligent routing. Its controls switch between two recorded samples and four policies without calling a model. The CPU, 0.70 and JEV results are measured. The 0.90 result is a simulation from saved scores. Check all eight against [the public study](../docs/PUBLIC-INCIDENTS.md) when updating the numbers. The [walkthrough](pages/routing.md) uses the same offline demo as the [CLI and Python guide](../docs/ROUTING.md).
 
 ```bash
 pnpm install
@@ -21,8 +21,7 @@ That builds this folder and uploads it to the Pages project `jjm`. Attach **jjm.
 ## Benchmark publication
 
 The report is in pages/routing-benchmark.md and the CPU guide in pages/tfidf.md.
-Both are linked from navigation; the report is also linked from the home page
-and repository README. Published downloads live in static/benchmarks.
+Both are linked from navigation and the repository README. Published downloads live in static/benchmarks.
 
 Rebuild the downloads with Python, without model downloads or inference:
 

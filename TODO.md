@@ -2,6 +2,9 @@
 
 ## Build (current phase)
 
+- [x] Intelligent routing for one decision or a batch, preview, labeled comparisons and a [local demo](docs/ROUTING.md)
+- [ ] Test a frozen cutoff on a new workload and measure end-to-end time, CPU cost and errors alongside calls saved.
+
 - [x] Contract parsing, validation, digests, and criterion compiler
 - [x] Synthetic adapter, gate engine, envelope self-check, and CLI (`evaluate`, `capabilities`, `doctor`)
 - [x] AnyJev L0 adapter with every setting pinned

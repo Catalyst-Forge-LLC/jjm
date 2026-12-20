@@ -4,6 +4,8 @@
 
 Imagine importing an archive where incident bulletins have lost their phase tags. A small classifier can handle familiar wording. The application can ask AutoTrust JEV about the rest. We tested this by hiding provider metadata, making a four-way choice from the unedited text, then comparing the result to the published phase. Use the provider’s tag directly when it exists.
 
+[Set up the same CPU-first policy](ROUTING.md) with `jjm route`. The original trial runner below remains available as an independent implementation.
+
 ## The result worth repeating
 
 | Live setup | First 253 updates | JEV calls | 89 updates from new providers | JEV calls |
@@ -14,9 +16,15 @@ Imagine importing an archive where incident bulletins have lost their phase tags
 | JJM, CPU first with a 0.70 cutoff | **244** | **58** | **54** | **58** |
 | Keyword rule, added after inspecting coverage | 232 | 0 | 41 | 0 |
 
-The CPU model selected an answer when its largest weight reached 0.70. The example application explicitly called JEV only on a hold caused solely by falling below that threshold. Other holds and rejections stop the example. This is opt-in behavior in the trial runner. JJM never forwards a record on its own. We chose 0.70 before scoring as an operating point, without a calibration claim.
+The CPU model selected an answer when its largest weight reached 0.70. The example application explicitly called JEV only on a hold caused solely by falling below that threshold. Other holds and rejections stop the example. The trial runner implemented that policy explicitly. We chose 0.70 before scoring as an operating point, without a calibration claim.
 
 The first run saved **195 of 253 JEV calls** (77.1%). Compared with direct JEV, two wrong answers became right and two right answers became wrong. Excluding Twilio, both matched 39 of 45 labels with 27 versus 45 JEV calls. On the harder sample it saved **31 of 89 calls** (34.8%), fixed 11 mistakes and introduced seven. Neither sample demonstrates equivalent accuracy in general. We verified the 0.70 policy with fresh live calls. Every selected label and JEV call count matched the replay. Calls count inferences, excluding tag checks. Neither latency nor energy was measured.
+
+## From the experiment to the command
+
+We ran [`route_batch`](ROUTING.md#python) against the same 342 records with the same CPU classifier and JEV profile. Preview identified 58 referrals on each set with zero JEV calls. Live routing reproduced the trial's selected answer and JEV call count for every record. This checks implementation parity on existing data. We have two test sets, 253 and 89.
+
+The trial used a score hold to trigger its custom code. The supported command puts that cutoff in `--below 0.70` and leaves `min_top_mass` unset. An actual hold always stops the command. Keep the distinction when reproducing the comparison.
 
 ## Does a second opinion improve review?
 

@@ -1,0 +1,54 @@
+{
+  "schema_version": "0.1",
+  "request_id": "phase-demo",
+  "scope_id": "example.incidents",
+  "profile_id": "cpu",
+  "state": {
+    "id": "incident",
+    "revision": "r1",
+    "observed_at": "2026-10-08T16:00:00Z",
+    "content": "We are watching for new errors after the rollback.",
+    "evidence": []
+  },
+  "criteria": [
+    {
+      "id": "phase",
+      "version": "1",
+      "kind": "choice",
+      "question": "What phase of the incident does this status update communicate?",
+      "required_evidence_ids": [],
+      "accept_outcomes": [],
+      "options": [
+        {
+          "id": "investigating",
+          "description": "Investigating. The issue or cause is under investigation."
+        },
+        {
+          "id": "identified",
+          "description": "Identified. The problem has been isolated and work on remediation is underway."
+        },
+        {
+          "id": "monitoring",
+          "description": "Monitoring. A fix or mitigation is in place and recovery is being watched."
+        },
+        {
+          "id": "resolved",
+          "description": "Resolved. The provider declares the incident over."
+        }
+      ]
+    }
+  ],
+  "requirements": {
+    "validation": "not_required",
+    "probability_calibration": "not_required",
+    "allowed_methods": [
+      "jjm:tfidf-logistic",
+      "autotrust:systemone"
+    ],
+    "min_top_mass": null,
+    "min_margin": null,
+    "require_verified_model_revision": false,
+    "max_state_age_seconds": null
+  },
+  "timeout_ms": 120000
+}

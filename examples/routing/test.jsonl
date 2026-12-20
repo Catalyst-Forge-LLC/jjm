@@ -1,0 +1,8 @@
+{"state":{"id":"test-1","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Still investigating why the batch job exceeded its time window.","evidence":[]},"label":"investigating"}
+{"state":{"id":"test-2","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"We are looking into reports of missing webhook deliveries.","evidence":[]},"label":"investigating"}
+{"state":{"id":"test-3","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Identified a race condition in the token refresh handler.","evidence":[]},"label":"identified"}
+{"state":{"id":"test-4","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"We traced the latency spike to clock drift.","evidence":[]},"label":"identified"}
+{"state":{"id":"test-5","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Monitoring the canary deployment for any regression in throughput.","evidence":[]},"label":"monitoring"}
+{"state":{"id":"test-6","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"A fix is in place and we are watching the graphs.","evidence":[]},"label":"monitoring"}
+{"state":{"id":"test-7","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"Issue resolved after clearing stale DNS entries on the resolver.","evidence":[]},"label":"resolved"}
+{"state":{"id":"test-8","revision":"1","observed_at":"2026-12-01T12:00:00Z","content":"This incident is closed and normal service has resumed.","evidence":[]},"label":"resolved"}

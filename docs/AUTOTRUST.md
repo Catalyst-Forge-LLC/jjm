@@ -1,5 +1,7 @@
 # AutoTrust JEV in JJM
 
+To call JEV only when a smaller model scores below your cutoff, start with [intelligent routing](ROUTING.md). Use `--preview` to see which cases would reach JEV. The example here uses JEV directly for both decisions.
+
 A receiving dock logged 19 crates. The application requires at least 20 and also needs to identify the cargo. [The request](../examples/jev/request.json) asks both questions about the same snapshot.
 
 Use an existing Ollama installation with the AutoTrust JEV model and the System One API. Copy [the example profile](../examples/jev/profile.json) for your deployment. Compare the exact tag and full digest against the local server's `GET /api/tags`. Pin only a version you intend to use. JJM never pulls this model.
