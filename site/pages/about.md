@@ -25,7 +25,7 @@ order: 1
 <div class="proof-panels" aria-live="polite" aria-atomic="true">
 <div class="proof-panel proof-news">
 <p class="proof-title">45% less time</p>
-<p class="proof-text">JJM sorted 240 headlines 31 seconds faster than the larger model alone and got 10 more right.</p>
+<p class="proof-text">On 240 UCI headlines, JJM finished 31 seconds faster than the larger model alone and got 10 more right.</p>
 <div class="proof-grid">
 <span class="column">Approach</span><span class="column number">Time</span><span class="column number">Correct</span>
 <span class="measure">Larger model</span><span class="measure number">68.9s</span><span class="measure number">206</span>
@@ -35,7 +35,7 @@ order: 1
 <span class="measure">Small model</span><span class="measure number">0.56s</span><span class="measure number">202</span>
 <span class="track" aria-hidden="true" style="--pct:0.81%;--fill:#817568"></span>
 </div>
-<p class="proof-foot">Median of three runs on our setup. Training the small model took 7 seconds up front. <a href="/news">See all three runs</a></p>
+<p class="proof-foot">Median of three runs after a 7-second fit. On Wikinews, JJM trailed by one in the first round. <a href="/news">Compare both studies</a></p>
 </div>
 <div class="proof-panel proof-service">
 <p class="proof-title">77% fewer calls</p>

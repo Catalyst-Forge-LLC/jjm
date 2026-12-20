@@ -73,3 +73,9 @@ The fastest option was the one that made the most mistakes. How many seconds wou
 When we grouped the [saved answers by news section](docs/NEWS.md#where-the-models-helped), the ten extra matches took on a different meaning. Science and technology gained ten, business gained one, entertainment lost one and health tied. On the other 165 headlines combined, direct JEV and the router each matched 156.
 
 We found that pattern after scoring. It helps explain the sample and gives us a better [next test](docs/ROADMAP.md#next-experiment). What happens on another news desk with a different mix of stories?
+
+## December 20, 2026 · The same score hid a different decision
+
+The router matched 216 of 240 labels again. This time [the news came from Wikinews](docs/WIKINEWS.md). The small model kept just 77 titles. The technology advantage disappeared. Giving the larger model every title with the same heading got one more right on the first pass and tied the router on the next two.
+
+One headline about antibody research made the comparison hard to summarize. The small model filed it under technology. The larger model initially chose health, the archive's tag, then changed its answer on identical input. We kept every pass in the [download](site/static/benchmarks/wikinews-decisions.csv). The router finished sooner in every round, but the last gap was only five seconds. Which mistakes would a real desk want to see before the article goes out, and how long would it take to correct them?

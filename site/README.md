@@ -2,7 +2,7 @@
 
 Public alpha page for [Just Judgment Machine](https://github.com/Catalyst-Forge-LLC/jjm), built with [FilePress](https://getfilepress.com).
 
-The [homepage](pages/about.md) compares elapsed time on news headlines with calls avoided on service updates. These are separate studies. The first card shows a middle batch time from [nine timed passes](../trials/news-results.json). The [timing page](pages/news.md) shows every run. Recompute the results with `uv run python -m trials.news_scores`. No inference is needed.
+The [homepage](pages/about.md) compares elapsed time on news headlines with calls avoided on service updates. These are separate studies. The first card shows a middle batch time from [nine timed passes](../trials/news-results.json). The [timing page](pages/news.md) shows every run. Recompute the results with `uv run python -m trials.news_scores`. The [Wikinews follow-up](../docs/WIKINEWS.md) adds eleven measured passes, a second CSV and the matched direct control on the timing page. Run `uv run python -m trials.wiki_scores` for that study. No inference is needed.
 
 The expandable service comparison covers two samples and four policies. Only the 0.90 result is simulated. Check all eight against [the public study](../docs/PUBLIC-INCIDENTS.md) when updating the numbers. The [walkthrough](pages/routing.md) uses the same offline demo as the [CLI and Python guide](../docs/ROUTING.md).
 

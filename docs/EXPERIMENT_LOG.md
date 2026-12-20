@@ -337,3 +337,9 @@ The [two public samples](PUBLIC-INCIDENTS.md) gave little support for always ask
 ## December 20, 2026 · The news desk
 
 The [frozen plan](../trials/news-protocol.md) preceded nine timed passes. The [study](NEWS.md) records a shorter median batch and ten additional matches versus always asking the larger model. The small model alone was fastest. A [post-run breakdown](NEWS.md#where-the-models-helped) found that the net improvement concentrated in science and technology. The fastest routed pass is unexplained. Test both findings on a new source under matched rendering before making broader claims.
+
+## December 20, 2026 · Second news source
+
+The [Wikinews protocol](../trials/wiki-protocol.md) and [manifest](../trials/wiki-manifest.json) were committed at `ea76318` before scoring. All [eleven passes](../trials/wiki-results.json) completed. The [audit](WIKINEWS.md) found 216 matches against 217 in round one. Rounds two and three tied at 216. Technology lost one match in the primary comparison. The route made 163 calls, with median time 27.4 seconds versus 77.6 for direct JEV using the same rendering. Direct time fell from 95.9 to 32.5 across the experiment. Counterbalance order and measure server load before estimating a repeatable saving.
+
+The same review found an omission in the incident display. The [corrected accounting](PUBLIC-INCIDENTS.md) includes changes on referrals as well as cases kept by the classifier. The hard set had eleven fixes and seven regressions. Its total remains 54 of 89. The [offline newsroom case](../examples/evidence/README.md) shows why the expected sources must also be maintained separately from an answer's own citations.

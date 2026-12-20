@@ -16,11 +16,11 @@ The most important outcome is **less time spent on avoidable work without quietl
 
 ### First session
 
-1. Read the [news breakdown](NEWS.md#where-the-models-helped). On 165 non-technology headlines, direct JEV and the routed system tied in aggregate. All three decision paths also have different costs.
-2. Choose a new, independently labeled queue. Prefer a second news source with comparable sections to test the observed topic effect, then a real team inbox for the operational question. Document provenance, permission, dates, deduplication and which labels a person supplied. If no appropriate private queue is available, use a public set and keep human impact an open question.
+1. Compare [UCI](NEWS.md#where-the-models-helped) with [Wikinews](WIKINEWS.md). The gain on technology headlines disappeared. Identify errors that would consume the most review time or cause the most harm, including errors on cases the first model kept.
+2. Choose a new, independently labeled queue. Prefer a real team inbox where reviewers can time corrections and independently verify the current records. Include missing or superseded evidence as a reason to stop. Document provenance, permission, dates, deduplication and which labels a person supplied. If no appropriate private queue is available, use a public set and keep human impact an open question.
 3. Write a short protocol under `trials/` with a frozen test manifest, scope, labels, baseline, primary outcome, error ceiling, time boundary and stopping rule. Record why the sample is large enough for the decision. Exclude related records across splits by story, customer or thread. Use earlier labels for training, a separate validation period for any tuning and a later period for final scoring.
 4. Keep 0.70 as the fixed reference. If testing a tuned policy, choose it on validation data and report both. Predeclare the topic comparisons and account for the source’s real topic mix. Keep prior test rows available for regression only.
-5. Reuse the [timing runner](../trials/news_timing.py) and [offline audit](../trials/news_scores.py) as references. Put the new experiment in separate files. Do not overwrite the nine recorded passes or mix new results into them.
+5. Use the [matched timing runner](../trials/wiki_timing.py) and [offline audit](../trials/wiki_scores.py) as references. Keep the two studies and all twenty recorded passes intact.
 
 ### Controls that can change the answer
 
@@ -90,7 +90,7 @@ This is a proposed order of work. The local alpha can be reviewed now.
 
 - [ ] Repeat the [clean checkout walkthrough](README.md#a-clean-restart) and [fitted example](../README.md#try-a-fitted-judgment) in isolated environments. Verify the wheel includes routing, the entry point, license and notices. Keep package and repository examples distinct.
 - [ ] Run the repository’s [CI checks](../.github/workflows/test.yml) with text dependencies. Exercise the optional model environment separately. Record versions and skips. Confirm preview isolation, strict cutoff, no bypass of holds, full-batch input validation and shared deadlines.
-- [ ] Recompute the [news](NEWS.md#verify-locally-without-inference) and [service](PUBLIC-INCIDENTS.md#reproduce) results. Verify the CSV aligns with all repeated decisions and site copy. Keep the simulated 0.90 result labeled.
+- [ ] Recompute the [UCI](NEWS.md#verify-locally-without-inference), [Wikinews](WIKINEWS.md#reproduce) and [service](PUBLIC-INCIDENTS.md#reproduce) results. Verify the CSV aligns with all repeated decisions and site copy. Keep the simulated 0.90 result labeled.
 - [ ] Build the site locally. Check the headline, both result tabs, all eight service comparison states, deep links, CSV download, mobile tables and keyboard controls. Verify the release contains no private notes, local endpoints, working records or contact drafts.
 - [ ] Decide on a version and release surface. Repository push, package publication, website deployment and individual outreach are separate actions. Check publicly accessible links after an authorized release, before sharing a follow-up.
 - [ ] After release, document what a new user could reproduce, where they got stuck and what data they were willing to bring. Choose the next pilot based on that evidence.

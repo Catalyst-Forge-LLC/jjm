@@ -6,7 +6,7 @@ A team has a thousand messages to sort. A small model trained on past decisions 
 
 Just Judgment Machine lets a developer try that decision on past records, inspect the mistakes, then run the same policy locally. You define the possible answers, evidence and checks. Your application owns the next action.
 
-**Handoff · December 20, 2026** · Local alpha · Apache 2.0 · Python package `jjm-engine` at `0.1.0.dev0` · Last measured implementation and site snapshot `3671990`. The routing work is committed locally. This snapshot makes no assumption about what is on the public site or package index.
+**Handoff · December 20, 2026** · Local alpha · Apache 2.0 · Python package `jjm-engine` at `0.1.0.dev0` · Latest news experiment frozen at `ea76318`. The routing work is committed locally. This snapshot makes no assumption about what is on the public site or package index.
 
 ## Pick up the work
 
@@ -20,17 +20,18 @@ Just Judgment Machine lets a developer try that decision on past records, inspec
 
 ## What we know
 
-All three sets below used the same routing cutoff. A small model trained for the task answered first. On passing scores strictly below 0.70, JJM asked AutoTrust JEV. Counts are matches to the recorded labels. Each row is a different sample.
+All four samples used the same routing cutoff. A small model trained for the task answered first. On passing scores strictly below 0.70, JJM asked AutoTrust JEV. Counts are matches to the recorded labels. Each row is a different sample.
 
 | Task | Small model only | Larger model only | JJM chooses | Larger model calls with JJM |
 | --- | ---: | ---: | ---: | ---: |
-| [240 news headlines](NEWS.md) | 202 | 206 | **216** | 89 of 240 |
+| [240 UCI headlines](NEWS.md) | 202 | 206 | **216** | 89 of 240 |
+| [240 Wikinews headlines](WIKINEWS.md) | 160 | **217** | 216 | 163 of 240 |
 | [253 service updates](PUBLIC-INCIDENTS.md) | 224 | 244 | **244** | 58 of 253 |
 | [89 harder updates from other providers](PUBLIC-INCIDENTS.md#public-records-and-split) | 48 | 50 | **54** | 58 of 89 |
 
-Only the news experiment timed all three approaches. The median warm batch took **37.7 seconds with JJM versus 68.9 with the larger model alone**. The small model alone took **0.56 seconds**. Training took 6.95 seconds once. The time saved depends on what you would otherwise run. Across the two service studies we counted calls. We did not measure staff time, financial savings or energy use.
+Both news studies timed all three approaches. On UCI the median warm batch took **37.7 seconds with JJM versus 68.9 with the larger model alone**. The small model alone took **0.56 seconds**. Training took 6.95 seconds once. The time saved depends on what you would otherwise run. Across the two service studies we counted calls. We did not measure staff time, financial savings or energy use.
 
-The most useful finding is [where each model helped](NEWS.md#where-the-models-helped). The small model did better on the 151 headlines it kept. The larger model did better on the 89 it received. The question for the next experiment is whether this pattern holds on a new source with a different mix of topics.
+The [Wikinews](WIKINEWS.md) row shows first-round label matches. The median warm batch took 27.4 seconds with routing and 77.6 seconds with direct JEV. The two later rounds tied at 216, and the timing gap narrowed to 5.1 seconds in the last round. Direct JEV saw the same rendered title as JJM, while the earlier UCI baseline used raw titles. The [technology advantage](NEWS.md#where-the-models-helped) did not repeat. On the 163 referrals the larger model matched 56 more labels than the small model, but the classifier still kept six mistakes. The next study should account for the cost of those misses.
 
 ## What exists today
 
@@ -40,6 +41,7 @@ The most useful finding is [where each model helped](NEWS.md#where-the-models-he
 | Learn from prior decisions | [`fit`, promotion and scoped acceptance](../README.md#fitted-head-route) | Training, serving a model and accepting its validation report are separate decisions. |
 | See how a policy would behave | [`route --preview`](ROUTING.md#measure-a-batch) | The first model runs. Preview leaves would-be referrals on hold and never starts the second profile. |
 | Send eligible cases to another model | [`route` and `route_batch`](ROUTING.md#python) | Two distinct real profiles, one criterion, one shared timeout per item. A failed requirement stops that path. |
+| Verify source coverage | [Offline newsroom example](../examples/evidence/README.md) | The caller supplies the expected revisions independently of the draft. |
 | Check a claim | [Assertions](ASSERTIONS.md), [cross-checks and exact checks](CHECKS.md) | A model can agree with another model’s mistake. Exact checks cover a limited grammar. |
 | Prioritize human attention | [`replay` and `queue`](REPLAY.md) | The queue identifies cases to inspect. Only a real review can establish corrections. |
 | Compare decisions in a browser | [`report`](REPORT.md) | Fit from a labeled CSV or use saved predictions. The HTML can contain sensitive labels and examples. |
@@ -54,6 +56,7 @@ Run from the repository root with Python 3.10+ and uv. The first run may install
 ~~~sh
 uv run --extra text python examples/routing/demo.py
 uv run python -m trials.news_scores
+uv run python -m trials.wiki_scores
 uv run python -m trials.status_scores
 uv run python -m trials.status_scores --stress
 ~~~
@@ -72,7 +75,7 @@ For the site, use the [local build instructions](../site/README.md). From the re
 
 * [Origin journal](../ORIGIN-JOURNAL.md) tells the story. [Experiment log](EXPERIMENT_LOG.md) preserves dated findings and earlier uncertainties. [Lessons](LESSONS.md) explains how they changed the product.
 * [Original architecture brief](PHASE_1_BRIEF.md) and [spec pack](../specs/jjm-spec-pack/) preserve the starting commitments. Consult the current command guides and tests for live behavior.
-* [Wording](ASSERTIONS.md) → [90 paired claims](PAIRED.md) → [24 log claims](LOG-TRIAL.md) → [36 handoff claims](INCIDENT-TRIAL.md) → [public updates](PUBLIC-INCIDENTS.md) → [timed news](NEWS.md). These answer different questions. Never pool the scores.
+* [Wording](ASSERTIONS.md) → [90 paired claims](PAIRED.md) → [24 log claims](LOG-TRIAL.md) → [36 handoff claims](INCIDENT-TRIAL.md) → [public updates](PUBLIC-INCIDENTS.md) → [timed news](NEWS.md) → [second source](WIKINEWS.md). These answer different questions. Never pool the scores.
 * [Roadmap](ROADMAP.md) separates proposals from measured features. [Messaging](MESSAGING.md) keeps examples and claims tied to the evidence. [Build backlog](../TODO.md) tracks implementation work.
 
 ## Maintain this handoff

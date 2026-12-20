@@ -25,11 +25,11 @@ The most useful first example is a bounded job. “Which team gets this ticket?�
 
 We started by trying to make a local model better at making decisions. A stronger model beat our original setup on a fresh test. We added it as an option and asked when it actually earned its keep.
 
-For 240 news headlines we tried three approaches. A small model learned from earlier headlines. The larger model read each headline directly. Then JJM let the small model answer first and asked the larger one about 89 cases.
+For 240 UCI news headlines we tried three approaches. A small model learned from earlier headlines. The larger model read each headline directly. Then JJM let the small model answer first and asked the larger one about 89 cases.
 
 The small model alone finished in under a second and got 202 right. The larger one took about 69 seconds and got 206. Letting JJM choose took about 38 seconds and got 216. Those are median batch times after warm-up. Training the small model took seven seconds once.
 
-The useful question for your team is where each model makes mistakes. Bring a set of decisions you already know the answers to. Try the tradeoff before sending any new work through it.
+When we repeated the cutoff on [Wikinews](WIKINEWS.md), the router sent 163 of 240 titles for help and matched one fewer label than the larger model alone with the same input in the first round. The two later rounds tied. The useful question for your team is where each model makes mistakes. Bring a set of decisions you already know the answers to. Try the tradeoff before sending any new work through it.
 
 ## Start with their alternative
 
@@ -56,6 +56,7 @@ The useful question for your team is where each model makes mistakes. Bring a se
 | Claim for this sample | Context to keep with it | Avoid implying |
 | --- | --- | --- |
 | “45% less time and ten more correct answers.” | [240 headlines](NEWS.md). 37.7 vs 68.9 seconds, 216 vs 206 matching labels. Median of three warm sequential runs per method. One fit took 6.95 seconds. | A general speed guarantee, a 45% reduction in spend or a measure of staff time. |
+| “The same cutoff sent 163 of 240 Wikinews titles for help.” | [Second news sample](WIKINEWS.md). In the first round routing matched 216 labels against 217 with identical direct input, with three gains and four losses. | A repeatable accuracy advantage or a universally suitable threshold. |
 | “The small model handled 151 of 240 headlines on its own.” | JEV received 89, a 62.9% reduction in calls. The net accuracy gain was concentrated in science and technology. | Every call costs the same or that an unrelated dataset will behave similarly. |
 | “77% fewer large-model calls at the same total score.” | [253 public service updates](PUBLIC-INCIDENTS.md). Each approach matched 244, with two gains and two regressions. | Identical answers, statistical equivalence or 77% faster execution. |
 | “On unfamiliar wording, there was still a small improvement.” | [89 harder updates](PUBLIC-INCIDENTS.md). 54 vs 50 matches with 58 vs 89 calls. Thirty-five still wrong. | General reliability on unfamiliar inputs. |
@@ -74,7 +75,7 @@ Never combine **45% less time** and **77% fewer calls** as though one test produ
 
 **“Does it teach itself?”** A developer fits a model from selected examples. A human or application explicitly chooses the policy. Continuous learning, automatic promotion and policy optimization are future research topics.
 
-**“What is the strongest objection to the numbers?”** The small model benefits from labeled history. Raw and routed records differ in formatting. Timing includes private-network overhead and varies across runs. All three methods saw the same 240 titles repeatedly. The next test needs a new workload before we can generalize.
+**“What is the strongest objection to the numbers?”** The small model benefits from labeled history. The UCI direct comparison used raw titles. On Wikinews we matched input formatting and the earlier accuracy gain disappeared. Timing includes private-network overhead and varies across runs. Repeated passes are not independent samples.
 
 ## Copy to try
 

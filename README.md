@@ -7,7 +7,9 @@
 
 A small model can sort familiar work quickly. JJM asks a larger model when the first model is unsure. You choose when that happens, preview which records it would see and check the results on past decisions. Both models can run on hardware you control.
 
-On [240 news headlines](docs/NEWS.md), JJM took **45% less time** than asking the larger model every time and got **10 more right**. Median time fell from 68.9 to 37.7 seconds. Training the small model took 7 seconds once. The [small model alone](site/static/benchmarks/news-decisions.csv) was fastest, with 202 correct versus 216 for JJM choosing between them.
+On [240 UCI news headlines](docs/NEWS.md), JJM took **45% less time** than asking the larger model every time and got **10 more right**. Median time fell from 68.9 to 37.7 seconds. Training the small model took 7 seconds once. The [small model alone](site/static/benchmarks/news-decisions.csv) was fastest, with 202 correct versus 216 for JJM choosing between them.
+
+On [240 English Wikinews titles](docs/WIKINEWS.md), the same cutoff sent 163 to the larger model. JJM matched **216 labels versus 217** for the larger model with identical input in round one. Routing fixed three mistakes and introduced four. Both later rounds tied at 216. Median warm time fell from 77.6 to 27.4 seconds, though the gap narrowed to 5.1 seconds in the last round.
 
 On [253 public service updates](docs/PUBLIC-INCIDENTS.md), JJM matched the larger model’s 244 correct answers in total with **77% fewer calls**. The two methods made different mistakes.
 
@@ -66,6 +68,10 @@ uv run jjm --profiles examples/jev/profile.json evaluate --request examples/jev/
 ```
 
 Nineteen crates fall short of the required twenty. See why the threshold gets held while the cargo type passes in [the AutoTrust guide](docs/AUTOTRUST.md). The operator file controls where records go.
+
+### Check whether a draft cites the current sources
+
+A newsroom draft can quote the wrong revision perfectly. The [offline example](examples/evidence/README.md) separates plans from observations, finds the correction independently of the draft and checks which sources the writer actually cited.
 
 ### Catch a shared mistake
 

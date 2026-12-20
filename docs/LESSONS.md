@@ -64,6 +64,12 @@ The [news study](NEWS.md) changed domains, kept the 0.70 cutoff and timed the fu
 
 The [breakdown by topic and referral](NEWS.md#where-the-models-helped) came after the run. Technology accounts for the total net improvement. The third routed time was much shorter. A follow-up needs a new source, identical input controls, cache and order controls, and a measurement of actual corrections.
 
+## 7. Check the confident answers that stayed behind
+
+On [Wikinews](WIKINEWS.md) the same cutoff sent 163 of 240 headlines to JEV. The small model matched 89 of those labels and JEV matched 145. Yet the router trailed direct JEV by one overall. All four regressions were cases the classifier kept, including an antibody study filed under technology at 0.884. Three other decisions improved. The net of one hides the decisions a desk might care about most.
+
+A policy can outperform random referrals without beating a larger model on every record. Sample high-scoring decisions as well as referrals, compare like-for-like inputs and ask which mistakes someone must undo.
+
 ## How we worked
 
 1. **Frame one decision.** State the input, what the application can know before inference, allowed outcomes, observable label and the failure that most concerns the user. Compare against the alternative they actually use.
@@ -75,4 +81,4 @@ The [breakdown by topic and referral](NEWS.md#where-the-models-helped) came afte
 7. **Verify the product path.** Run the supported command against the trial evidence. Check preview made zero destination calls, then compare selected answers and call counts row by row. The 342 public updates passed this check. This was a parity check on existing cases.
 8. **Show the tradeoff.** A time chart needs the accuracy beside it. A review count needs the missed mistakes. A striking number needs a link to the sample, baseline and failure cases. Make technical detail available on demand.
 
-The [next experiment](ROADMAP.md#next-experiment) starts with the result most likely to disappear on new data.
+The [next experiment](ROADMAP.md#next-experiment) asks what these errors cost the person doing the work.

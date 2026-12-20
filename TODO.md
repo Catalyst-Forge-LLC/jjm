@@ -4,6 +4,7 @@
 
 - [x] Intelligent routing for one decision or a batch, preview, labeled comparisons and a [local demo](docs/ROUTING.md)
 - [x] Time a frozen cutoff on [a new workload](docs/NEWS.md), including fit time, repeat runs and errors.
+- [x] Test the 0.70 policy on a [second news source](docs/WIKINEWS.md) with matched inputs and per-story comparisons.
 - [ ] Measure processor utilization, energy and local vs network timing on fresh batched and concurrent workloads.
 
 - [x] Contract parsing, validation, digests, and criterion compiler

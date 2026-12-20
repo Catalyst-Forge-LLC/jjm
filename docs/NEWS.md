@@ -2,6 +2,8 @@
 
 [Read the results](../site/pages/news.md) · [Inspect all 240 decisions](../site/static/benchmarks/news-decisions.csv) · [Frozen protocol](../trials/news-protocol.md) · [Raw times and predictions](../trials/news-results.json)
 
+**Follow-up.** The [Wikinews study](WIKINEWS.md) kept the cutoff, matched the direct and routed inputs and checked all 240 decisions on a second source. The net gain in science and technology did not recur.
+
 ## The result
 
 Using the same larger model for every headline took a median **68.885 seconds**. With JJM deciding when to ask it, the median was **37.725 seconds**. JJM matched 216 of 240 source categories, compared with 206 for the larger model alone. The small model alone matched 202 and took 0.556 seconds. All nine passes completed. The decisions for each approach were identical across its three passes.
