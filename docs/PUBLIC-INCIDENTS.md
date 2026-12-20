@@ -20,6 +20,8 @@ The CPU model selected an answer when its largest weight reached 0.70. The examp
 
 The first run saved **195 of 253 JEV calls** (77.1%). Compared with direct JEV, two wrong answers became right and two right answers became wrong. Excluding Twilio, both matched 39 of 45 labels with 27 versus 45 JEV calls. On the harder sample it saved **31 of 89 calls** (34.8%), fixed 11 mistakes and introduced seven. Neither sample demonstrates equivalent accuracy in general. We verified the 0.70 policy with fresh live calls. Every selected label and JEV call count matched the replay. Calls count inferences, excluding tag checks. Neither latency nor energy was measured.
 
+The harder sample shows why we count changes on every update. Compared with direct JEV, the CPU corrected ten mistakes and introduced four on the 31 updates it kept. On the 58 referrals, JEV with the JJM heading corrected one more mistake and introduced three. Together those changes account for the increase from 50 to 54 matches.
+
 ## From the experiment to the command
 
 We ran [`route_batch`](ROUTING.md#python) against the same 342 records with the same CPU classifier and JEV profile. Preview identified 58 referrals on each set with zero JEV calls. Live routing reproduced the trial's selected answer and JEV call count for every record. This checks implementation parity on existing data. We have two test sets, 253 and 89.

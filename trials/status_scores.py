@@ -83,14 +83,18 @@ def analyze(rows):
                  for k, q in (("raw", "direct"), ("jjm", "jjm"), ("cpu", "cpu"))}
     if all("keyword" in r for r in rows):
         decisions["keyword"] = dict(correct=sum(r["keyword"] == r["label"] for r in rows), calls=0)
+    routes = {}
     for k in ("raw", "jjm"):
         combined = [pick([(a+b)/2 for a, b in zip(r[k], r["cpu"], strict=True)]) for r in rows]
         decisions[k+"Blend"] = dict(correct=sum(y == r["label"] for y, r in zip(combined, rows)), calls=n)
         for threshold in (70, 90):
             route = [k if max(r["cpu"]) < threshold / 100 else "cpu" for r in rows]
-            decisions[k+str(threshold)] = dict(
-                correct=sum(pick(r[m]) == r["label"] for m, r in zip(route, rows)), calls=route.count(k))
-    changed = [(pick(r["raw"]), pick(r["cpu"]), r["label"]) for r in rows if max(r["cpu"]) >= 0.70]
+            policy = k + str(threshold)
+            routes[policy] = [pick(r[m]) for m, r in zip(route, rows, strict=True)]
+            decisions[policy] = dict(
+                correct=sum(y == r["label"] for y, r in zip(routes[policy], rows, strict=True)), calls=route.count(k))
+    # Referred cases can change too. Direct JEV saw raw text and routed JEV saw the state header.
+    changed = [(pick(r["raw"]), y, r["label"]) for r, y in zip(rows, routes["jjm70"], strict=True)]
     return dict(routeWins=sum(a != y == b for a, b, y in changed),
                 routeLosses=sum(a == y != b for a, b, y in changed), total=n, incidents=len({(r["provider"], r["incident"]) for r in rows}),
                 changes=sum(pick(r["raw"]) != pick(r["jjm"]) for r in rows),

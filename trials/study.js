@@ -114,7 +114,8 @@
     }
     const saved=plain.calls-routed.calls;
     set('callOutcome','The CPU handled '+saved+' of '+g.total+' updates ('+pct(saved/g.total)+
-      '). '+g.routeWins+' labels changed from wrong to right and '+g.routeLosses+' from right to wrong.');
+      '). Across the full group, JJM corrected '+g.routeWins+(g.routeWins===1?' error':' errors')+
+      ' and introduced '+g.routeLosses+' compared with direct JEV.');
     const range=(group.value==='stress'?field.stress:field).interval;
     set('intervalNote','For the full '+(group.value==='stress'?'89':'253')+'-update test, we resampled whole incidents 5,000 times. The middle 95% of differences in errors missed per 100 updates ran from '+range[0]+' to '+range[1]+
       ' (direct JEV minus JJM, equal review count). This measures review variability within this sample.');

@@ -78,9 +78,19 @@ def test_fixed_protocol_results():
     hard = analyze(extra)
     assert hard["decisions"]["raw"] == {"correct": 50, "calls": 89}
     assert hard["decisions"]["jjm70"] == {"correct": 54, "calls": 58}
+    assert (hard["routeWins"], hard["routeLosses"]) == (11, 7)
     assert hard["decisions"]["jjmBlend"]["correct"] == 59
     assert hard["queues"]["jjm"]["escaped"] == 10
     assert hard["queues"]["direct"]["escaped"] == 5
+
+
+@pytest.mark.parametrize("stress", [False, True])
+def test_route_changes_explain_the_score_difference_in_every_group(stress):
+    rows = read_rows(STRESS, stress=True) if stress else read_rows()
+    for name, group in study(rows, stress).items():
+        scores = group["decisions"]
+        delta = scores["jjm70"]["correct"] - scores["raw"]["correct"]
+        assert group["routeWins"] - group["routeLosses"] == delta, name
 
 
 def test_routing_forwards_only_single_low_score_holds(monkeypatch):
