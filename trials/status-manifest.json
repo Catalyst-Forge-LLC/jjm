@@ -1,0 +1,53 @@
+{
+  "cutoff": "2026-12-12T00:00:00+00:00",
+  "counts": {
+    "incidents": 225,
+    "updates": 1039,
+    "overlaps": 69,
+    "empty": 0,
+    "repeats": 317
+  },
+  "criterion": {
+    "id": "phase",
+    "version": "1",
+    "kind": "choice",
+    "question": "What phase of the incident does this status update communicate?",
+    "required_evidence_ids": [],
+    "accept_outcomes": [],
+    "options": [
+      {
+        "id": "investigating",
+        "description": "Investigating. The issue or cause is under investigation."
+      },
+      {
+        "id": "identified",
+        "description": "Identified. The problem has been isolated and work on remediation is underway."
+      },
+      {
+        "id": "monitoring",
+        "description": "Monitoring. A fix or mitigation is in place and recovery is being watched."
+      },
+      {
+        "id": "resolved",
+        "description": "Resolved. The provider declares the incident over."
+      }
+    ]
+  },
+  "sources": {
+    "Cloudflare": "ef23e3fb2fe974bef45d4a34c668aeca9bb1c52d57561cefbeea1e84ed56fea6",
+    "GitHub": "532f9fc064eb9b0679b386428f1516172168f60173f2db9e3ab3d3a1f358eabe",
+    "OpenAI": "08ce0568a1b8954f71bb15c3c0b9d1d996feb7d0c7e748b5dd0d74448fd5da68",
+    "Reddit": "9a75c6126e91632d5e4293951009aa0d91398c6a63463e54a80e928e32421692",
+    "Twilio": "2432e98923ebe4e94be179e449602c3f5fef0eab2f7caebada0e1a84c56d3f7c"
+  },
+  "train": {
+    "count": 400,
+    "incidents": 135,
+    "digest": "e196850fc40478c03162932b7eb345ca0d655fb2fb6fcffc7634eeca371a8e77"
+  },
+  "test": {
+    "count": 253,
+    "incidents": 64,
+    "digest": "79275b5559285959eec09fd64584b60b965a3550100045fc5caabb59a6f3d44e"
+  }
+}
