@@ -1,8 +1,11 @@
 """No model or live endpoint is needed to exercise the Wikinews audit."""
+import csv
+import io
+
 import pytest
 
 from trials.wiki_data import OPTIONS, PLAN, SIZE, fingerprint, ordering
-from trials.wiki_scores import analyze, audit, nearest_rank
+from trials.wiki_scores import analyze, audit, comparison_csv, nearest_rank
 
 
 @pytest.fixture
@@ -27,6 +30,17 @@ def evidence():
             ns = (2 if method == "H" else 1) * 10**9 + number
             data["runs"].append(dict(round=number, method=method, ns=ns, rows=rows))
     return data, manifest
+
+
+def test_csv_keeps_all_passes_and_joins_on_source_id(evidence):
+    rows = list(csv.DictReader(io.StringIO(comparison_csv(*evidence))))
+    assert len(rows) == SIZE
+    assert [int(row["archive_row"]) for row in rows] == list(range(1000, 1000+SIZE))
+    row = rows[6]
+    assert row["routed_1"] == row["routed_3"] != row["routed_2"]
+    assert row["referred_2"] == "yes" and rows[0]["referred_2"] == "no"
+    assert row["direct_rendered_1"] == row["jjm_all"] != row["direct_raw"]
+    assert not {"title", "text", "state"} & row.keys()
 
 
 def test_audit_pairs_by_story_and_keeps_repeats_separate(evidence):

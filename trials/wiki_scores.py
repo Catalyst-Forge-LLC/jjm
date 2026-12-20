@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import math
 import random
@@ -177,8 +179,34 @@ def analyze(data, manifest=None):
                 methods=methods, seed=SEED, draws=DRAWS, rounds=rounds)
 
 
+def comparison_csv(data, manifest):
+    """Preserve each pass, including any disagreements across repeated decisions."""
+    labels, rounds = audit(data, manifest)
+    table = io.StringIO()
+    writer = csv.writer(table, lineterminator="\n")
+    columns = ["archive_row", "reference", "direct_raw", "jjm_all"]
+    for n in range(1, len(rounds) + 1):
+        columns.extend(f"{field}_{n}" for field in ("small", "direct_rendered", "routed", "primary_score", "referred"))
+    writer.writerow(columns)
+    for uid, label in labels.items():
+        row = [uid, label, rounds[0]["D"][uid].choice, rounds[1]["J"][uid].choice]
+        for batch in rounds:
+            routed = batch["R"][uid]
+            row.extend([batch["S"][uid].choice, batch["H"][uid].choice, routed.choice,
+                        routed.score, "yes" if routed.calls else "no"])
+        writer.writerow(row)
+    return table.getvalue()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("result_path", nargs="?", type=Path, default=RESULTS)
+    parser.add_argument("--csv", type=Path, help="write the paired decisions to a new file")
     args = parser.parse_args()
-    print(json.dumps(analyze(json.loads(args.result_path.read_bytes())), indent=2, allow_nan=False))
+    data = json.loads(args.result_path.read_bytes())
+    manifest = json.loads(MANIFEST.read_bytes())
+    print(json.dumps(analyze(data, manifest), indent=2, allow_nan=False))
+    if args.csv:
+        contents = comparison_csv(data, manifest)
+        with args.csv.open("x", encoding="utf8", newline="") as stream:
+            stream.write(contents)
