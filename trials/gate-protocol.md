@@ -1,0 +1,9 @@
+# Follow-up after examining the desk errors
+
+**Exploratory replay, December 20.** This is separate from the [105-item protocol](desk-protocol.md). After examining first-round misses we noticed two high-scoring entertainment choices on stories tagged health. Both had stronger classifier scores with context. What if the title-only score could veto a locally kept answer?
+
+Keep the richer small model's choice only if **both** small classifiers select it and **both** top weights are at least 0.70. Otherwise use JEV on the title and cleaned article excerpt. Replaying on the 105 that suggested the rule matched all 93 correct JEV answers with 82 simulated calls. That is a development result.
+
+Before collecting any new predictions on the earlier 240, fix the comparison here. Reuse the [original manifest](wiki-manifest.json), its first-round saved title classifier and the same pinned source. The 240 were previously tested on titles. Their reference labels and title outcomes are known. No calibration or retraining on either later set. Use exactly the desk extractor and training pool for a new contextual classifier. Score it and matched JEV on every one of these 240 in the original manifest order. Verify evidence, version and pin. Stop on failure. No further cutoff search.
+
+Compare three simulated selections to actual JEV with context on every item. Keep cases where the richer classifier alone clears 0.70, where both views pass the above rule, or the same number as the latter but by highest richer-model weight alone (tie by ascending source ID). Report calls, labels matched, losses, gains and errors among kept items. Equal counts isolate whether agreement helps beyond simply sending more work to JEV. Do not infer speed. A live implementation would pay for both classifiers. This regression check cannot replace an unseen evaluation.
