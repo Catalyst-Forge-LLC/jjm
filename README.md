@@ -5,7 +5,9 @@
 
 **Which decisions need a second look?**
 
-JJM runs fixed-choice decisions locally. Give it the allowed answers, evidence and checks. Your app gets a selection, weights, provenance and a pass, hold or reject result. Replay labeled cases to measure what a review queue would catch. Then rank incoming cases without labels.
+JJM helps you decide which calls a small CPU model can handle, when to ask a larger local model and what a person should review. Give it the allowed answers, evidence and checks. Your app gets a selection, weights, provenance and a pass, hold or reject decision.
+
+[Try incident review](site/static/log-checks.html). Then see how a CPU-first workflow matched 244 of 253 public incident labels with **77% fewer AutoTrust JEV calls** in our [live test](docs/PUBLIC-INCIDENTS.md).
 
 On one [eight-team routing test](docs/REPLAY.md#the-banking77-run), the CPU model made 130 mistakes in 3,080 tickets. **The first 308 tickets in review order contained 92 of the mistakes.** A random 308 would contain 13 on average. The remaining 38 errors are why the test includes the cost of letting a decision through.
 
@@ -23,11 +25,13 @@ Open `examples/bike-shop.jjm.html`. Move the review slider, click a category and
 
 For your own UTF-8 CSV, use columns `message,label` and run `uv run --extra text jjm report tickets.csv`. Messages stay out of the HTML unless you explicitly include them. The report contains row-level results. Keep it private. [Column mapping, time and group splits, saved predictions, and exports](docs/REPORT.md).
 
-## What changed for JJM with AutoTrust JEV?
+## When should JJM call AutoTrust JEV?
 
-[JJM accuracy rose from **62.5% to 79.2%**](site/static/log-checks.html) on 24 synthetic claims about timing and quantities. Direct JEV scored **87.5%**. Inspect the one line of input that flipped two answers and the [limits of the test](docs/LOG-TRIAL.md).
+[Inspect seven mistakes](site/static/log-checks.html). On a synthetic incident handoff, checking event times and counts flagged all seven wrong answers. Reviewing seven by score flagged three. Those checks work just as well if you implement them outside JJM.
 
-[Which seven incident claims would you double-check?](site/static/log-checks.html#incidents) On a separate synthetic handoff, JEV gave identical verdicts in both setups. Reviewing the seven smallest score gaps caught three errors. JJM’s built-in rules caught all seven. The same rules applied outside JJM tied that result. [Reproduce the comparison](docs/INCIDENT-TRIAL.md).
+[Try 253 public updates](site/static/log-checks.html#public). A small CPU classifier handled 195 decisions. JJM called JEV for the other 58. This matched **244 of 253** provider labels, the same count as calling JEV for every update. On 89 harder updates from different providers, CPU-first routing matched 54 labels versus 50 with JEV alone. [See the baselines and limits](docs/PUBLIC-INCIDENTS.md).
+
+[Compare backend accuracy](site/static/log-checks.html#upgrade). Original JJM scored 62.5%, JJM with AutoTrust JEV scored 79.2% and standalone JEV scored 87.5% on 24 synthetic claims. [One input line changed two answers](docs/LOG-TRIAL.md).
 
 ## Compare models on the same cases
 
@@ -51,7 +55,7 @@ Nineteen crates fall short of the required twenty. See why the threshold gets he
 
 ### Catch a shared mistake
 
-In the [second-opinion experiment](docs/LOG-TRIAL.md#what-did-the-extra-review-buy), two judges missed that counts capped at nine and ten cannot sum to twenty. The local rule caught that mistake. The [interactive report](site/static/log-checks.html) also lets you simulate review with the original and upgraded configurations.
+In the [second-opinion experiment](docs/LOG-TRIAL.md#what-did-the-extra-review-buy), two judges missed that counts capped at nine and ten cannot sum to twenty. The local rule caught that mistake. The [interactive report](site/static/log-checks.html#upgrade) also lets you simulate review with the original and upgraded configurations.
 
 Add `--verify-facts` for controlled time and quantity logs, or `--check-with plain` for a second opinion using a configured profile. [See the exact rules and examples](docs/CHECKS.md).
 

@@ -47,3 +47,9 @@ The first report compared two judges without showing where JJM started. We went 
 ## December 19, 2026 · Which mistakes reach the next shift?
 
 Direct JEV beat the upgraded JJM configuration on our 24 examples. Adding just JJM’s record header reproduced the two lost answers. That led us to [freeze a new question](trials/incident-protocol.md) before the next run. Given the same review budget, which mistakes would get through? On 36 synthetic incident claims both paths made the same seven mistakes. Ranking by score missed four. The local checks held all seven, and applying them directly to JEV tied JJM. [Claim 14](site/static/log-checks.html#incident-14) shows why. The model strongly backed a total above 100 when the two counts summed to exactly 100. How often could we catch something like that in records we didn’t write?
+
+## December 20, 2026 · When can the model sit out?
+
+The synthetic demo made the checks look compelling. On [253 later public updates](docs/PUBLIC-INCIDENTS.md), disagreements and score ranking each caught seven of nine errors in 31 reviews. The surprise came when a small classifier got the first chance to decide. It handled 195 updates and referred 58 to JEV. The total matched the provider’s tag as often as calling JEV every time. Two misses disappeared and two new ones took their place.
+
+Most of those bulletins used the phase word, so we tried 89 from six other providers that never used one. Accuracy fell sharply for everyone. CPU-first routing still saved calls, but disagreement checks missed twice as many errors as score ranking at equal review count. Which local policy will keep working when a team changes how it writes?

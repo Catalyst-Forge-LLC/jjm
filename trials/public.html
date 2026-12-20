@@ -1,0 +1,49 @@
+<section id="fieldStudy" hidden aria-labelledby="liveTitle">
+<div class="intro">
+<div class="eyebrow">Public incident updates · Live routing test</div>
+<h1 id="liveTitle">The same accuracy with <em>77% fewer JEV calls.</em></h1>
+<p>Could we recover the incident phase from a bulletin’s text alone? On 253 public updates, JJM’s CPU classifier took the first pass and sent an update to AutoTrust JEV only if its top score was below 0.70. Both approaches matched 244 provider labels.</p>
+</div>
+<div class="card" id="fieldCard">
+<div class="between">
+<label for="cohort">When does JJM need JEV?</label>
+<select id="cohort" aria-label="Provider group"></select>
+</div>
+<div id="routeView" aria-live="polite">
+<div id="routes"></div>
+<p id="callOutcome"></p>
+</div>
+</div>
+<p id="mixNote">Twilio accounts for 208 of the first 253 updates. 230 contain exactly one distinct phase word. In a <button class="link" id="hardTest">harder test of 89 updates</button> from six other providers, the same route matched 54 labels versus 50 for direct JEV. None of those updates contained a phase word.</p>
+<details class="fieldPanel">
+<summary>Which mistakes would a reviewer catch?</summary>
+<p>Here we run JEV on every update and compare two review methods. JEV alone sends its closest calls first. JJM holds disagreements with the CPU model. A hold asks for review and leaves the label unchanged.</p>
+<div id="queueView" aria-live="polite">
+<p id="queueIntro"></p>
+<div id="queueBars"></div>
+<p id="queueOutcome"></p>
+</div>
+<p>The first table gives each score ranking the same review budget as the JJM holds. The final row gives direct JEV the same CPU check and counts its actual holds. The score gap is the difference between the top two weights.</p>
+<table><caption>Model errors and review decisions</caption>
+<thead><tr><th>Strategy</th><th>Errors</th><th>Reviews</th><th>Missed</th></tr></thead>
+<tbody id="nativeRows"></tbody></table>
+<p>The second table fixes the budget at 20%, rounded down. When we use a peer, disagreements go first and score gap breaks ties. Unreviewed holds remain unresolved.</p>
+<table><caption>Simulated fixed budget</caption>
+<thead><tr><th>Strategy</th><th>Errors</th><th>Reviews</th><th>Missed</th></tr></thead>
+<tbody id="fixedRows"></tbody></table>
+</details>
+<details class="fieldPanel">
+<summary>Accuracy and model calls</summary>
+<p>These are label matches before review. We ran each model and verified JJM’s 0.70 route live. Direct JEV given the same CPU classifier also matched 244 of 253 in replay. Blends, direct fallback and 0.90 routes use saved scores. A blend averages both models’ weights. CPU first uses JEV only when the CPU model’s top score falls below the listed threshold. The keyword baseline chooses the only distinct phase word, otherwise the most frequent training label. Call counts measure JEV inferences. We did not measure latency or energy.</p>
+<table><caption>Before review</caption><thead><tr><th>Setup</th><th>Correct</th><th>Accuracy</th><th>JEV calls</th></tr></thead>
+<tbody id="fieldAccuracy"></tbody></table>
+</details>
+<details class="fieldPanel">
+<summary>Sources, limits and evidence</summary>
+<p>We collected 1,039 public bulletins from Cloudflare, GitHub, OpenAI, Reddit and Twilio. We excluded 69 updates from incidents spanning December 12, 2026 UTC and removed 317 repeats. JJM used 320 earlier updates to fit a TF-IDF classifier and reserved 80 for validation. Reddit appears only in training.</p>
+<p>The first test uses later incidents. The separate stress test uses one unedited update per incident from Discord, Dropbox, npm, Atlassian, Zoom and Vercel. These include earlier years. We reused the original classifier. We hid the provider’s tag and used only its bulletin text. The choices were investigating, identified, monitoring and resolved. We compared with the provider’s own tag. A mismatch may reflect missing context. Use the tag directly when available.</p>
+<p id="intervalNote"></p>
+<p>Direct JEV received raw text. JJM added its standard input header. Both used the same pinned model, instructions and answer descriptions. The download contains predictions and public identifiers. It omits bulletin text.</p>
+<button class="quiet" id="fieldSave">Download all 342 results · JSON</button>
+</details>
+</section>

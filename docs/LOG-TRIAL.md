@@ -1,6 +1,6 @@
 # How did AutoTrust JEV change JJM’s answers?
 
-[Interactive comparison](../site/static/log-checks.html) · [Frozen records and labels](../trials/log-cases.jsonl) · [Saved predictions and scores](../examples/log-comparison.csv) · [How the checks work](CHECKS.md)
+[Interactive comparison](../site/static/log-checks.html#upgrade) · [Frozen records and labels](../trials/log-cases.jsonl) · [Saved predictions and scores](../examples/log-comparison.csv) · [How the checks work](CHECKS.md)
 
 JJM accuracy rose from **62.5% to 79.2%** with AutoTrust JEV on the same 24 synthetic claims. The interactive report compares the two complete configurations. Both the model and the instructions changed. To separate those effects, the table below includes the intermediate wording test.
 

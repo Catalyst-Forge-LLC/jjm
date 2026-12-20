@@ -1,4 +1,4 @@
-"""Build the standalone JJM study from saved synthetic results, without inference."""
+"""Build the standalone JJM study from saved study results, without inference."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ from pathlib import Path
 from jjm.cli import build_parser
 from jjm.compile import PLAIN_ASSERTION, STATE_HEADER, render_state
 from jjm.report import analyze, render
-from trials import incident
+from trials import incident, status_scores
 from trials.log_direct import scores, validate
 from trials.log_trial import ROOT, requests
 
@@ -63,6 +63,14 @@ def report_data():
         raise ValueError("Frozen study changed. Revisit the walkthrough before rebuilding.")
     data["control"] = direct
     data["incident"] = {**saved, "rows": rows, "queues": queues}
+    public = status_scores.read_rows()
+    data["field"] = dict(manifest=json.loads(status_scores.MANIFEST.read_bytes()), rows=public,
+                         route=status_scores.confirm_route(public), groups=status_scores.study(public), interval=status_scores.interval(public))
+    stress = status_scores.read_rows(status_scores.STRESS, stress=True)
+    data["field"]["stress"] = dict(manifest=json.loads(status_scores.EXTRA_MANIFEST.read_bytes()),
+                                   rows=stress, route=status_scores.confirm_route(stress, stress=True),
+                                   groups=status_scores.study(stress, stress=True),
+                                   interval=status_scores.interval(stress))
     return data
 
 
@@ -70,15 +78,16 @@ def build():
     # Keep the case study and its shareable views separate from arbitrary user CSV reports.
     html = render(report_data())
     insertions = {
-        "<title>Decision report · JJM</title>": "<title>JJM with AutoTrust JEV · Accuracy and incident review</title>",
+        "<title>Decision report · JJM</title>": "<title>Incident review with AutoTrust JEV · JJM</title>",
         "</style>": (HERE / "study.css").read_text(encoding="utf8") + "</style>",
         "</noscript>": """</noscript>
 <nav id="studies" aria-label="Experiments">
-<a href="#upgrade">Backend upgrade</a><a href="#incidents">Incident review</a>
+<a href="#incidents">Incident review</a><a href="#public">Public data</a><a href="#upgrade">Backend upgrade</a>
 </nav>
 <div id="upgradeTrial">""",
         '<div class="changes">': (HERE / "control.html").read_text(encoding="utf8") + '<div class="changes">',
-        "<footer>": "</div>" + (HERE / "incident.html").read_text(encoding="utf8") + "<footer>",
+        "<footer>": ("</div>" + (HERE / "incident.html").read_text(encoding="utf8")
+                     + (HERE / "public.html").read_text(encoding="utf8") + "<footer>"),
         "</body>": "<script>\n" + (HERE / "study.js").read_text(encoding="utf8") + "</script>\n</body>",
     }
     for anchor, replacement in insertions.items():

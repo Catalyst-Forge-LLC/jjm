@@ -106,7 +106,7 @@ Repeat `--model NAME PREDICTION SCORE` two or more times. Quote names with space
 uv run python -m trials.log_report --out study.html
 ```
 
-The study adds a [direct JEV control](LOG-TRIAL.md#what-did-jev-do-on-its-own) and a separate [incident review](INCIDENT-TRIAL.md) to the standard comparison. Open `study.html#incidents` for the 36-claim handoff or `study.html#incident-14` for a particular error. The two views use separate samples and export separate summaries. The study’s optional evidence downloads include the synthetic source text.
+The report opens on the [synthetic incident review](INCIDENT-TRIAL.md). Open `study.html#incident-14` for a specific error, `study.html#public` for the [two public cohorts](PUBLIC-INCIDENTS.md) or `study.html#upgrade` for the [backend comparison and direct JEV control](LOG-TRIAL.md#what-did-jev-do-on-its-own). Each view exports its own summary. The optional evidence exports include the synthetic examples. The public study omits the actual bulletins.
 
 To create just the standard two-configuration comparison from any compatible CSV, run the following command.
 

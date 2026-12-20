@@ -9,9 +9,9 @@ order: 1
 <div class="value-headline">
 <p class="value-kind">Just Judgment Machine · Apache 2.0 · Alpha</p>
 <h1>Which decisions need a second look?</h1>
-<p class="value-lede">JJM lets your app choose from a fixed set of answers and flag close calls for review. It runs locally, even on a CPU.</p>
+<p class="value-lede">JJM helps you decide what a small CPU model can handle, when to call a larger local model and what needs human review.</p>
 <p class="review-story">We routed 3,080 support messages to eight teams. The model made 130 mistakes. <strong>Reviewing just 10% of the queue would put 92 of them in front of a human.</strong></p>
-<div class="cta-row"><a class="cta cta-primary" href="/bike-shop.html">Explore a report</a><a class="cta cta-secondary" href="#try-your-own-csv">Use your CSV</a></div>
+<div class="cta-row"><a class="cta cta-primary" href="/log-checks.html">Try incident review</a><a class="cta cta-secondary" href="#try-your-own-csv">Use your CSV</a></div>
 </div>
 <div class="value-proof review-card">
 <p class="review-caption">Banking77 &nbsp; / &nbsp; 3,080 tickets</p>
@@ -64,13 +64,13 @@ uv run --extra text jjm report tickets.csv
 
 Open `tickets.jjm.html` beside your CSV. The report works offline and omits the original messages by default. It includes row numbers, labels and predictions, so keep it private. You can also [audit an existing model’s predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md) without training anything.
 
-## JJM with AutoTrust JEV
+## When should JJM call AutoTrust JEV?
 
-[JJM accuracy rose from **62.5% to 79.2%**](/log-checks.html) on 24 synthetic claims about times and quantities. Direct JEV scored 87.5%. One line of input changed two answers.
+[Review an incident handoff](/log-checks.html). In a synthetic exercise, JJM checked timestamps and counts and flagged seven errors in seven reviews. Checking JEV’s closest calls caught three.
 
-[Try the incident handoff](/log-checks.html#incidents). In a separate synthetic test, JEV made the same seven mistakes with and without JJM. Given seven reviews, JJM’s local rules caught all seven. Reviewing by score caught three.
+[See the public-data test](/log-checks.html#public). A small CPU classifier handled 195 of 253 public incident updates. JJM called AutoTrust JEV just 58 times. This matched **244 provider labels**, the same count as running JEV on every update. Try the harder set from six other providers, too.
 
-[How we tested](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/LOG-TRIAL.md) · [Earlier 90-claim experiment](/judges.html) · [Compare your own saved predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md#compare-models)
+[Compare JJM backends](/log-checks.html#upgrade) · [Earlier 90-claim experiment](/judges.html) · [Compare your own predictions](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/REPORT.md#compare-models)
 
 ## Replay a queue
 

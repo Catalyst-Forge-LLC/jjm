@@ -37,4 +37,4 @@ uv run python -m trials.incident
 uv run python -m trials.incident --ollama http://127.0.0.1:11434 --out incident-repeat.json
 ```
 
-[Build the two-view report](REPORT.md#measure-a-backend-change-before-adding-checks) from the saved studies. The report’s incident view exports the review queues separately from the backend comparison.
+[Build the interactive report](REPORT.md#measure-a-backend-change-before-adding-checks) from the saved studies. See the [public incident tests](PUBLIC-INCIDENTS.md) for a separate classification and routing experiment. The report’s incident view exports the review queues separately from the backend comparison.

@@ -78,20 +78,103 @@
   const originalTitle=document.title,exportOriginal=$('export').onclick;
   const incidentExport=()=>save('jjm-incident-summary',{model:incident.model,cases:incident.rows.length,
     correct:incident.rows.length-queues.direct.wrong.length,strategies:names,queues});
+  const field=data.field;
+  const group=$('cohort');
+  const choices={all:field.groups.all,stress:field.stress.groups.all,...field.groups};
+  for(const [key,g] of Object.entries(choices)){
+    const text=({all:'First test',stress:'No phase words · new providers',other:'Without Twilio',ambiguous:'No unique phase word'})[key]||key;
+    group.add(new Option(text+' · '+g.total,key));
+  }
+  const titles={direct:'JEV · score gap',jjm:'JJM + JEV · disagreement',top:'JEV · lowest top score',
+    header:'JEV · JJM header, gap',cpu:'CPU · score gap',directPeer:'Direct JEV + same peer',
+    fixedDirect:'JEV · score gap',fixedJJM:'JJM + JEV · peer first',fixedDirectPeer:'Direct JEV + same peer',
+    fixedCPU:'CPU · score gap'};
+  const variants={raw:'Direct JEV',jjm:'JEV inside JJM',cpu:'CPU alone',keyword:'Keyword rule',rawBlend:'Direct JEV blend',
+    jjmBlend:'JJM + JEV blend',raw70:'CPU first · 0.70 → direct JEV',jjm70:'CPU first · 0.70 → JJM + JEV',
+    raw90:'CPU first · 0.90 → direct JEV',jjm90:'CPU first · 0.90 → JJM + JEV'};
+  function line(id,name,values){
+    const tr=add($(id),'tr');
+    add(tr,'th',name).scope='row';
+    for(const value of values)add(tr,'td',value);
+  }
+  function fieldChart(){
+    const g=choices[group.value],q=g.queues;
+    $('hardTest').setAttribute('aria-pressed',String(group.value==='stress'));
+    const plain=g.decisions.raw,routed=g.decisions.jjm70;
+    $('routes').replaceChildren();
+    for(const [name,policy] of [['AutoTrust JEV alone',plain],['JJM · CPU first',routed]]){
+      const row=add($('routes'),'div',undefined,'route');
+      const head=add(row,'div',undefined,'between');
+      add(head,'b',name);
+      add(head,'strong',policy.calls+' JEV calls');
+      const track=add(row,'div',undefined,'errTrack');
+      track.setAttribute('aria-hidden','true');
+      add(track,'div',undefined,'queued').style.width=pct(policy.calls/g.total);
+      add(row,'div',policy.correct+' of '+g.total+' labels matched · '+pct(policy.correct/g.total)+' accuracy','queueKey');
+    }
+    const saved=plain.calls-routed.calls;
+    set('callOutcome','The CPU handled '+saved+' of '+g.total+' updates ('+pct(saved/g.total)+
+      '). '+g.routeWins+' labels changed from wrong to right and '+g.routeLosses+' from right to wrong.');
+    const range=(group.value==='stress'?field.stress:field).interval;
+    set('intervalNote','For the full '+(group.value==='stress'?'89':'253')+'-update test, we resampled whole incidents 5,000 times. The middle 95% of differences in errors missed per 100 updates ran from '+range[0]+' to '+range[1]+
+      ' (direct JEV minus JJM, equal review count). This measures review variability within this sample.');
+    const count=q.jjm.reviews;
+    set('queueIntro',g.total+' updates across '+g.incidents+' incidents · '+count+' reviews each');
+    for(const id of ['queueBars','nativeRows','fixedRows','fieldAccuracy'])$(id).replaceChildren();
+    const limit=Math.max(q.direct.errors,q.jjm.errors,1);
+    for(const [name,m] of [['AutoTrust JEV alone',q.direct],['JJM + AutoTrust JEV',q.jjm]]){
+      const box=add($('queueBars'),'div',undefined,'queueRow');
+      const head=add(box,'div',undefined,'between');
+      add(head,'strong',name);
+      add(head,'b',m.escaped+' missed');
+      const track=add(box,'div',undefined,'errTrack');
+      track.setAttribute('aria-hidden','true');
+      for(const [key,cls] of [['caught','queued'],['escaped','missed']])
+        add(track,'div',undefined,cls).style.width=100*m[key]/limit+'%';
+      const key=add(box,'div',undefined,'queueKey');
+      add(key,'span',m.caught+' of '+m.errors+' errors flagged','right');
+      add(key,'span',m.unnecessary+' correct answers flagged');
+    }
+    const delta=q.direct.escaped-q.jjm.escaped;
+    set('queueOutcome',delta?'At this review budget, JJM left '+Math.abs(delta)+(delta>0?' fewer ':' more ')+
+      (Math.abs(delta)===1?'error':'errors')+' outside review.':'Both queues left the same number of errors outside review.');
+    for(const [key,title] of Object.entries(titles)){
+      const m=q[key];
+      line(key.startsWith('fixed')?'fixedRows':'nativeRows',title,[m.errors,m.reviews,m.escaped]);
+    }
+    for(const [key,name] of Object.entries(variants)){
+      const m=g.decisions[key];
+      line('fieldAccuracy',name,[m.correct,pct(m.correct/g.total),m.calls]);
+    }
+  }
+  $('hardTest').onclick=()=>{
+    group.value=group.value==='stress'?'all':'stress';
+    fieldChart();
+    group.focus();
+  };
+  group.onchange=fieldChart;
+  fieldChart();
+  $('fieldSave').onclick=()=>save('jjm-public-updates',{...field,strategies:titles,variants});
+  const fieldExport=()=>save('jjm-public-summary',{group:group.value,...choices[group.value],strategies:titles,variants});
   function view(){
     const id=location.hash.slice(1);
-    const second=id==='incidents'||buttons.has(id);
-    $('upgradeTrial').hidden=second;
-    $('handoff').hidden=!second;
-    $('export').onclick=second?incidentExport:exportOriginal;
-    document.title=second?'Incident review with AutoTrust JEV · JJM':originalTitle;
-    document.querySelector('.identity span').textContent=second?'Incident review':'Accuracy report';
+    const tab=['upgrade','public'].includes(id)?id:'incidents';
+    const config={
+      incidents:['handoff','Incident review','Incident review with AutoTrust JEV · JJM',incidentExport],
+      public:['fieldStudy','Public data','253 public incident updates · JJM',fieldExport],
+      upgrade:['upgradeTrial','Accuracy report',originalTitle,exportOriginal]
+    };
+    for(const [name,[section]] of Object.entries(config))$(section).hidden=name!==tab;
+    const [,name,title,action]=config[tab];
+    $('export').onclick=action;
+    document.title=title;
+    document.querySelector('.identity span').textContent=name;
     for(const a of $('studies').children){
-      if((a.hash==='#incidents')===second)a.setAttribute('aria-current','page');
+      if(a.hash==='#'+tab)a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     }
-    if(second)show(buttons.has(id)?id:'incident-14');
-    else if($('analysis').open)draw();
+    if(tab==='incidents')show(buttons.has(id)?id:'incident-14');
+    if(tab==='upgrade'&&$('analysis').open)draw();
   }
   window.addEventListener('hashchange',view);
   view();
