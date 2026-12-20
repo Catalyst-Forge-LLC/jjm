@@ -43,7 +43,8 @@ function start() {
     return Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + m % 60 + 'm' : '');
   };
   const count = n => n > 0 && n < .05 ? '<0.1' : Number(n.toFixed(1)).toString();
-  const machine = s => s > 0 && s < 1 ? s.toFixed(2) + ' s' : time(s);
+  const seconds = n => n > 0 && n < .01 ? '<0.01 s' : Number(n.toFixed(2)) + ' s';
+  const machine = s => s < 60 ? seconds(s) : time(s);
   const add = (parent, tag, text, cls) => {
     const el = document.createElement(tag);
     if (text) el.textContent = text;
@@ -113,12 +114,23 @@ function start() {
     }
     const crossing = (label, serial) => {
       const x = breakEven(a, b, serial);
-      if (x !== null) return label + ' is equal at ' + time(x) + ' per later repair.';
+      if (x !== null) return label + ' is equal at ' + seconds(x) + ' per later repair.';
       const key = serial ? 'serial_s' : 'human_s';
       if (Math.abs(a[key] - b[key]) < 1e-9) return label + ' stays equal at every repair cost.';
       return label + ' stays lower for ' + (a[key] < b[key] ? 'the selected approach.' : 'the reference.');
     };
     $('crossing').textContent = crossing('Human time', false) + ' ' + crossing('Serial time', true);
+    const n = data[k].review_errors.length;
+    $('manual').textContent = 'Estimated human work per article is ' + seconds(a.human_s / n) +
+      ' for the selected approach and ' + seconds(b.human_s / n) + ' for the reference. ' +
+      'An approach saves labor if sorting by hand, including corrections, takes longer at the same quality.';
+    const without = data[k].wrong * input.downstream_s;
+    const delta = without - a.human_s;
+    $('reviewGain').textContent = !input.reviews ? 'No items are queued for review.' :
+      Math.abs(delta) < 1e-9 ? 'Review leaves estimated human time unchanged.' :
+      'For the selected approach, reviewing ' + input.reviews + (input.reviews === 1 ? ' item' : ' items') +
+      (delta > 0 ? ' saves ' : ' adds ') + time(Math.abs(delta)) +
+      ' of human work compared with skipping review and paying for later repairs.';
   }
 
   const presets = document.querySelectorAll('[data-pair]');

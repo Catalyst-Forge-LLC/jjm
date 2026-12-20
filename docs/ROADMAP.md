@@ -12,15 +12,19 @@ The most important outcome is **less time spent on avoidable work without quietl
 
 ## Next experiment
 
-**Would another team still want the router after seeing the cost of each wrong answer?** Start here when resuming work. This is a draft design. Freeze the choices in a new protocol before collecting scores.
+**Do people finish sooner when they can see the model’s suggestion?** The [desk study](DESK.md) measured 18 machine passes and modeled review and repair. At three minutes per repair, reading a short excerpt helped more than routing. The two extra misses with routing were obituaries. Both their severity and the preferred section need independent judgment.
+
+Start with actual time per completed item at comparable quality. Compare the current process, JEV with the same evidence on every item, and routed suggestions. Randomly assign comparable work across reviewers and conditions. Keep any one reviewer from seeing the same case twice. Have a separate editor who cannot see the assignments judge final quality, including valid alternative labels. Track time spent obtaining evidence, waiting, checking, changing answers and repairing mistakes during a fixed follow-up window. Record interruptions and unfinished cases. The [offline exercise](DESK.md#optional-blind-timing-exercise) can pilot the timing interface. It measures unaided classification and a second look at one’s own answers. A live suggestion study needs separate assignments and follow-up.
+
+This is a draft design. Freeze the choices in a new protocol before collecting scores.
 
 ### First session
 
-1. Compare [UCI](NEWS.md#where-the-models-helped) with [Wikinews](WIKINEWS.md). The gain on technology headlines disappeared. Identify errors that would consume the most review time or cause the most harm, including errors on cases the first model kept.
+1. Read the [comparison of matched inputs and review queues](DESK.md). The ten-item queue exposed six errors for each JEV path. Identify errors that would consume the most review time or cause the most harm, including errors on cases the first model kept.
 2. Choose a new, independently labeled queue. Prefer a real team inbox where reviewers can time corrections and independently verify the current records. Include missing or superseded evidence as a reason to stop. Document provenance, permission, dates, deduplication and which labels a person supplied. If no appropriate private queue is available, use a public set and keep human impact an open question.
 3. Write a short protocol under `trials/` with a frozen test manifest, scope, labels, baseline, primary outcome, error ceiling, time boundary and stopping rule. Record why the sample is large enough for the decision. Exclude related records across splits by story, customer or thread. Use earlier labels for training, a separate validation period for any tuning and a later period for final scoring.
 4. Keep 0.70 as the fixed reference. If testing a tuned policy, choose it on validation data and report both. Predeclare the topic comparisons and account for the source’s real topic mix. Keep prior test rows available for regression only.
-5. Use the [matched timing runner](../trials/wiki_timing.py) and [offline audit](../trials/wiki_scores.py) as references. Keep the two studies and all twenty recorded passes intact.
+5. Use the [matched timing runner](../trials/desk_run.py) and [offline audit](../trials/desk_scores.py) as references. Keep the three news studies and all 38 timed passes intact.
 
 ### Controls that can change the answer
 

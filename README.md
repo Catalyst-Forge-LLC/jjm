@@ -11,6 +11,8 @@ On [240 UCI news headlines](docs/NEWS.md), JJM took **45% less time** than askin
 
 On [240 English Wikinews titles](docs/WIKINEWS.md), the same cutoff sent 163 to the larger model. JJM matched **216 labels versus 217** for the larger model with identical input in round one. Routing fixed three mistakes and introduced four. Both later rounds tied at 216. Median warm time fell from 77.6 to 27.4 seconds, though the gap narrowed to 5.1 seconds in the last round.
 
+On [105 more Wikinews articles](docs/DESK.md), giving the larger model an excerpt raised its score from 89 to 93. Routing with excerpts matched 91 tags and saved 13 seconds. The two extra mistakes would take six minutes to fix at three minutes each. [Try different review and repair costs](site/static/desk-costs.html). Human times are scenarios.
+
 On [253 public service updates](docs/PUBLIC-INCIDENTS.md), JJM matched the larger model’s 244 correct answers in total with **77% fewer calls**. The two methods made different mistakes.
 
 **Alpha · Apache 2.0.** [Project guide, studies and roadmap](docs/README.md) · [Routing guide](docs/ROUTING.md) · [Review queue](docs/REPLAY.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)

@@ -1,6 +1,6 @@
 ---
 title: "Two news sources, one routing rule"
-description: "We timed three ways to sort the same headlines. See what changed in speed and accuracy and where each approach made mistakes."
+description: "Compare two news sources and estimate how long review and corrections would take with and without article excerpts."
 order: 3
 ---
 
@@ -35,6 +35,25 @@ In the first round three wrong answers became right and four right answers becam
 The ten extra matches on the original sample came from science and technology. On Wikinews, JJM matched 55 of 58 in that section and JEV matched 56. They each matched 161 of the other 182. The sections came from community tags, and the model had fewer earlier titles to learn from.
 
 [Compare all 240 decisions](/benchmarks/wikinews-decisions.csv) · [Read the protocol, all timings and limitations](https://github.com/Catalyst-Forge-LLC/jjm/blob/main/docs/WIKINEWS.md) · [English Wikinews contributors via MegaRhyme](https://www.megarhyme.com/blog/wikinews-dataset/) · [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)
+
+## Does routing save an editor time?
+
+We held back another 105 Wikinews articles. This time we also tested giving each model a short excerpt from the story. **Adding context helped more than routing.** One headline about melting ice made sense as an arts story once the model could read about the installation.
+
+| On 105 more articles | Machine time | Matching tags | JEV calls | Estimated human time |
+| --- | ---: | ---: | ---: | ---: |
+| H · Titles to JEV | 28.5 s | 89 | 105 | 38m 47s |
+| R · JJM routes titles | 12.1 s | 88 | 76 | 41m 47s |
+| E · Titles and excerpts to JEV | 25.2 s | 93 | 105 | 26m 47s |
+| L · JJM routes titles and excerpts | 12.2 s | 91 | 63 | 32m 47s |
+
+Machine time is the median of three warm runs per approach. Five articles had no usable excerpt. With the same richer input, routing saved 13 seconds and made two additional mistakes. Both fell outside the review queue. **If a later repair takes more than 6.5 seconds**, the extra work outweighs the machine time saved on this batch.
+
+Human times are scenarios. Each ten-item queue above included six mistakes. We allowed 15 seconds per inspection and 30 per change, assuming reviewers fix 80% of queued errors and introduce mistakes on 2% of initially correct reviews. Each error left takes three minutes to repair. We have no measured staff times.
+
+[Change the assumptions in the calculator](/desk-costs.html) · [Download all 18 passes](/benchmarks/desk-decisions.csv)
+
+The CSV includes S and C for the small model alone on titles and on titles with excerpts. Review rank 1 is first in line. Source and license are the same as for the Wikinews sample above.
 
 ## Which answers changed on UCI?
 

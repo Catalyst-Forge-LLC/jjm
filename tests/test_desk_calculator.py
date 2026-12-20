@@ -87,6 +87,12 @@ function check(pair) {
   const ledger = label => ui.totals.children.find(tr => tr.children[0].textContent === label)
     .children.slice(1).map(el => Number(el.textContent));
   assert.deepEqual(ledger('JEV calls'), [methods[a].calls, methods[b].calls]);
+  const humanPerItem = k => Number((estimate(methods[k], {
+    reviews:10, fix_rate:0.8, spoil_rate:0.02, review_s:15, correction_s:30, downstream_s:180
+  }).human_s / methods[k].review_errors.length).toFixed(2));
+  assert.ok(ui.manual.textContent.includes(humanPerItem(a) + ' s for the selected approach'));
+  assert.ok(ui.manual.textContent.includes(humanPerItem(b) + ' s for the reference'));
+  assert.ok(ui.reviewGain.textContent.includes('reviewing 10 items'));
   assert.deepEqual(ledger('Errors before review'), [methods[a].wrong, methods[b].wrong]);
 }
 check('LH');

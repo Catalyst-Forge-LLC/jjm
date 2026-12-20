@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none';
+  script-src 'sha256-AQQ9KPXtlwgxfx+aGrWQ0CxMPu5TUq+/pv92A9po7fA='; style-src 'sha256-B/WY5uTBN6OM3EYAunIKUI4Mcrj89/SdMBVx2Tktbkg='">
+<title>Review time calculator · JJM News Desk</title>
+<style>* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root {
+  color-scheme:light; --ink:#142e32; --muted:#515f60; --paper:#fbfaf4; --rule:#d5dbd2;
+  --accent:#99502c; --review:#426689; --change:#d0972e; --later:#146c60;
+  --tint:#e3f1eb; --space:clamp(18px,2.4vw,30px);
+}
+body {
+  color:var(--ink); background:var(--paper); margin:auto; max-width:78rem;
+  padding:clamp(12px,3vw,36px); font:1rem/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere
+}
+header,.heading,.presets,.scale,.legend,.pairs { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+header { border-block:4px solid var(--ink); border-bottom:1px solid var(--ink); padding:12px 0 }
+header strong { font:bold 2rem/1 Georgia,serif; letter-spacing:-.06em }
+header span { font-weight:700; padding-left:12px; border-left:1px solid var(--rule) }
+header small { margin-left:auto; color:var(--muted) }
+header small::before { content:""; display:inline-block; width:.5rem; height:.5rem; margin-right:.45rem;
+  border-radius:50%; background:var(--later) }
+h1,h2 { font:700 clamp(2.1rem,4.25vw,3.5rem)/1.08 Georgia,serif; letter-spacing:-.035em; text-wrap:balance }
+h1 { margin:clamp(24px,3vw,44px) 0 12px }
+h2 { font-size:clamp(1.5rem,2.3vw,1.95rem); margin:0 }
+h3 { margin:1.75rem 0 .5rem; font-size:1rem }
+p { margin:.55rem 0 1rem; color:var(--muted) }
+p:last-child { margin-bottom:0 }
+.intro { max-width:80ch; margin-bottom:1.6rem; font-size:1.07rem }
+.layout { display:grid; grid-template-columns:minmax(18.5rem,28%) minmax(0,1fr);
+  grid-template-areas:"form result" "form chart" "form ledger"; gap:1.25rem; align-items:start }
+form,section { background:white; border:1px solid var(--rule); padding:var(--space); border-radius:12px }
+button,select,input { font:inherit; color:inherit; accent-color:var(--later); min-width:0 }
+button,select,summary,input[type=range],.check,input[type=checkbox] { cursor:pointer; touch-action:manipulation }
+button,select,input[type=number] { border:1px solid #a1aea8; background:white; border-radius:6px; padding:.5rem }
+button { font-weight:600; font-size:.86rem; min-height:38px }
+button:hover { border-color:var(--later); background:#f3f8f4 }
+:focus-visible { outline:3px solid #0c719b; outline-offset:3px }
+.summary { grid-area:result; color:white; background:var(--ink); border:none }
+.pick { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px;
+  align-items:end; color:#e0ece7; font-size:.88rem }
+.pick select { display:block; width:100%; color:var(--ink); margin-top:5px; padding:.65rem .4rem;
+  font-weight:650; min-height:44px }
+.summary :focus-visible { outline-color:#73d7d3 }
+.summary button { color:white; border-color:#78908d; background:transparent; padding:.4rem .65rem }
+#swap { min-height:44px }
+.pairs { gap:.5rem; margin-top:.85rem }
+.pairs button { font-size:.8rem; font-weight:550 }
+.summary button:hover { background:#2e5155 }
+.pairs button[aria-pressed=true] { background:var(--tint); color:var(--ink); border-color:var(--tint) }
+.metrics { display:grid; grid-template-columns:repeat(3,1fr); margin-top:1.3rem; gap:1rem }
+.metrics div { color:#d0e3e0; font-size:.9rem }
+.metrics strong { display:block; color:white; font:500 clamp(1.65rem,2.9vw,2.35rem)/1.2 Georgia,serif;
+  letter-spacing:-.02em; margin:.25rem 0; font-variant-numeric:lining-nums }
+.metrics span { display:block; font-weight:650 }
+.less { color:#92ead0 }
+.more { color:#ffbe95 }
+#summaryNote { font-size:.86rem; padding-top:14px; margin-top:1.1rem; color:#d0e3e0; border-top:1px solid #446062 }
+form { grid-area:form; padding:clamp(16px,1.65vw,23px) }
+.heading,.scale { justify-content:space-between }
+.heading h2 { font-size:1.45rem }
+#restore { border:none; text-decoration:underline; text-underline-offset:.25rem; color:var(--accent) }
+fieldset { border:none; padding:0; margin:1.3rem 0 0; min-width:0 }
+legend,.headers h3 { padding:0; font:700 .77rem/1.35 system-ui,sans-serif; letter-spacing:.085em; text-transform:uppercase;
+  color:var(--muted); margin:0 0 .5rem }
+.field { display:grid; grid-template-columns:1fr 4.85rem 2.55rem; align-items:center; column-gap:.4rem;
+  margin:.4rem 0; font-size:.91rem; font-weight:500 }
+.field span,.scale { font-size:.78rem; color:var(--muted) }
+input[type=number] { text-align:right; font-size:1rem; padding:.4rem .25rem }
+input[type=number]:invalid { background:#fff1ed; border-color:#ba360b }
+input[type=range] { width:100%; margin:0; height:28px; display:block }
+.presets { gap:.5rem; margin-top:.4rem }
+.presets button { flex:1 }
+#perfect { width:100%; margin:.3rem 0 }
+.check { display:flex; align-items:flex-start; gap:10px; border-top:1px solid var(--rule); margin-top:1rem;
+  padding-top:1rem; font-size:.9rem }
+.check input { width:1.1rem; height:1.1rem; margin:.15rem 0; flex:none }
+#problem { color:#9a2806; font-size:.9rem }
+.compare { grid-area:chart }
+.legend { font-size:.84rem; color:var(--muted); gap:.4rem 1.25rem }
+.legend span::before { content:""; display:inline-block; width:.85rem; height:.7rem; margin-right:.4rem;
+  border-radius:2px; background:var(--review) }
+.legend span:nth-child(2)::before { background:var(--change) }
+.legend span:nth-child(3)::before { background:var(--later) }
+.columns { width:100%; display:grid; grid-template-columns:1.3fr 1fr 1fr .72fr .7fr; gap:.35rem;
+  align-items:center; text-align:right; padding:.78rem; font-size:.9rem }
+.headers { color:var(--muted); font-size:.78rem; margin-top:1rem; border-bottom:1px solid var(--rule) }
+.headers h3 { margin:0; text-align:left; color:var(--ink) }
+.method { border:1px solid transparent; border-bottom-color:var(--rule); border-radius:0;
+  font-weight:500; background:transparent }
+.method .name { text-align:left; font-weight:650 }
+.method small { display:block; color:var(--muted); font-weight:500; font-size:.76rem }
+button.method .name { text-decoration:underline; text-decoration-color:#9baea7; text-underline-offset:.24rem }
+.method:disabled { cursor:default; color:var(--ink); background:#f3f4f0; opacity:1; border-color:transparent }
+.method:disabled .name { text-decoration:none }
+.method[aria-pressed=true] { background:var(--tint); border-color:var(--later); border-radius:7px }
+.method[aria-pressed=true] .name { text-decoration:none }
+.method[aria-pressed=true] .name::before { content:"✓ "; color:var(--later) }
+.method svg { height:.55rem; width:100%; grid-column:1/-1; border-radius:2px; background:#e4e9e6 }
+.method rect { fill:var(--review) }
+.method rect:nth-child(2) { fill:var(--change) }
+.method rect:nth-child(3) { fill:var(--later) }
+.value b { font-weight:550 }
+.mobile,.jump { display:none }
+.note { margin-top:1.2rem; font-size:.875rem }
+.ledger { grid-area:ledger }
+table { width:100%; border-collapse:collapse; font-size:.93rem; text-align:right; table-layout:fixed }
+th,td { padding:.5rem .35rem; border-bottom:1px solid var(--rule) }
+th:first-child { text-align:left; width:39% }
+thead th { vertical-align:bottom; white-space:pre-line; line-height:1.35; font-size:.86rem }
+tbody th { font-weight:450 }
+.total { background:#f1f4ef }
+.total th,.total td { font-weight:700 }
+.about,footer { border-top:1px solid var(--rule); margin-top:1.5rem; padding:1rem 0 }
+.about p { max-width:84ch }
+summary { font-weight:650 }
+footer { font-size:.85rem; color:var(--muted); margin-top:0 }
+@media(max-width:61rem) {
+  .layout { grid-template-columns:100%; grid-template-areas:"result" "form" "chart" "ledger" }
+  form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:1rem }
+  .heading,.check,#problem { grid-column:1/-1 }
+  .field { grid-template-columns:1fr 4rem 2.4rem }
+}
+@media(max-width:47rem) {
+  form { display:block }
+  .jump { display:inline-block; color:var(--later); padding:.75rem 0 .25rem; font-weight:600; text-underline-offset:.25rem }
+  .field { grid-template-columns:1fr 5.1rem 2.75rem }
+  .layout { gap:.9rem }
+  .headers span { display:none }
+  .headers { display:block }
+  .method { grid-template-columns:repeat(4,minmax(0,1fr)); padding:.8rem .45rem; font-size:.88rem }
+  .name { grid-column:1/-1 }
+  .name small { display:inline-block; margin-left:.6rem }
+  .value { text-align:left }
+  .mobile { display:block; color:var(--muted); font-size:.74rem; font-weight:450 }
+  table { font-size:.85rem }
+}
+@media(max-width:39rem) {
+  .pick { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.6rem }
+  .pick label { grid-column:1 }
+  #swap { grid-area:1/2/3/3 }
+  .pairs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:34rem) {
+  .metrics { grid-template-columns:1fr; gap:.7rem }
+  .metrics div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center }
+  .metrics strong { font-size:1.45rem; margin:0 }
+  .metrics span { grid-column:1/-1; font-size:.83rem }
+  .pick { grid-template-columns:minmax(0,1fr) }
+  #swap { grid-area:3/1; min-height:36px }
+  .pairs button { height:100% }
+  .method { grid-template-columns:1fr 1fr; gap:.6rem }
+  .method .value { display:flex; justify-content:space-between; align-items:baseline; gap:.3rem; flex-wrap:wrap }
+  .value b { font-size:.82rem }
+  .mobile { font-size:.75rem }
+  .headers { margin-top:.6rem }
+  header { gap:9px }
+  header small { font-size:.75rem }
+  .legend { font-size:.78rem; column-gap:.7rem }
+  th,td { padding:.45rem .2rem }
+  thead th { font-size:.78rem }
+}
+@media print {
+  body { padding:0; max-width:none; print-color-adjust:exact }
+  .layout { display:block }
+  form,section { margin-bottom:1rem; break-inside:avoid }
+  form { display:none }
+  .summary { color:black; background:white; border:1px solid }
+  .summary * { color:black !important }
+}
+</style>
+</head>
+<body>
+<header><strong>JJM</strong><span>News desk</span><small>Offline calculator</small></header>
+<main>
+<h1>How much work is left after routing?</h1>
+<p class="intro">Compare six ways to sort 105 Wikinews articles. Machine times are medians of three runs.
+Errors and JEV calls come from the first run. <b>Human times are estimates</b> based on your settings.</p>
+<noscript>Enable JavaScript to calculate scenarios locally. This file makes no network requests.</noscript>
+<div class="layout" id="app" hidden>
+<section class="summary" aria-label="Time and error comparison">
+  <div class="pick">
+    <label>Selected approach<select id="choice"><option value="S">Small model · title</option><option value="H">Always JEV · title</option><option value="R">JJM at 0.70 · title</option><option value="C">Small model · title + excerpt</option><option value="E">Always JEV · title + excerpt</option><option value="L" selected>JJM at 0.70 · title + excerpt</option></select></label>
+    <button type="button" id="swap" aria-label="Swap selected and reference approaches">Swap</button>
+    <label>Reference approach<select id="reference"><option value="S">Small model · title</option><option value="H" selected>Always JEV · title</option><option value="R">JJM at 0.70 · title</option><option value="C">Small model · title + excerpt</option><option value="E">Always JEV · title + excerpt</option><option value="L">JJM at 0.70 · title + excerpt</option></select></label>
+  </div>
+  <div class="pairs" role="group" aria-label="Suggested comparisons">
+    <button type="button" data-pair="LH">Study default</button>
+    <button type="button" data-pair="LE">Routing with excerpts</button>
+    <button type="button" data-pair="RH">Routing on titles</button>
+    <button type="button" data-pair="LR">Adding excerpts to JJM</button>
+  </div>
+  <div class="metrics" role="status" aria-atomic="true">
+    <div>Active human time<strong id="human"></strong><span id="humanDiff"></span></div>
+    <div>Serial completion<strong id="serial"></strong><span id="serialDiff"></span></div>
+    <div>Errors after review<strong id="left"></strong><span id="leftDiff"></span></div>
+  </div>
+  <p id="summaryNote"></p>
+</section>
+<form id="inputs" aria-label="Review assumptions">
+  <div class="heading"><h2>Assumptions</h2><button type="button" id="restore">Reset</button></div>
+  <fieldset><legend>Review budget</legend>
+    <label class="field">Articles to review
+      <input id="reviews" type="number" min="0" max="105" step="1" required value="10">
+      <span>of 105</span></label>
+    <input type="range" id="budget" aria-label="Articles to review" min="0" max="105" value="10">
+    <div class="presets"><button type="button" id="none">Review none</button>
+      <button type="button" id="all">Review all</button></div>
+  </fieldset>
+  <fieldset><legend>Time per action</legend>
+    <label class="field">Inspect an article
+      <input id="review_s" type="number" min="0" max="86400" step="1" required value="15">
+      <span>sec</span></label>
+    <label class="field">Change a decision
+      <input id="correction_s" type="number" min="0" max="86400" step="1" required value="30">
+      <span>sec</span></label>
+    <label class="field">Repair a later error
+      <input id="downstream_s" type="number" min="0" max="600" step="1" required value="180">
+      <span>sec</span></label>
+    <input type="range" id="repair" aria-label="Seconds per later repair, up to ten minutes" min="0" max="600"
+      value="180">
+    <div class="scale"><span>0 min</span><span>10 min</span></div>
+  </fieldset>
+  <fieldset><legend>Reviewer accuracy</legend>
+    <label class="field">Errors fixed
+      <input id="fix_rate" type="number" min="0" max="100" step="1" required value="80">
+      <span>%</span></label>
+    <label class="field">Correct answers spoiled
+      <input id="spoil_rate" type="number" min="0" max="100" step="1" required value="2">
+      <span>%</span></label>
+    <button type="button" id="perfect">Try error-free review</button>
+  </fieldset>
+  <label class="check"><input type="checkbox" id="fit">Include one-time training in serial completion</label>
+  <p id="problem" role="alert" hidden></p>
+  <a class="jump" href="#choice">Back to comparison ↑</a>
+</form>
+<section class="compare" aria-labelledby="overview">
+  <h2 id="overview">Where the time goes</h2>
+  <p>Select a row to compare it with the reference above. The bars show expected human time.</p>
+  <div class="legend"><span>Inspection</span><span>Changes</span><span>Later repairs</span></div>
+  <div id="rows"></div>
+  <p class="note">Serial time adds machine time and any training charge to human time.
+  Errors left include mistakes introduced during review, before later repairs.</p>
+</section>
+<section class="ledger" aria-labelledby="detail">
+  <h2 id="detail">Check the numbers</h2>
+  <p>Estimated counts can be fractional. Times are rounded after calculation.</p>
+  <table>
+    <thead><tr><th scope="col">Per batch</th><th scope="col" id="selected"></th>
+      <th scope="col" id="baseline"></th></tr></thead>
+    <tbody id="totals"></tbody>
+  </table>
+  <h3>When do the two approaches take the same time?</h3>
+  <p id="crossing"></p>
+  <h3>Is the review worth doing?</h3>
+  <p id="reviewGain"></p>
+  <h3>How fast would manual sorting need to be?</h3>
+  <p id="manual"></p>
+</section>
+</div>
+<details class="about"><summary>How this calculation works</summary>
+  <p><b>Measured.</b> Machine time is the median of three warm, sequential runs.
+  Counts use the first run. A mistake means the chosen section differed from the community tag.
+  The models saw either a title or a title with up to 320 characters of article text.
+  Five articles had no usable excerpt. JJM asks AutoTrust JEV when the small model’s top score is below 0.70.</p>
+  <p><b>Review order.</b> The queue starts with close calls, ranked by the gap between the two highest
+  scores. Every fifth slot samples a wider gap while those cases last. The ordering stays fixed as you
+  change the budget. A queued mistake still needs a person to correct it.</p>
+  <p><b>Estimated work.</b> Each inspection takes time. So does each change, even one that spoils a correct
+  answer. Later repairs apply to all errors left after review. Fractional counts are expectations.
+  The estimates use no measured review times. Serial totals assume no overlap and exclude setup, warm-up and queue preparation.</p>
+</details>
+</main>
+<footer>Wikinews contributors via MegaRhyme · CC BY 2.5 · Derived results for 105 articles</footer>
+<script type="application/json" id="evidence">{"S":{"machine_s":0.2681785,"fit_s":1.8836712,"wrong":44,"calls":0,"review_errors":[1,0,0,1,0,1,1,1,1,1,0,1,0,0,0,0,1,0,1,1,0,1,1,1,0,1,0,1,0,0,1,0,0,1,0,1,1,1,0,0,1,0,0,0,0,1,0,1,1,1,1,0,1,1,0,0,1,1,1,0,1,0,1,0,0,1,0,0,1,1,0,0,0,0,0,0,1,0,0,0,1,1,1,0,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"H":{"machine_s":28.4950995,"fit_s":0,"wrong":16,"calls":105,"review_errors":[0,1,1,1,0,1,0,1,1,0,1,1,0,1,0,0,0,1,0,0,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"R":{"machine_s":12.0739524,"fit_s":1.8836712,"wrong":17,"calls":76,"review_errors":[0,1,1,1,0,1,0,1,1,0,1,1,0,1,0,0,0,1,0,0,0,1,1,1,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"C":{"machine_s":0.6909961,"fit_s":7.9815824,"wrong":30,"calls":0,"review_errors":[1,1,0,0,0,1,1,1,0,0,1,1,0,0,0,1,1,0,1,0,0,1,0,1,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,1,0,0,0,1,0,1,1,0,1,0,1,0,0,1,1,0,0,0,0,0,0,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"E":{"machine_s":25.2101974,"fit_s":0,"wrong":12,"calls":105,"review_errors":[1,0,1,0,0,1,1,1,1,0,0,1,1,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"L":{"machine_s":12.2203974,"fit_s":7.9815824,"wrong":14,"calls":63,"review_errors":[1,0,1,0,0,1,1,1,1,0,0,1,1,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}</script>
+<script>'use strict';
+
+// The browser uses the same units and review assumptions as trials.desk_cost.
+function estimate(row, input) {
+  const {reviews, fix_rate, spoil_rate, review_s, correction_s, downstream_s, fit} = input;
+  const caught = row.review_errors.slice(0, reviews).reduce((sum, n) => sum + n, 0);
+  const escaped = row.wrong - caught;
+  const fixed = caught * fix_rate;
+  const introduced = (reviews - caught) * spoil_rate;
+  const unrepaired = escaped + (caught - fixed) + introduced;
+  const review = reviews * review_s;
+  const correction = (fixed + introduced) * correction_s;
+  const downstream = unrepaired * downstream_s;
+  const human_s = review + correction + downstream;
+  const fit_s = fit ? row.fit_s : 0;
+  return {reviews, caught, escaped, fixed, introduced, unrepaired, human_s, fit_s,
+    review_s: review, correction_s: correction, downstream_s: downstream,
+    machine_s: row.machine_s, serial_s: human_s + row.machine_s + fit_s};
+}
+
+function breakEven(a, b, serial) {
+  const base = m => m.review_s + m.correction_s + (serial ? m.machine_s + m.fit_s : 0);
+  const slope = a.unrepaired - b.unrepaired;
+  if (Math.abs(slope) <= 1e-14 * Math.max(a.unrepaired, b.unrepaired)) return null;
+  const seconds = (base(b) - base(a)) / slope;
+  return seconds >= 0 ? seconds : null;
+}
+
+function start() {
+  const $ = id => document.getElementById(id);
+  const data = JSON.parse($('evidence').textContent);
+  const names = {S:'Small model', H:'Always JEV', R:'JJM at 0.70',
+                 C:'Small model', E:'Always JEV', L:'JJM at 0.70'};
+  const title = k => 'SHR'.includes(k) ? 'Title only' : 'Title + excerpt';
+  const labels = ['Human time', 'Serial time', 'Errors left', 'JEV calls'];
+  const time = seconds => {
+    if (seconds === 0) return '0 s';
+    if (seconds < 1) return '<1 s';
+    const s = Math.round(seconds);
+    if (s < 60) return s + ' s';
+    if (s < 3600) return Math.floor(s / 60) + 'm' + (s % 60 ? ' ' + s % 60 + 's' : '');
+    const m = Math.round(s / 60);
+    return Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + m % 60 + 'm' : '');
+  };
+  const count = n => n > 0 && n < .05 ? '<0.1' : Number(n.toFixed(1)).toString();
+  const seconds = n => n > 0 && n < .01 ? '<0.01 s' : Number(n.toFixed(2)) + ' s';
+  const machine = s => s < 60 ? seconds(s) : time(s);
+  const add = (parent, tag, text, cls) => {
+    const el = document.createElement(tag);
+    if (text) el.textContent = text;
+    if (cls) el.className = cls;
+    parent.append(el);
+    return el;
+  };
+  const display = {};
+  for (const group of ['SHR', 'CEL']) {
+    const heading = add($('rows'), 'div', '', 'columns headers');
+    add(heading, 'h3', title(group[0]));
+    for (const label of labels) add(heading, 'span', label);
+    for (const k of group) {
+      const row = add($('rows'), 'button', '', 'columns method');
+      const name = add(row, 'span', names[k], 'name');
+      const marker = add(name, 'small', 'Reference');
+      row.type = 'button';
+      row.onclick = () => choose(k, $('reference').value);
+      const values = labels.map(label => {
+        const cell = add(row, 'span', '', 'value');
+        add(cell, 'span', label, 'mobile');
+        return add(cell, 'b');
+      });
+      const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      chart.setAttribute('viewBox', '0 0 100 10');
+      chart.setAttribute('preserveAspectRatio', 'none');
+      chart.setAttribute('aria-hidden', 'true');
+      row.append(chart);
+      const bars = ['review_s', 'correction_s', 'downstream_s'].map(field => {
+        const bar = document.createElementNS(chart.namespaceURI, 'rect');
+        bar.setAttribute('height', '10');
+        chart.append(bar);
+        return {field, bar};
+      });
+      display[k] = {row, marker, values, bars};
+    }
+  }
+
+  function metric(id, key, a, b, fmt) {
+    const delta = a[key] - b[key], size = Math.abs(delta);
+    $(id).textContent = fmt(a[key]);
+    const diff = $(id + 'Diff');
+    diff.textContent = size < 1e-9 ? 'Same as reference' :
+      fmt(size) + (delta > 0 ? ' more' : id === 'left' ? ' fewer' : ' less');
+    diff.className = size < 1e-9 ? '' : delta > 0 ? 'more' : 'less';
+  }
+
+  function ledger(k, ref, a, b) {
+    $('selected').textContent = names[k] + '\n' + title(k);
+    $('baseline').textContent = names[ref] + '\n' + title(ref);
+    $('totals').replaceChildren();
+    const calls = add($('totals'), 'tr');
+    add(calls, 'th', 'JEV calls').scope = 'row';
+    for (const code of [k, ref]) add(calls, 'td', String(data[code].calls));
+    for (const [label, key, fmt, total] of [
+      ['Errors before review', 'wrong', count], ['Errors in queue', 'caught', count],
+      ['Outside queue', 'escaped', count], ['Expected fixes', 'fixed', count],
+      ['New mistakes', 'introduced', count], ['Errors after review', 'unrepaired', count, true],
+      ['Inspection', 'review_s', time], ['Changes', 'correction_s', time],
+      ['Later repairs', 'downstream_s', time], ['Active human time', 'human_s', time, true],
+      ['Machine time', 'machine_s', machine], ['Training charged', 'fit_s', machine],
+      ['Serial completion', 'serial_s', time, true],
+    ]) {
+      const tr = add($('totals'), 'tr', '', total ? 'total' : '');
+      add(tr, 'th', label).scope = 'row';
+      for (const m of [a,b]) add(tr, 'td', fmt(key === 'wrong' ? m.caught + m.escaped : m[key]));
+    }
+    const crossing = (label, serial) => {
+      const x = breakEven(a, b, serial);
+      if (x !== null) return label + ' is equal at ' + seconds(x) + ' per later repair.';
+      const key = serial ? 'serial_s' : 'human_s';
+      if (Math.abs(a[key] - b[key]) < 1e-9) return label + ' stays equal at every repair cost.';
+      return label + ' stays lower for ' + (a[key] < b[key] ? 'the selected approach.' : 'the reference.');
+    };
+    $('crossing').textContent = crossing('Human time', false) + ' ' + crossing('Serial time', true);
+    const n = data[k].review_errors.length;
+    $('manual').textContent = 'Estimated human work per article is ' + seconds(a.human_s / n) +
+      ' for the selected approach and ' + seconds(b.human_s / n) + ' for the reference. ' +
+      'An approach saves labor if sorting by hand, including corrections, takes longer at the same quality.';
+    const without = data[k].wrong * input.downstream_s;
+    const delta = without - a.human_s;
+    $('reviewGain').textContent = !input.reviews ? 'No items are queued for review.' :
+      Math.abs(delta) < 1e-9 ? 'Review leaves estimated human time unchanged.' :
+      'For the selected approach, reviewing ' + input.reviews + (input.reviews === 1 ? ' item' : ' items') +
+      (delta > 0 ? ' saves ' : ' adds ') + time(Math.abs(delta)) +
+      ' of human work compared with skipping review and paying for later repairs.';
+  }
+
+  const presets = document.querySelectorAll('[data-pair]');
+  function choose(k, ref) {
+    for (const option of $('choice').options) option.disabled = option.value === ref;
+    for (const option of $('reference').options) option.disabled = option.value === k;
+    $('choice').value = k;
+    $('reference').value = ref;
+    for (const button of presets) button.setAttribute('aria-pressed', String(button.dataset.pair === k + ref));
+    render();
+  }
+
+  let input;
+  function render() {
+    const invalid = $('inputs').querySelector('input:invalid');
+    $('problem').hidden = !invalid;
+    if (invalid) {
+      $('problem').textContent = 'Enter a whole number from ' + invalid.min + ' to ' + invalid.max +
+        '. Results still show your last valid settings.';
+      if (!input) return;
+    } else {
+      input = {fit:$('fit').checked};
+      for (const field of $('inputs').querySelectorAll('input[type=number]')) {
+        input[field.id] = field.valueAsNumber / (field.id.endsWith('_rate') ? 100 : 1);
+      }
+      $('budget').value = input.reviews;
+      $('repair').value = input.downstream_s;
+    }
+    const k = $('choice').value, ref = $('reference').value;
+    const results = {};
+    for (const code of Object.keys(names)) results[code] = estimate(data[code], input);
+    const a = results[k], b = results[ref];
+    metric('human', 'human_s', a, b, time);
+    metric('serial', 'serial_s', a, b, time);
+    metric('left', 'unrepaired', a, b, count);
+    $('summaryNote').textContent = input.reviews + ' reviewed per approach · ' +
+      a.caught + ' vs ' + b.caught + ' errors in review · ' +
+      data[k].calls + ' vs ' + data[ref].calls + ' JEV calls';
+    const scale = Math.max(1, ...Object.values(results).map(m => m.human_s));
+    for (const [code, m] of Object.entries(results)) {
+      const {row, marker, values, bars} = display[code];
+      row.disabled = code === ref;
+      marker.hidden = code !== ref;
+      row.setAttribute('aria-pressed', String(code === k));
+      const text = [time(m.human_s), time(m.serial_s), count(m.unrepaired), String(data[code].calls)];
+      values.forEach((v, i) => v.textContent = text[i]);
+      row.setAttribute('aria-label', title(code) + ', ' + names[code] + (code === ref ? ' reference' : '') +
+        '. ' + labels.map((label, i) => label + ' ' + text[i]).join(', '));
+      let x = 0;
+      for (const {bar, field} of bars) {
+        const width = m[field] * 100 / scale;
+        bar.setAttribute('x', x);
+        bar.setAttribute('width', width);
+        x += width;
+      }
+    }
+    ledger(k, ref, a, b);
+  }
+
+  $('inputs').oninput = e => {
+    if (e.target === $('budget')) $('reviews').value = e.target.value;
+    if (e.target === $('repair')) $('downstream_s').value = e.target.value;
+    render();
+  };
+  const updatePair = () => choose($('choice').value, $('reference').value);
+  $('choice').onchange = $('reference').onchange = updatePair;
+  $('swap').onclick = () => choose($('reference').value, $('choice').value);
+  for (const button of presets) button.onclick = () => choose(...button.dataset.pair);
+  $('inputs').onsubmit = e => e.preventDefault();
+  $('restore').onclick = () => { $('inputs').reset(); render(); };
+  $('none').onclick = () => { $('reviews').value = 0; render(); };
+  $('all').onclick = () => { $('reviews').value = $('budget').max; render(); };
+  $('perfect').onclick = () => { $('fix_rate').value = 100; $('spoil_rate').value = 0; render(); };
+  updatePair();
+  $('app').hidden = false;
+}
+
+if (typeof document !== 'undefined') start();
+</script>
+</body></html>

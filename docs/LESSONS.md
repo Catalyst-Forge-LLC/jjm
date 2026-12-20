@@ -70,6 +70,10 @@ On [Wikinews](WIKINEWS.md) the same cutoff sent 163 of 240 headlines to JEV. The
 
 A policy can outperform random referrals without beating a larger model on every record. Sample high-scoring decisions as well as referrals, compare like-for-like inputs and ask which mistakes someone must undo.
 
+## Check whether the input is the problem
+
+On [105 more articles](DESK.md), a short excerpt gave JEV four more matches and the small model fourteen more. Two obituaries showed how the same change could hurt. The small model became more confident in its mistaken section and kept both stories. Neither reached the ten-item review queue. With identical excerpts, 13 seconds of machine time saved would disappear if each additional mistake took 6.5 seconds to fix later. Measure what a person actually needs to repair.
+
 ## How we worked
 
 1. **Frame one decision.** State the input, what the application can know before inference, allowed outcomes, observable label and the failure that most concerns the user. Compare against the alternative they actually use.

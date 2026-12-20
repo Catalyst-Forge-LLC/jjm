@@ -144,6 +144,10 @@ Errors and JEV calls come from the first run. <b>Human times are estimates</b> b
   </table>
   <h3>When do the two approaches take the same time?</h3>
   <p id="crossing"></p>
+  <h3>Is the review worth doing?</h3>
+  <p id="reviewGain"></p>
+  <h3>How fast would manual sorting need to be?</h3>
+  <p id="manual"></p>
 </section>
 </div>
 <details class="about"><summary>How this calculation works</summary>

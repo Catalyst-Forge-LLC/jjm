@@ -3,17 +3,21 @@ import json
 
 import pytest
 
-from trials import desk_data, desk_gate, desk_scores
+from trials import desk_calculator, desk_data, desk_gate, desk_scores
 from trials.news_timing import ROOT
 
 
-def test_desk_public_decisions_and_reported_tradeoffs():
+def test_desk_public_decisions_and_reported_tradeoffs(tmp_path):
     data = json.loads(desk_data.RESULTS.read_bytes())
     manifest = json.loads(desk_data.MANIFEST.read_bytes())
     expected_csv = ROOT / "site/static/benchmarks/desk-decisions.csv"
     assert desk_scores.paired_csv(data, manifest) == expected_csv.read_text(encoding="utf8")
 
     summary = desk_scores.summarize(data, manifest)
+    saved = ROOT / "site/static/desk-costs.html"
+    generated = desk_calculator.write_calculator(tmp_path / "new.html", summary["inputs"])
+    assert generated.read_text(encoding="utf8") == saved.read_text(encoding="utf8")
+
     details = summary["detail"]
     for key, correct, calls, queued in zip("SHRCEL", [61, 89, 88, 75, 93, 91],
                                            [0, 105, 76, 0, 105, 63], [7, 6, 6, 5, 6, 6], strict=True):
