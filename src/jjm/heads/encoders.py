@@ -7,6 +7,7 @@ prefix reuse, device) belong to the effective config, not to the identity a head
 from __future__ import annotations
 
 import copy
+import http.client
 import json
 import time
 import urllib.error
@@ -211,18 +212,35 @@ class HFEncoder:
         return np.concatenate(vecs), stats
 
 
-def _http_json(url: str, body: Optional[dict[str, Any]] = None, timeout: float = 120.0) -> Any:
+def _http_json(url: str, body: Optional[dict[str, Any]] = None, timeout: float = 120.0,
+               *, deadline: Optional[float] = None) -> Any:
+    """Serving shares a monotonic deadline. Fitting and discovery keep their per-call limits."""
     data = None if body is None else json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    if deadline is not None:
+        timeout = min(timeout, deadline - time.monotonic())
+        if timeout <= 0:
+            raise errors.AdapterError(errors.BACKEND_TIMEOUT, "Ollama deadline reached.", True)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
-        raise errors.ExecutionError(errors.BACKEND_UNAVAILABLE, f"Could not reach {url}: {exc}") from None
+            result = json.loads(resp.read().decode("utf-8"))
+    except (OSError, http.client.HTTPException, ValueError, RecursionError) as exc:
+        if deadline is None:
+            raise errors.ExecutionError(errors.BACKEND_UNAVAILABLE, f"Could not reach {url}: {exc}") from None
+        reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+        if isinstance(reason, TimeoutError) or time.monotonic() >= deadline:
+            raise errors.AdapterError(errors.BACKEND_TIMEOUT, "Ollama timed out.", True) from None
+        raise errors.AdapterError(errors.BACKEND_UNAVAILABLE, "Ollama request failed.", True) from None
+    if deadline is not None:
+        if time.monotonic() >= deadline:
+            raise errors.AdapterError(errors.BACKEND_TIMEOUT, "Ollama response arrived too late.", True)
+        if not isinstance(result, dict) or "error" in result:
+            raise errors.AdapterError(errors.BACKEND_UNAVAILABLE, "Invalid Ollama response.")
+    return result
 
 
-def ollama_models(host: str) -> list[dict[str, Any]]:
-    return _http_json(f"{host.rstrip('/')}/api/tags", timeout=10.0).get("models", [])
+def ollama_models(host: str, *, deadline: Optional[float] = None) -> list[dict[str, Any]]:
+    return _http_json(f"{host.rstrip('/')}/api/tags", timeout=10.0, deadline=deadline).get("models", [])
 
 
 class OllamaEncoder:
@@ -234,23 +252,33 @@ class OllamaEncoder:
     early_exit = "not_used"
 
     def __init__(self, model: str, *, host: str = "http://localhost:11434", digest_pin: Optional[str] = None,
-                 batch_size: int = 32, prefix_template: str = DEFAULT_PREFIX_TEMPLATE, keep_alive: str = "5m"):
+                 batch_size: int = 32, prefix_template: str = DEFAULT_PREFIX_TEMPLATE, keep_alive: str = "5m",
+                 deadline: Optional[float] = None):
         self.model, self.host, self.batch_size = model, host.rstrip("/"), int(batch_size)
         self.prefix_template, self.keep_alive = prefix_template, keep_alive
-        tags = {m["name"]: m for m in ollama_models(self.host)}
-        entry = tags.get(model)
-        if entry is None:
-            raise errors.ExecutionError(errors.BACKEND_UNAVAILABLE,
-                                        f"Ollama at {self.host} has no model {model!r}. Installed: {', '.join(sorted(tags))}")
-        if "embedding" not in entry.get("capabilities", ["embedding"]):
-            raise errors.ExecutionError(errors.BACKEND_UNAVAILABLE, f"Ollama model {model!r} does not produce embeddings")
-        self.model_digest = entry["digest"]
+        models = ollama_models(self.host, deadline=deadline)
+        failure = errors.AdapterError if deadline is not None else errors.ExecutionError
+        identity_error = errors.MODEL_IDENTITY_UNKNOWN if deadline is not None else errors.BACKEND_UNAVAILABLE
+        if not isinstance(models, list) or not all(isinstance(m, dict) and isinstance(m.get("name"), str)
+                                                   for m in models):
+            raise failure(errors.BACKEND_UNAVAILABLE, "Invalid Ollama model list.")
+        matches = [m for m in models if m["name"] == model]
+        if not matches and deadline is None:
+            names = ", ".join(sorted(m["name"] for m in models))
+            raise failure(identity_error, f"Ollama at {self.host} has no model {model!r}. Installed: {names}")
+        if len(matches) != 1 or not isinstance(matches[0].get("digest"), str) or not matches[0]["digest"]:
+            raise failure(identity_error, "Cannot resolve the Ollama embedding model.")
+        self.model_digest = matches[0]["digest"]
         if digest_pin is not None and digest_pin != self.model_digest:
-            raise errors.ExecutionError(errors.BACKEND_UNAVAILABLE,
-                                        f"Ollama model {model!r} has digest {self.model_digest}, not the pinned {digest_pin}")
+            detail = ("Ollama embedding model digest changed." if deadline is not None else
+                      f"Ollama model {model!r} has digest {self.model_digest}, not the pinned {digest_pin}")
+            raise failure(identity_error, detail)
+        capabilities = matches[0].get("capabilities", ["embedding"])
+        if not isinstance(capabilities, list) or "embedding" not in capabilities:
+            raise failure(errors.BACKEND_UNAVAILABLE, f"Ollama model {model!r} does not produce embeddings")
         self.pinned = digest_pin is not None
-        version = _http_json(f"{self.host}/api/version", timeout=10.0)
-        self.runtime_version = str(version.get("version", "unknown"))
+        version = _http_json(f"{self.host}/api/version", timeout=10.0, deadline=deadline)
+        self.runtime_version = str(version.get("version") or "unknown")
 
     def identity(self) -> dict[str, Any]:
         return {"kind": self.kind, "input_version": INPUT_VERSION, "model": self.model, "revision": self.model_digest,
@@ -267,13 +295,17 @@ class OllamaEncoder:
         return None
 
     def encode(self, items: Sequence[tuple[str, str]]) -> tuple[np.ndarray, EncodeStats]:
+        return self.encode_with_deadline(items, None)
+
+    def encode_with_deadline(self, items: Sequence[tuple[str, str]],
+                             deadline: Optional[float]) -> tuple[np.ndarray, EncodeStats]:
         stats = EncodeStats(items=len(items))
         vecs = []
         t0 = time.perf_counter()
         for s in range(0, len(items), self.batch_size):
             chunk = [p + b for p, b in items[s: s + self.batch_size]]
             out = _http_json(f"{self.host}/api/embed", {"model": self.model, "input": chunk, "truncate": True,
-                                                        "keep_alive": self.keep_alive})
+                                                        "keep_alive": self.keep_alive}, deadline=deadline)
             emb = out.get("embeddings")
             if not isinstance(emb, list) or len(emb) != len(chunk):
                 raise errors.AdapterError(errors.INTERNAL_ERROR, "Ollama returned the wrong number of embeddings")

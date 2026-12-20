@@ -1,5 +1,7 @@
 import copy
+import io
 import json
+import urllib.error
 import zlib
 
 import numpy as np
@@ -7,7 +9,9 @@ import pytest
 
 from conftest import fixed_clock, route_request
 from jjm import errors
+from jjm.adapters.base import AdapterOutput
 from jjm.adapters.head_adapter import METHOD, FittedHeadAdapter
+from jjm.adapters.synthetic import SyntheticAdapter
 from jjm.cli import main
 from jjm.compile import compile_criterion, render_state
 from jjm.engine import evaluate, evaluate_batch
@@ -20,6 +24,7 @@ from jjm.heads.fit import accept_validation, fit_head
 from jjm.heads.runtime import Featurizer
 from jjm.heads.teachers import parse_letter, teacher_prompt
 from jjm.profiles import Profile, load_profiles, load_teachers
+from jjm.routing import route, route_batch
 
 WORDS = ("charged", "twice", "refund", "invoice", "crash", "error", "login", "broken", "hello", "weather")
 
@@ -354,3 +359,144 @@ def test_models_command_runs_without_loading_anything(capsys):
     out = json.loads(capsys.readouterr().out)
     assert out["ollama"] == [] and out["ollama_problem"]
     assert isinstance(out["huggingface"], list)
+
+
+class OllamaStub:
+    """A monotonic clock and a deterministic HTTP server for fit and evaluation."""
+    now = 100.0
+    fail = None
+    delay = 0.125
+    revision = "revision-1"
+
+    def __init__(self):
+        self.calls = []
+
+    def open(self, request, timeout):
+        path = request.selector
+        self.calls.append((path, timeout))
+        self.now += self.delay
+        if self.fail and self.fail[0] == path:
+            _, error = self.fail
+            self.fail = None
+            raise error
+        if path == "/api/tags":
+            result = {"models": [{"name": "stub", "digest": self.revision}]}
+        elif path == "/api/version":
+            result = {"version": "1"}
+        else:
+            assert path == "/api/embed"
+            inputs = json.loads(request.data)["input"]
+            values, _ = KeywordEncoder().encode([("", body) for body in inputs])
+            result = {"embeddings": values.tolist()}
+        return io.BytesIO(json.dumps(result).encode())
+
+
+@pytest.fixture
+def ollama(tmp_path, monkeypatch):
+    server = OllamaStub()
+    monkeypatch.setattr("urllib.request.urlopen", server.open)
+    monkeypatch.setattr("time.monotonic", lambda: server.now)
+    config = {"id": "routing-head", "adapter": "fitted-head", "artifacts": "heads",
+              "encoder": {"kind": "ollama", "model": "stub", "digest": "revision-1"}}
+    path = tmp_path / "profiles.json"
+    path.write_text(json.dumps({"profiles": [config]}))
+    fit_and_promote(load_profiles(str(path))["routing-head"].adapter())
+    assert server.calls == [("/api/tags", 10), ("/api/version", 10), ("/api/embed", 120)]
+    server.calls.clear()
+    return server, load_profiles(str(path))
+
+
+def test_ollama_secondary_setup_and_encoding_share_the_primary_deadline(ollama):
+    server, profiles = ollama
+
+    class Local(SyntheticAdapter):
+        execution_mode = "real"
+
+        def evaluate(self, state_text, compiled):
+            server.now += 0.25
+            return AdapterOutput([0.5, 0.3, 0.2], 1, 1)
+
+    profiles["local"] = Profile("local", "1", "real", "local", {}, Local)
+    request = dict(head_request(), profile_id="local", timeout_ms=1000)
+    request["requirements"]["allowed_methods"] = []
+    result = route(request, profiles, to="routing-head", below=0.70, clock=fixed_clock)
+    assert result["path"] == "secondary" and result["status"] == "pass"
+    assert server.calls == [("/api/tags", 0.75), ("/api/version", 0.625), ("/api/embed", 0.5)]
+
+
+@pytest.mark.parametrize("path,error,code", [
+    ("/api/tags", TimeoutError(), errors.BACKEND_TIMEOUT),
+    ("/api/version", ConnectionResetError("private detail"), errors.BACKEND_UNAVAILABLE),
+    ("/api/embed", urllib.error.URLError(TimeoutError()), errors.BACKEND_TIMEOUT),
+    ("/api/embed", urllib.error.URLError("private detail"), errors.BACKEND_UNAVAILABLE),
+])
+def test_ollama_failure_rejects_only_its_own_request(ollama, path, error, code):
+    server, profiles = ollama
+    server.fail = (path, error)
+    failed, recovered = evaluate_batch([head_request(), head_request()], profiles, clock=fixed_clock)
+    item = failed["results"][0]
+    assert item["acceptance"]["status"] == "reject"
+    assert item["error"]["code"] == code and item["error"]["retryable"]
+    assert item["prediction"] is None and "private detail" not in json.dumps(item)
+    if path != "/api/embed":
+        assert item["provenance"]["model"]["revision_status"] == "unknown"
+        assert item["provenance"]["validation"]["status"] == "unknown"
+        assert item["provenance"]["runtime"]["adapter_calls"] == 0
+    assert recovered["results"][0]["acceptance"]["status"] == "pass"
+
+
+def test_ollama_batch_does_not_prefetch_stale_or_late_states(ollama):
+    server, profiles = ollama
+    stale = head_request("stale")
+    stale["requirements"]["max_state_age_seconds"] = 1
+    stale["state"]["observed_at"] = "2000-01-01T12:00:00Z"
+    late = dict(head_request(), timeout_ms=50)
+    results = evaluate_batch([stale, late, head_request()], profiles, clock=fixed_clock)
+    assert [r["results"][0]["acceptance"]["reason_codes"] for r in results] == [
+        [errors.STATE_TOO_OLD], [errors.BACKEND_TIMEOUT], []]
+    # The late result did not populate the exact-input cache. A fresh call was needed.
+    assert [path for path, _ in server.calls] == ["/api/tags", "/api/version", "/api/embed", "/api/embed"]
+    assert server.calls[2][1] == pytest.approx(0.05)
+
+
+def test_ollama_late_setup_sends_no_state_and_next_row_has_the_same_policy(ollama):
+    server, profiles = ollama
+    profiles["other"] = Profile("other", "1", "real", "local", {}, lambda: pytest.fail("unexpected referral"))
+    request = dict(head_request(), timeout_ms=1000)
+    server.fail = ("/api/tags", TimeoutError())
+    lines = [json.dumps({"state": request["state"]}).encode()] * 2
+    batch = route_batch(request, lines, profiles, to="other", below=0, clock=fixed_clock)
+    assert batch["summary"]["rejected"] == [1] and batch["rows"][1]["status"] == "pass"
+    assert [path for path, _ in server.calls] == ["/api/tags", "/api/tags", "/api/version", "/api/embed"]
+
+
+def test_ollama_expired_setup_does_not_contact_the_server(ollama):
+    server, profiles = ollama
+    with pytest.raises(errors.AdapterError) as failure:
+        profiles["routing-head"].adapter(deadline=server.now)
+    assert failure.value.code == errors.BACKEND_TIMEOUT
+    assert not server.calls
+
+
+def test_ollama_changed_pin_stops_before_embedding_or_later_rows(ollama):
+    server, profiles = ollama
+    server.revision = "different"
+    profiles["other"] = Profile("other", "1", "real", "local", {}, lambda: pytest.fail("unexpected referral"))
+    request = head_request()
+    lines = [json.dumps({"state": request["state"]}).encode()] * 2
+    with pytest.raises(errors.ExecutionError) as failure:
+        route_batch(request, lines, profiles, to="other", below=0, clock=fixed_clock)
+    assert failure.value.code == errors.MODEL_IDENTITY_UNKNOWN
+    assert [path for path, _ in server.calls] == ["/api/tags"]
+
+
+def test_ollama_deadline_shrinks_across_encoding_chunks(ollama):
+    server, profiles = ollama
+    features = profiles["routing-head"].adapter().featurizer
+    features.encoder.batch_size = 1
+    server.calls.clear()
+    with pytest.raises(errors.AdapterError) as failure:
+        features.features([("p", "a"), ("p", "b"), ("p", "c")], deadline=server.now + 0.25)
+    assert failure.value.code == errors.BACKEND_TIMEOUT
+    assert server.calls == [("/api/embed", 0.25), ("/api/embed", 0.125)]
+    assert not features.memo

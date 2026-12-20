@@ -60,18 +60,24 @@ class FittedHeadAdapter(FittedArtifactAdapter):
 
     def prefetch(self, pairs: Sequence[tuple[str, CompiledCriterion]]) -> None:
         """Encode many states in batches ahead of per-request evaluation. Results land in the feature caches."""
+        if self.encoder.kind == "ollama":
+            return  # Remote inputs must pass preflight and use their own request deadline.
         wanted = [(t, c) for t, c in pairs if self._serve(c) is not None]
         if wanted:
             template = self.encoder.identity()["prefix_template"]
             self.featurizer.features([encoder_input(t, c, template) for t, c in wanted])
 
     def evaluate(self, state_text: str, compiled: CompiledCriterion) -> AdapterOutput:
+        return self.evaluate_with_deadline(state_text, compiled, None)
+
+    def evaluate_with_deadline(self, state_text: str, compiled: CompiledCriterion,
+                               deadline: Optional[float]) -> AdapterOutput:
         served = self._serve(compiled)
         if served is None:
             raise errors.AdapterError(errors.ARTIFACT_MISMATCH, "No promoted head matches this criterion and encoder.")
         art, head = served
         try:
-            run = self.featurizer.features(self.featurizer.inputs([state_text], compiled))
+            run = self.featurizer.features(self.featurizer.inputs([state_text], compiled), deadline=deadline)
         except errors.JJMError:
             raise
         except MemoryError:
@@ -93,3 +99,24 @@ class FittedHeadAdapter(FittedArtifactAdapter):
                          "head_method": art["binding"]["method"],
                          "truncated": bool(stats.truncated) if ran and stats else False},
         )
+
+
+class UnavailableOllamaHead:
+    """Provenance only, when no model or head could be resolved before the deadline."""
+    adapter_id = FittedHeadAdapter.adapter_id
+    adapter_version = FittedHeadAdapter.adapter_version
+    execution_mode = FittedHeadAdapter.execution_mode
+    method = METHOD
+    runtime_id = "ollama"
+    runtime_version = "unknown"
+    dtype = None
+
+    def __init__(self, model: str):
+        self.model = model
+
+    def model_identity(self) -> dict[str, Any]:
+        return {"id": f"ollama/{self.model}", "revision": None, "revision_status": "unknown",
+                "tokenizer_revision": None}
+
+    def validation(self, compiled: CompiledCriterion) -> dict[str, Any]:
+        return {"status": "unknown", "artifact_id": None, "validation_report_id": None, "scope_match": False}

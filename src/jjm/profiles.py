@@ -31,12 +31,19 @@ class Profile:
     execution_mode: str
     adapter_name: str
     config: dict[str, Any]
-    _factory: Callable[[], Adapter] = field(repr=False)
+    _factory: Callable[..., Adapter] = field(repr=False)
     _adapter: Optional[Adapter] = field(default=None, repr=False)
 
-    def adapter(self) -> Adapter:
+    @property
+    def ollama_embeddings(self) -> bool:
+        return self.adapter_name == "fitted-head" and self.config.get("encoder", {}).get("kind") == "ollama"
+
+    def adapter(self, *, deadline: Optional[float] = None) -> Adapter:
         if self._adapter is None:
-            self._adapter = self._factory()
+            if deadline is not None and self.ollama_embeddings:
+                self._adapter = self._factory(deadline=deadline)
+            else:
+                self._adapter = self._factory()
         return self._adapter
 
 
@@ -190,13 +197,13 @@ def _head_config(entry: dict[str, Any], base: Path) -> dict[str, Any]:
             "allow_download": bool(entry.get("allow_download", False))}
 
 
-def build_encoder(cfg: dict[str, Any], allow_download: bool = False):
+def build_encoder(cfg: dict[str, Any], allow_download: bool = False, *, deadline: Optional[float] = None):
     enc = cfg
     if enc["kind"] == "ollama":
         from jjm.heads.encoders import OllamaEncoder
 
         return OllamaEncoder(enc["model"], host=enc["host"], digest_pin=enc["digest"], batch_size=enc["batch_size"],
-                             prefix_template=enc["prefix_template"], keep_alive=enc["keep_alive"])
+                             prefix_template=enc["prefix_template"], keep_alive=enc["keep_alive"], deadline=deadline)
     if not allow_download:
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
@@ -217,13 +224,13 @@ def build_encoder(cfg: dict[str, Any], allow_download: bool = False):
                                     ) from None
 
 
-def _head_factory(cfg: dict[str, Any]) -> Callable[[], Adapter]:
-    def build() -> Adapter:
+def _head_factory(cfg: dict[str, Any]) -> Callable[..., Adapter]:
+    def build(*, deadline: Optional[float] = None) -> Adapter:
         from jjm.adapters.head_adapter import FittedHeadAdapter
         from jjm.heads.artifact import ArtifactStore
         from jjm.heads.runtime import Featurizer
 
-        encoder = build_encoder(cfg["encoder"], cfg["allow_download"])
+        encoder = build_encoder(cfg["encoder"], cfg["allow_download"], deadline=deadline)
         featurizer = Featurizer(encoder, Path(cfg["cache"]) if cfg["cache"] else None)
         return FittedHeadAdapter(featurizer, ArtifactStore(Path(cfg["artifacts"])),
                                  max_context_tokens=cfg["max_context_tokens"])

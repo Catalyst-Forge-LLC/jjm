@@ -62,8 +62,15 @@ def route(request: dict, profiles: dict[str, Profile], *, to: str, below: float,
     status = "hold" if path == "preview" else final["acceptance"]["status"]
     codes = ["ROUTE_PREVIEW"] if path == "preview" else final["acceptance"]["reason_codes"]
     provenance = first["provenance"]
+    source = profiles[policy["primary"]]
+    # A cold lookup can fail before discovering the Ollama revision. Bind the policy
+    # to the operator's configuration and compare resolved identities on scored rows.
+    source_id = provenance["effective_config_digest"]
+    if source.ollama_embeddings:
+        source_id = digest({"generation": source.generation, "config": source.config,
+                            "adapter": provenance["adapter_version"], "rendering": provenance["rendering_digest"]})
     fingerprint = digest({"version": 1, **policy, "criterion": provenance["criterion_digest"],
-                          "checks": provenance["policy_digest"], "from": provenance["effective_config_digest"],
+                          "checks": provenance["policy_digest"], "from": source_id,
                           "to": profiles[to].generation})
     return {
         "kind": "jjm.route.v1", "engine": ENGINE_VERSION, "request_id": request["request_id"],

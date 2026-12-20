@@ -40,7 +40,7 @@ class Featurizer:
         template = self.encoder.identity()["prefix_template"]
         return [encoder_input(t, compiled, template) for t in state_texts]
 
-    def features(self, items: Sequence[tuple[str, str]]) -> FeatureRun:
+    def features(self, items: Sequence[tuple[str, str]], *, deadline: Optional[float] = None) -> FeatureRun:
         t0 = time.perf_counter()
         vecs: list[Any] = [None] * len(items)
         keys = [cache_key(self.digest, p, b) for p, b in items]
@@ -57,7 +57,10 @@ class Featurizer:
             for i in todo:
                 unique.setdefault(keys[i], i)
             order = list(unique.values())
-            fresh, stats = self.encoder.encode([items[i] for i in order])
+            inputs = [items[i] for i in order]
+            bounded = getattr(self.encoder, "encode_with_deadline", None)
+            fresh, stats = (bounded(inputs, deadline) if bounded and deadline is not None
+                            else self.encoder.encode(inputs))
             by_key = {keys[i]: fresh[j] for j, i in enumerate(order)}
             for i in todo:
                 vecs[i] = by_key[keys[i]]

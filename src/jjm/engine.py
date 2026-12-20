@@ -83,12 +83,16 @@ class Evaluation:
         self.request = request
         self.profile = profile
         self.clock = clock
-        self.adapter = profile.adapter()
+        # The router sets the shared deadline after constructing each stage. Defer
+        # remote setup until run() so it cannot consume a fresh timeout.
+        self.setup_error = None
+        if not profile.ollama_embeddings:
+            self.adapter = profile.adapter()
+            self.config_digest = digest(effective_config(self.adapter, profile))
         self.state = request["state"]
         self.state_text = render_state(self.state)
         self.state_digest = state_digest(self.state)
         self.evidence_ids = [e["id"] for e in self.state["evidence"]]
-        self.config_digest = digest(effective_config(self.adapter, profile))
         self.started = time.monotonic()
         self.deadline = self.started + request["timeout_ms"] / 1000.0
 
@@ -264,6 +268,8 @@ class Evaluation:
 
     def _criterion(self, criterion: dict[str, Any]) -> tuple[CompiledCriterion, dict[str, Any], Optional[AdapterOutput]]:
         compiled = compile_criterion(criterion)
+        if self.setup_error is not None:
+            return compiled, self._error_result(compiled, self.setup_error, False, 0.0, None), None
         if time.monotonic() > self.deadline:
             exc = errors.AdapterError(errors.BACKEND_TIMEOUT, "The request timed out before this criterion ran.", True)
             return compiled, self._error_result(compiled, exc, False, 0.0, None), None
@@ -348,6 +354,16 @@ class Evaluation:
         return checks
 
     def run(self) -> dict[str, Any]:
+        if self.profile.ollama_embeddings:
+            self.setup_error = None
+            try:
+                self.adapter = self.profile.adapter(deadline=self.deadline)
+            except errors.AdapterError as exc:
+                from jjm.adapters.head_adapter import UnavailableOllamaHead
+
+                self.setup_error = exc
+                self.adapter = UnavailableOllamaHead(self.profile.config["encoder"]["model"])
+            self.config_digest = digest(effective_config(self.adapter, self.profile))
         pending = [self._criterion(c) for c in self.request["criteria"]]
         opinions = self._second_opinions([c.criterion for c, r, _ in pending if r["status"] == "evaluated"])
         extra = {c.id: self._corroborate(c, r, opinions) for c, r, _ in pending if r["status"] == "evaluated"}
@@ -432,8 +448,8 @@ def evaluate_batch(requests: list[dict[str, Any]], profiles: dict[str, Profile],
                    verify_facts: bool = False) -> list[dict[str, Any]]:
     """Each request gets its own envelope, exactly as `evaluate` would return it.
 
-    An adapter that can prefetch encodes every state first, in batches; per-request evaluation
-    then reads those features from its exact-input cache, and each envelope reports the hit.
+    Local adapters can prefetch into an exact-input cache. Remote embedding requests
+    run individually so they respect each request's gates, deadline and error handling.
     """
     by_profile: dict[str, list[tuple[str, CompiledCriterion]]] = {}
     for req in requests:
@@ -441,6 +457,8 @@ def evaluate_batch(requests: list[dict[str, Any]], profiles: dict[str, Profile],
         text = render_state(req["state"])
         by_profile.setdefault(req["profile_id"], []).extend((text, compile_criterion(c)) for c in req["criteria"])
     for pid, pairs in by_profile.items():
+        if profiles[pid].ollama_embeddings:
+            continue  # No network I/O before the individual request's timed evaluation.
         prefetch = getattr(profiles[pid].adapter(), "prefetch", None)
         if prefetch:
             prefetch(pairs)
