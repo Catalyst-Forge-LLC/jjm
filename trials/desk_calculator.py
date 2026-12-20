@@ -49,6 +49,14 @@ def _input(key, label, value, unit, limit):
       <span>{unit}</span></label>"""
 
 
+def _options(selected):
+    return "".join(
+        f'<option value="{k}"{" selected" if k == selected else ""}>{name} · '
+        f'{"title" if k in "SHR" else "title + excerpt"}</option>'
+        for k, name in METHODS.items()
+    )
+
+
 def write_calculator(path: Path, data: dict) -> Path:
     """Create one new offline HTML. Inputs use the first-round queue order for each method."""
     path = Path(path)
@@ -56,11 +64,6 @@ def write_calculator(path: Path, data: dict) -> Path:
     css = (HERE / "desk_calculator.css").read_text(encoding="utf8")
     script = (HERE / "desk_calculator.js").read_text(encoding="utf8")
     n, budget, a = data["n"], PLAN["reviews"], PLAN["assumptions"]
-    options = "".join(
-        f'<option value="{k}"{" selected" if k == "L" else ""}>{name} · '
-        f'{"title" if k in "SR" else "title + excerpt"}</option>'
-        for k, name in METHODS.items() if k != "H"
-    )
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -81,8 +84,15 @@ Errors and JEV calls come from the first run. <b>Human times are estimates</b> b
 <div class="layout" id="app" hidden>
 <section class="summary" aria-label="Time and error comparison">
   <div class="pick">
-    <label for="choice">Compare</label><select id="choice">{options}</select>
-    <span>with <b>Always JEV · title</b></span>
+    <label>Selected approach<select id="choice">{_options("L")}</select></label>
+    <button type="button" id="swap" aria-label="Swap selected and reference approaches">Swap</button>
+    <label>Reference approach<select id="reference">{_options("H")}</select></label>
+  </div>
+  <div class="pairs" role="group" aria-label="Suggested comparisons">
+    <button type="button" data-pair="LH">Study default</button>
+    <button type="button" data-pair="LE">Routing with excerpts</button>
+    <button type="button" data-pair="RH">Routing on titles</button>
+    <button type="button" data-pair="LR">Adding excerpts to JJM</button>
   </div>
   <div class="metrics" role="status" aria-atomic="true">
     <div>Active human time<strong id="human"></strong><span id="humanDiff"></span></div>
@@ -118,7 +128,7 @@ Errors and JEV calls come from the first run. <b>Human times are estimates</b> b
 </form>
 <section class="compare" aria-labelledby="overview">
   <h2 id="overview">Where the time goes</h2>
-  <p>Choose an approach to compare with the title-only JEV reference. The bars show expected human time.</p>
+  <p>Select a row to compare it with the reference above. The bars show expected human time.</p>
   <div class="legend"><span>Inspection</span><span>Changes</span><span>Later repairs</span></div>
   <div id="rows"></div>
   <p class="note">Serial time adds machine time and any training charge to human time.
@@ -129,7 +139,7 @@ Errors and JEV calls come from the first run. <b>Human times are estimates</b> b
   <p>Estimated counts can be fractional. Times are rounded after calculation.</p>
   <table>
     <thead><tr><th scope="col">Per batch</th><th scope="col" id="selected"></th>
-      <th scope="col">Always JEV<br>Title only</th></tr></thead>
+      <th scope="col" id="baseline"></th></tr></thead>
     <tbody id="totals"></tbody>
   </table>
   <h3>When do the two approaches take the same time?</h3>

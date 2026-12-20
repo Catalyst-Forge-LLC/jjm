@@ -10,7 +10,7 @@ body {
   padding:clamp(12px,3vw,36px); font:1rem/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums;
   overflow-wrap:anywhere
 }
-header,.heading,.presets,.scale,.legend,.pick { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+header,.heading,.presets,.scale,.legend,.pairs { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
 header { border-block:4px solid var(--ink); border-bottom:1px solid var(--ink); padding:12px 0 }
 header strong { font:bold 2rem/1 Georgia,serif; letter-spacing:-.06em }
 header span { font-weight:700; padding-left:12px; border-left:1px solid var(--rule) }
@@ -34,9 +34,17 @@ button { font-weight:600; font-size:.86rem; min-height:38px }
 button:hover { border-color:var(--later); background:#f3f8f4 }
 :focus-visible { outline:3px solid #0c719b; outline-offset:3px }
 .summary { grid-area:result; color:white; background:var(--ink); border:none }
-.pick { gap:8px; font-size:.92rem; color:#e0ece7 }
-.pick select { color:var(--ink); max-width:100%; padding:.65rem .4rem; font-weight:650 }
-.pick select:focus-visible { outline-color:#73d7d3 }
+.pick { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px;
+  align-items:end; color:#e0ece7; font-size:.88rem }
+.pick select { display:block; width:100%; color:var(--ink); margin-top:5px; padding:.65rem .4rem;
+  font-weight:650; min-height:44px }
+.summary :focus-visible { outline-color:#73d7d3 }
+.summary button { color:white; border-color:#78908d; background:transparent; padding:.4rem .65rem }
+#swap { min-height:44px }
+.pairs { gap:.5rem; margin-top:.85rem }
+.pairs button { font-size:.8rem; font-weight:550 }
+.summary button:hover { background:#2e5155 }
+.pairs button[aria-pressed=true] { background:var(--tint); color:var(--ink); border-color:var(--tint) }
 .metrics { display:grid; grid-template-columns:repeat(3,1fr); margin-top:1.3rem; gap:1rem }
 .metrics div { color:#d0e3e0; font-size:.9rem }
 .metrics strong { display:block; color:white; font:500 clamp(1.65rem,2.9vw,2.35rem)/1.2 Georgia,serif;
@@ -80,6 +88,8 @@ input[type=range] { width:100%; margin:0; height:28px; display:block }
 .method .name { text-align:left; font-weight:650 }
 .method small { display:block; color:var(--muted); font-weight:500; font-size:.76rem }
 button.method .name { text-decoration:underline; text-decoration-color:#9baea7; text-underline-offset:.24rem }
+.method:disabled { cursor:default; color:var(--ink); background:#f3f4f0; opacity:1; border-color:transparent }
+.method:disabled .name { text-decoration:none }
 .method[aria-pressed=true] { background:var(--tint); border-color:var(--later); border-radius:7px }
 .method[aria-pressed=true] .name { text-decoration:none }
 .method[aria-pressed=true] .name::before { content:"✓ "; color:var(--later) }
@@ -122,12 +132,20 @@ footer { font-size:.85rem; color:var(--muted); margin-top:0 }
   .mobile { display:block; color:var(--muted); font-size:.74rem; font-weight:450 }
   table { font-size:.85rem }
 }
+@media(max-width:39rem) {
+  .pick { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.6rem }
+  .pick label { grid-column:1 }
+  #swap { grid-area:1/2/3/3 }
+  .pairs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
 @media(max-width:34rem) {
   .metrics { grid-template-columns:1fr; gap:.7rem }
   .metrics div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center }
   .metrics strong { font-size:1.45rem; margin:0 }
   .metrics span { grid-column:1/-1; font-size:.83rem }
-  .pick { display:grid; grid-template-columns:minmax(0,1fr) }
+  .pick { grid-template-columns:minmax(0,1fr) }
+  #swap { grid-area:3/1; min-height:36px }
+  .pairs button { height:100% }
   .method { grid-template-columns:1fr 1fr; gap:.6rem }
   .method .value { display:flex; justify-content:space-between; align-items:baseline; gap:.3rem; flex-wrap:wrap }
   .value b { font-size:.82rem }

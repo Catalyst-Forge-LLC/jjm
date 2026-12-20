@@ -57,15 +57,11 @@ function start() {
     add(heading, 'h3', title(group[0]));
     for (const label of labels) add(heading, 'span', label);
     for (const k of group) {
-      const row = add($('rows'), k === 'H' ? 'div' : 'button', '', 'columns method');
+      const row = add($('rows'), 'button', '', 'columns method');
       const name = add(row, 'span', names[k], 'name');
-      if (k === 'H') {
-        row.setAttribute('role', 'group');
-        add(name, 'small', 'Reference');
-      } else {
-        row.type = 'button';
-        row.onclick = () => { $('choice').value = k; render(); };
-      }
+      const marker = add(name, 'small', 'Reference');
+      row.type = 'button';
+      row.onclick = () => choose(k, $('reference').value);
       const values = labels.map(label => {
         const cell = add(row, 'span', '', 'value');
         add(cell, 'span', label, 'mobile');
@@ -82,7 +78,7 @@ function start() {
         chart.append(bar);
         return {field, bar};
       });
-      display[k] = {row, values, bars};
+      display[k] = {row, marker, values, bars};
     }
   }
 
@@ -95,9 +91,13 @@ function start() {
     diff.className = size < 1e-9 ? '' : delta > 0 ? 'more' : 'less';
   }
 
-  function ledger(k, a, b) {
+  function ledger(k, ref, a, b) {
     $('selected').textContent = names[k] + '\n' + title(k);
+    $('baseline').textContent = names[ref] + '\n' + title(ref);
     $('totals').replaceChildren();
+    const calls = add($('totals'), 'tr');
+    add(calls, 'th', 'JEV calls').scope = 'row';
+    for (const code of [k, ref]) add(calls, 'td', String(data[code].calls));
     for (const [label, key, fmt, total] of [
       ['Errors before review', 'wrong', count], ['Errors in queue', 'caught', count],
       ['Outside queue', 'escaped', count], ['Expected fixes', 'fixed', count],
@@ -121,37 +121,51 @@ function start() {
     $('crossing').textContent = crossing('Human time', false) + ' ' + crossing('Serial time', true);
   }
 
+  const presets = document.querySelectorAll('[data-pair]');
+  function choose(k, ref) {
+    for (const option of $('choice').options) option.disabled = option.value === ref;
+    for (const option of $('reference').options) option.disabled = option.value === k;
+    $('choice').value = k;
+    $('reference').value = ref;
+    for (const button of presets) button.setAttribute('aria-pressed', String(button.dataset.pair === k + ref));
+    render();
+  }
+
+  let input;
   function render() {
     const invalid = $('inputs').querySelector('input:invalid');
     $('problem').hidden = !invalid;
     if (invalid) {
       $('problem').textContent = 'Enter a whole number from ' + invalid.min + ' to ' + invalid.max +
         '. Results still show your last valid settings.';
-      return;
+      if (!input) return;
+    } else {
+      input = {fit:$('fit').checked};
+      for (const field of $('inputs').querySelectorAll('input[type=number]')) {
+        input[field.id] = field.valueAsNumber / (field.id.endsWith('_rate') ? 100 : 1);
+      }
+      $('budget').value = input.reviews;
+      $('repair').value = input.downstream_s;
     }
-    const k = $('choice').value;
-    const input = {fit:$('fit').checked};
-    for (const field of $('inputs').querySelectorAll('input[type=number]')) {
-      input[field.id] = field.valueAsNumber / (field.id.endsWith('_rate') ? 100 : 1);
-    }
-    $('budget').value = input.reviews;
-    $('repair').value = input.downstream_s;
+    const k = $('choice').value, ref = $('reference').value;
     const results = {};
     for (const code of Object.keys(names)) results[code] = estimate(data[code], input);
-    const a = results[k], b = results.H;
+    const a = results[k], b = results[ref];
     metric('human', 'human_s', a, b, time);
     metric('serial', 'serial_s', a, b, time);
     metric('left', 'unrepaired', a, b, count);
     $('summaryNote').textContent = input.reviews + ' reviewed per approach · ' +
-      a.caught + ' of ' + data[k].wrong + ' mistakes in the selected queue · ' +
-      data[k].calls + (data[k].calls === 1 ? ' JEV call' : ' JEV calls');
+      a.caught + ' vs ' + b.caught + ' errors in review · ' +
+      data[k].calls + ' vs ' + data[ref].calls + ' JEV calls';
     const scale = Math.max(1, ...Object.values(results).map(m => m.human_s));
     for (const [code, m] of Object.entries(results)) {
-      const {row, values, bars} = display[code];
-      if (code !== 'H') row.setAttribute('aria-pressed', String(code === k));
+      const {row, marker, values, bars} = display[code];
+      row.disabled = code === ref;
+      marker.hidden = code !== ref;
+      row.setAttribute('aria-pressed', String(code === k));
       const text = [time(m.human_s), time(m.serial_s), count(m.unrepaired), String(data[code].calls)];
       values.forEach((v, i) => v.textContent = text[i]);
-      row.setAttribute('aria-label', title(code) + ', ' + names[code] + (code === 'H' ? ' reference' : '') +
+      row.setAttribute('aria-label', title(code) + ', ' + names[code] + (code === ref ? ' reference' : '') +
         '. ' + labels.map((label, i) => label + ' ' + text[i]).join(', '));
       let x = 0;
       for (const {bar, field} of bars) {
@@ -161,7 +175,7 @@ function start() {
         x += width;
       }
     }
-    ledger(k, a, b);
+    ledger(k, ref, a, b);
   }
 
   $('inputs').oninput = e => {
@@ -169,13 +183,16 @@ function start() {
     if (e.target === $('repair')) $('downstream_s').value = e.target.value;
     render();
   };
-  $('choice').onchange = render;
+  const updatePair = () => choose($('choice').value, $('reference').value);
+  $('choice').onchange = $('reference').onchange = updatePair;
+  $('swap').onclick = () => choose($('reference').value, $('choice').value);
+  for (const button of presets) button.onclick = () => choose(...button.dataset.pair);
   $('inputs').onsubmit = e => e.preventDefault();
   $('restore').onclick = () => { $('inputs').reset(); render(); };
   $('none').onclick = () => { $('reviews').value = 0; render(); };
   $('all').onclick = () => { $('reviews').value = $('budget').max; render(); };
   $('perfect').onclick = () => { $('fix_rate').value = 100; $('spoil_rate').value = 0; render(); };
-  render();
+  updatePair();
   $('app').hidden = false;
 }
 
