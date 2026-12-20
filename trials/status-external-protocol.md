@@ -1,0 +1,7 @@
+# Can the same setup handle unfamiliar language?
+
+The first dataset’s text frequently contains the provider phase verbatim. We noticed this while its inference was running. Before reviewing its prediction metrics, freeze a separate, exploratory stress test. Reuse the original 400-item training pool, model, settings, descriptions and ranking policies without fitting on any new provider.
+
+Use the six additional feeds successfully retrieved on December 20, 2026. Keep updates with one of the four published phases, excluding text that contains **any** of the four phase words as a standalone token, case insensitive. No editing, paraphrasing or generated data. Deduplicate normalized text against both previous sets and across new providers. Take the earliest eligible update from each incident, with incidents ordered by SHA-256 of ID and a maximum of 20 incidents per provider. The hashes and counts record the exact split. This is a transfer test on different providers and dates, including earlier years. It deliberately overrepresents difficult cases.
+
+Use the frozen review, accuracy and selective-calling comparisons from [the primary protocol](status-protocol.md). Additionally compare a trivial keyword heuristic on both studies. If exactly one distinct phase word occurs, take it. Otherwise use the most frequent training label, investigating. This extra baseline was chosen after seeing label frequencies and literal-word coverage in the primary data. It always defaults on this harder subset.
