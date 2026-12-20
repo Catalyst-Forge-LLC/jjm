@@ -114,6 +114,8 @@ The destination sees the original inputs without the primary answer. Both stages
 
 The `route_digest` identifies the routing policy, mode, criterion, checks and profile configuration. Keep the model and artifact provenance too. A batch checks for changes in policy and observed model identities and stops on a mismatch. A preview cannot verify the live destination.
 
+If AutoTrust reports a missing or changed model tag at either stage, JJM withholds that row from the affected endpoint and stops before the next row. The CLI exits with code 3 and reports `MODEL_IDENTITY_UNKNOWN`, the stage and the input line number. It returns no partial batch. Earlier rows may already have reached the endpoint. Check the pinned revision before rerunning. A preflight hold for `require_verified_model_revision` still appears in the batch and does not send the row.
+
 ## Choose the cutoff with evidence
 
 On [253 public incident updates](PUBLIC-INCIDENTS.md), 0.70 matched 244 provider labels with 58 JEV calls. Direct JEV matched 244 with 253 calls. The two methods made different mistakes. On 89 harder updates the same policy matched 54 with 58 calls, versus 50 with 89 direct calls. Most of the first sample came from one provider. These measurements count calls. Measure time, resource use and error costs on your own workload.

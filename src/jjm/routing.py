@@ -122,6 +122,10 @@ def route_batch(template: dict, lines: Iterable[bytes], profiles: dict[str, Prof
             if receipt[key] is None:
                 continue
             item = receipt[key]["results"][0]
+            # A failed pin check has no prediction. A preflight revision hold has no error.
+            if item["error"] and item["error"]["code"] == errors.MODEL_IDENTITY_UNKNOWN:
+                raise errors.ExecutionError(errors.MODEL_IDENTITY_UNKNOWN,
+                                            f"Batch stopped at {key} on line {number}. Check the pinned model revision.")
             if item["prediction"] is None:
                 continue
             prov = item["provenance"]

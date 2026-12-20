@@ -165,6 +165,49 @@ def test_batch_counts_correctness_only_for_passes_and_skips_blank_lines():
     assert "accuracy" not in live["summary"]
 
 
+@pytest.mark.parametrize("stage", ["primary", "secondary"])
+def test_batch_stops_on_autotrust_tag_change(monkeypatch, stage):
+    from jjm.adapters.autotrust import AutoTrust
+    from jjm.profiles import load_profiles
+
+    profiles = load_profiles("examples/jev/profile.json")
+    profiles["cpu"] = fake("cpu", 0, [0.6, 0.3, 0.1])
+    req = request()
+    req["profile_id"], dest = ("jev", "cpu") if stage == "primary" else ("cpu", "jev")
+    lines = [json.dumps({"state": {**req["state"], "content": text}}).encode()
+             for text in ("first record", "withheld record", "later record")]
+    calls = []
+
+    def send(self, path, deadline, data=None):
+        calls.append((path, data))
+        if path == "/api/tags":
+            pin = self.cfg["digest"] if len(calls) == 1 else "b" * 64
+            return {"models": [{"name": self.cfg["model"], "digest": pin}]}
+        return {"model": self.cfg["model"], "answers": {"verdict": {
+            "type": "choice", "choice": "supported",
+            "probabilities": {"supported": 0.6, "contradicted": 0.3, "not_observable": 0.1}}}}
+
+    monkeypatch.setattr(AutoTrust, "_call", send)
+    with pytest.raises(errors.ExecutionError) as caught:
+        route_batch(req, lines, profiles, to=dest, below=0.7)
+    assert caught.value.code == errors.MODEL_IDENTITY_UNKNOWN
+    assert stage in caught.value.message and "line 2" in caught.value.message
+    assert "record" not in caught.value.message
+    assert [path for path, _ in calls] == ["/api/tags", "/v1/systemone", "/api/tags"]
+    assert calls[0][1] is calls[2][1] is None
+    assert "first record" in calls[1][1]["state"]
+    assert len(profiles["cpu"].adapter().calls) == (1 if stage == "primary" else 2)
+
+
+def test_batch_revision_requirement_holds_without_a_pin_failure():
+    req, profiles = request(), pair()
+    req["requirements"]["require_verified_model_revision"] = True
+    result = route_batch(req, examples(), profiles, to="other", below=0.7)
+    assert result["summary"]["held"] == [1, 2, 3]
+    assert all(row["reason_codes"] == [errors.MODEL_IDENTITY_UNKNOWN] for row in result["rows"])
+    assert not profiles["jev"].adapter().calls and profiles["other"]._adapter is None
+
+
 def test_invalid_last_example_prevents_any_calls():
     profiles = pair()
     for lines in ([], examples()+[b'{}'], examples()+[b'{"label":"invalid"}']):
