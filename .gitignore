@@ -23,3 +23,5 @@ site/.filepress-import/
 # Local CSV decision reports may contain raw examples.
 *.jjm.html
 *.jjm-*.html
+# Local working notes stay out of source control and release material.
+/docs/local/

@@ -67,3 +67,9 @@ The new path reproduced all 342 decisions and their call counts. The tiny [eight
 Counting calls was only half an answer, so we [wrote down the comparison first](trials/news-protocol.md) and timed a [news desk sorting 240 headlines](docs/NEWS.md). The small model alone finished in just over half a second. The larger one took about 69 seconds. Choosing between them took about 38 seconds and matched 10 more of the source categories than the larger model alone. The three timings varied, even though all the decisions repeated.
 
 The fastest option was the one that made the most mistakes. How many seconds would a team spend to prevent one more wrong decision?
+
+## December 20, 2026 · One section carried the gain
+
+When we grouped the [saved answers by news section](docs/NEWS.md#where-the-models-helped), the ten extra matches took on a different meaning. Science and technology gained ten, business gained one, entertainment lost one and health tied. On the other 165 headlines combined, direct JEV and the router each matched 156.
+
+We found that pattern after scoring. It helps explain the sample and gives us a better [next test](docs/ROADMAP.md#next-experiment). What happens on another news desk with a different mix of stories?

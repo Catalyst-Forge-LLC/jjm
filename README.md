@@ -11,7 +11,7 @@ On [240 news headlines](docs/NEWS.md), JJM took **45% less time** than asking th
 
 On [253 public service updates](docs/PUBLIC-INCIDENTS.md), JJM matched the larger model’s 244 correct answers in total with **77% fewer calls**. The two methods made different mistakes.
 
-**Alpha · Apache 2.0.** [Routing guide](docs/ROUTING.md) · [Review queue](docs/REPLAY.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)
+**Alpha · Apache 2.0.** [Project guide, studies and roadmap](docs/README.md) · [Routing guide](docs/ROUTING.md) · [Review queue](docs/REPLAY.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)
 
 ## Try intelligent routing
 

@@ -1,6 +1,6 @@
 # JJM experiment log
 
-Updated December 18, 2026
+Updated December 20, 2026 · [Synthesis and lessons](LESSONS.md) · [Open questions](ROADMAP.md)
 
 This is a lab notebook for the judgment experiments. It is not a model card (that describes a model you ship) and not a test plan (that is a walkthrough of the product). Each entry records one comparison: the question, what each method was allowed to see, the result, and what that result does and does not support.
 
@@ -325,3 +325,15 @@ Nineteen errors is a small count. The interval is wide for that reason.
 ## December 18, 2026 · Would the same nine reviews catch the mistakes?
 
 The [90-case paired trial](PAIRED.md) compared two ways of using Qwen3-4B through JJM with AutoTrust JEV. AutoTrust led on accuracy and ranked both of its errors inside its nine-case review queue. JJM plain ranked five of ten inside. The queues shared one case. The timeline and quantity failures point to new tests. Keep these claims as development examples for follow-up work and evaluate any changes on a different set.
+
+## December 19, 2026 · Change the model, then isolate the input
+
+The [24-claim comparison](LOG-TRIAL.md) measured the original profile, plain wording, a new JEV backend and direct JEV. Repeating direct JEV with the same record heading reproduced the changes. Keep rendering in the experimental design. In the [separate handoff](INCIDENT-TRIAL.md) the raw predictions tied and the rules found the shared errors. The same rules worked without the runtime. Next, compare review policies on records outside the grammar.
+
+## December 20, 2026 · Public updates and selective inference
+
+The [two public samples](PUBLIC-INCIDENTS.md) gave little support for always asking two models to improve review. Calling the larger model selectively was more useful. The [supported router](ROUTING.md) reproduced every saved decision and call count on both samples. Keep the predeclared threshold separate from acceptance requirements. Next, time the actual workflow in another domain.
+
+## December 20, 2026 · The news desk
+
+The [frozen plan](../trials/news-protocol.md) preceded nine timed passes. The [study](NEWS.md) records a shorter median batch and ten additional matches versus always asking the larger model. The small model alone was fastest. A [post-run breakdown](NEWS.md#where-the-models-helped) found that the net improvement concentrated in science and technology. The fastest routed pass is unexplained. Test both findings on a new source under matched rendering before making broader claims.

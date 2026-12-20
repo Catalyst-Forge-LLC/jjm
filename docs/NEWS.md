@@ -22,6 +22,44 @@ Of the 151 cases JJM kept with the small model, 13 corrected a direct JEV mistak
 
 Relative to using the small model for everything, referrals fixed 18 errors and introduced four. If the goal is throughput alone, the small model wins by a wide margin. A new queue may change which approach is worth running.
 
+## Where the models helped
+
+**Follow-up analysis, December 20.** We grouped the [saved decisions](../site/static/benchmarks/news-decisions.csv) after scoring. This adds no new cases or calls. The small model’s score determined which headlines were sent. The groups differ by design.
+
+| Headlines | Count | Small model correct | Direct JEV correct | Routed correct |
+| --- | ---: | ---: | ---: | ---: |
+| Kept with the small model | 151 | **146** | 135 | 146 |
+| Sent to JEV | 89 | 56 | 71 | **70** |
+
+The small model got eleven more right on the headlines it kept than direct JEV did. On the 89 it sent, JEV inside the router got fourteen more right than the small model. The remaining one-answer difference between direct and routed JEV on that group is a reason to test identical input formatting. It does not tell us what caused the difference.
+
+| Reference section | Headlines | Small model correct | Direct JEV correct | Routed correct | Change vs direct |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Science and technology | 75 | 54 | 50 | 60 | +10 |
+| Entertainment | 73 | 67 | 71 | 70 | −1 |
+| Business | 55 | 51 | 52 | 53 | +1 |
+| Health | 37 | 30 | 33 | 33 | 0 |
+
+The ten-answer net gain concentrates in one section. Across the other 165 stories the two approaches each matched 156 labels. This is an exploratory breakdown. A queue with different topics could tell a different story. Freeze the section comparison before testing another source.
+
+To verify both tables, run this Python snippet from the checkout. The first pair of rows groups by the route taken. The rest group by the reference label.
+
+~~~python
+import csv
+from pathlib import Path
+
+path = Path("site/static/benchmarks/news-decisions.csv")
+with path.open(encoding="utf-8", newline="") as stream:
+    rows = list(csv.DictReader(stream))
+for field, values in [("asked_larger_model", ["no", "yes"]),
+                      ("reference", ["technology", "entertainment", "business", "health"])]:
+    for value in values:
+        group = [r for r in rows if r[field] == value]
+        hits = [sum(r[k] == r["reference"] for r in group)
+                for k in ("small_model", "larger_model", "jjm")]
+        print(value, len(group), *hits)
+~~~
+
 ## Verify locally without inference
 
 From the repository root, install the locked dependencies with uv. The [auditor](../trials/news_scores.py) reads the saved answers, counts fixes and regressions and compares repeated passes. It needs neither the dataset nor a server.
