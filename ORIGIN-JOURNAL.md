@@ -79,3 +79,9 @@ We found that pattern after scoring. It helps explain the sample and gives us a 
 The router matched 216 of 240 labels again. This time [the news came from Wikinews](docs/WIKINEWS.md). The small model kept just 77 titles. The technology advantage disappeared. Giving the larger model every title with the same heading got one more right on the first pass and tied the router on the next two.
 
 One headline about antibody research made the comparison hard to summarize. The small model filed it under technology. The larger model initially chose health, the archive's tag, then changed its answer on identical input. We kept every pass in the [download](site/static/benchmarks/wikinews-decisions.csv). The router finished sooner in every round, but the last gap was only five seconds. Which mistakes would a real desk want to see before the article goes out, and how long would it take to correct them?
+
+## December 20, 2026 · What did thirteen seconds buy?
+
+One headline described a melting ice cube in a Seattle park. The larger model filed it under technology. The first lines of the story revealed an art installation, and the model switched to the archive’s entertainment section. On [105 more stories](trials/desk-protocol.md), that little bit of context helped both models.
+
+Then we gave both approaches the same excerpt. Routing saved thirteen seconds on the median batch and missed two tags that the larger model got right. Neither story made the ten-item review queue. If each needed three minutes to fix later, a person would spend six extra minutes on that batch. We measured the machine time and [saved every decision](site/static/benchmarks/desk-decisions.csv). The repair time is still an assumption. Would an editor change those two decisions at all?

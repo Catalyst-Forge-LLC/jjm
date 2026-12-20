@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -35,7 +36,8 @@ def replay(labels, title, richer, jev):
                     fixes=sorted(i for i in keep if answers[i] == labels[i] != jev[i]),
                     losses=sorted(i for i in keep if answers[i] != labels[i] == jev[i]))
     return dict(all_jev=score(set()), context=score(candidates), both=score(both),
-                matched_count=score(same_count), different_kept=len(both-same_count))
+                matched_count=score(same_count), swapped_per_side=len(both-same_count),
+                only_both=sorted(both-same_count), only_matched=sorted(same_count-both))
 
 
 def inputs(archive):
@@ -91,15 +93,19 @@ def compare(data):
     desk = json.loads(desk_data.MANIFEST.read_bytes())
     prior = json.loads(wiki_data.MANIFEST.read_bytes())
     labels, old = wiki_scores.audit(json.loads(wiki_scores.RESULTS.read_bytes()), prior)
-    current, rounds = desk_scores.audit(json.loads(desk_data.RESULTS.read_bytes()), desk)
+    measured = json.loads(desk_data.RESULTS.read_bytes())
+    current, rounds = desk_scores.audit(measured, desk)
+    if (data["version"] != measured["ollama"] or type(data["fitted"]) is not int
+            or data["fitted"] != measured["fits"]["context"]["fitted"]):
+        raise ValueError("Server version or fitted count differs from the desk trial")
     if (data["desk"] != fingerprint(desk) or data["prior"] != fingerprint(prior)
             or data["prior"] != desk_data.PLAN["prior"] or data["model"] != DIGEST
             or len(data["rows"]) != len(labels)):
         raise ValueError("Invalid model or cohort")
     richer, jev = {}, {}
     for i, (uid, sha, answer, score, large) in zip(labels, data["rows"], strict=True):
-        if (i != uid or answer not in OPTIONS or large not in OPTIONS or not desk_scores.weight(score)
-                or (sha is not None and (not isinstance(sha, str) or len(sha) != 64))):
+        if (type(uid) is not int or i != uid or answer not in OPTIONS or large not in OPTIONS or not desk_scores.weight(score)
+                or (sha is not None and (not isinstance(sha, str) or not re.fullmatch("[a-f0-9]{64}", sha)))):
             raise ValueError("Invalid record or score")
         richer[i], jev[i] = (answer, score), large
     original = {i: (p.choice, p.score) for i, p in old[0]["S"].items()}
