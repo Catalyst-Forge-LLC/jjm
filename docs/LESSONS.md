@@ -10,6 +10,8 @@ A support system needs a team name. A checklist needs an answer about whether a 
 
 A recurring trap is to ask a judge whether the supplied evidence supports a statement when the real question is whether the evidence is **complete and current**. A judge can agree with a stale note if the correction was left out. The application must select the relevant record, scope, revisions and corrections independently. The model can only judge what it sees.
 
+In the [offline newsroom example](../examples/evidence/README.md), a draft can cite the original bulletin accurately and still give the wrong room. Requiring a separate revision index exposes the correction. Comparing the answer’s citations with the required sources then catches an omission even when the model saw every source.
+
 **Rule to keep.** If a trusted system already records the authoritative answer, use it. If arithmetic or ordering decides the issue, use ordinary code. If information is missing, make uncertainty an acceptable outcome.
 
 ## 2. Earn the right to use a bigger model

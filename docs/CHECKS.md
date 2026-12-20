@@ -4,6 +4,18 @@ A press logged at most nine sheets. A printer logged at most ten. Could their co
 
 In a live test, AutoTrust JEV and a Qwen3-4B readout both selected `not_observable`. We do lack the exact counts. But the upper bounds add to nineteen, so the claim is **contradicted**. JJM preserved both answers and held the result with `FACT_DISAGREEMENT`.
 
+## Could both judges have missed the correction?
+
+A draft says a ferry briefing is in Elm Hall. The old bulletin says so too. The newsroom later issued a correction. If the draft supplies only the first bulletin, a second model can endorse the same outdated room.
+
+[Run the offline newsroom example](../examples/evidence/README.md) to see the application hold two drafts even though their synthetic JJM checks pass. The application owns three checks.
+
+1. **Select the records.** Resolve the subject and permitted scope first. Read an independent index of required source revisions. Locate the current versions, then order observations by event time. A new plan cannot supersede an observed result.
+2. **Check coverage.** Supply the selected sources to JJM and require their IDs. Separately check which revisions the draft actually cites. A source in the model input can still be missing from the answer.
+3. **Decide what can be shown.** Stop if a correction is missing or current accounts conflict. Resolve exact facts directly from trusted records. Recheck the index if the records may have changed while the answer was being prepared.
+
+`max_state_age_seconds` limits the age of the supplied snapshot. A freshly assembled snapshot can still contain stale records. JJM cannot discover an omitted correction from the text it receives.
+
 ## Try it
 
 Use the [AutoTrust setup](AUTOTRUST.md). For an initial run you only need the JEV server. This adds an exact local check to the dispatch example.
