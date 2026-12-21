@@ -11,10 +11,13 @@ from trials.verify_calculator import _menu
 
 STREAMS = ("june", "repeat")
 PATHS = ("base", "immediate", "wait", "case", "random", "gap", "selective")
-FIELDS = (*COUNTS, "asks", "extra", "declines")
+FIELDS = (*COUNTS, "asks", "extra", "declines", "cards")
 
 
 def _block(row, code):
+    # Earlier packets only tracked example views outside the usual queue.
+    if "cards" not in row:
+        row = dict(row, cards=row["extra"] if code == "case" else 0)
     if any(type(row[k]) not in (float, int) or not isfinite(row[k]) or row[k] < 0 for k in FIELDS):
         raise ValueError("Expected nonnegative, finite mean counts and costs")
     n = row["n"]
@@ -25,7 +28,9 @@ def _block(row, code):
             or row["declines"] > row["asks"] or row["asks"] > row["proposals"]
             or row["asks"] and code not in ("wait", "selective")
             or row["declines"] and code != "selective"
-            or row["extra"] and code not in ("case", "random", "gap")):
+            or row["extra"] and code not in ("case", "random", "gap")
+            or code == "case" and not row["extra"] <= row["cards"] <= row["reviews"]
+            or code != "case" and row["cards"]):
         raise ValueError(f"Inconsistent case, request or action counts for {code}")
     return {k: row[k] for k in FIELDS}
 
@@ -118,8 +123,8 @@ Each period averages {data["seeds"]:,} histories on its own set of headlines.
     <fieldset><legend>Human time per action</legend>{inputs}
       {_input("reading", "Read a past example", 0, "sec", 86400)}
     </fieldset>
-    <p class="note">The case strategy adds reading time to each extra check. It counts as active work.
-    Random and close-call checks skip this step.</p>
+    <p class="note">The case strategy adds active reading time whenever an example appears, even in the
+    usual queue. Each check is charged once. Random and close-call checks skip the reading step.</p>
     <div id="delay">
       {_input("asks", "Delay per mid-block request", 0, "sec", 86400)}
       <div class="presets" role="group" aria-label="Delay per mid-block request">

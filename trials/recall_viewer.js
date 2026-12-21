@@ -4,7 +4,7 @@ const strategies = {
   base:"Use the usual router and review queue.",
   immediate:"Ask when a rule is drafted. The simulated reviewer always approves.",
   wait:"Keep the draft silent until its first later match. Approval comes before deciding that case.",
-  case:"Check a matching case outside the usual queue once, without activating a rule.",
+  case:"Show a past example on each match. Add a check only outside the usual queue. No rule is activated.",
   random:"Spend the same extra checks on random cases outside the usual queue.",
   gap:"Spend the same extra checks on the next closest original scores.",
   selective:"Wait for a match. Approve only if the evidence still qualifies and the proposed section ranks second. Never resubmit."
@@ -14,11 +14,11 @@ const labor = {reviews:"Checks", edits:"Changes", residual:"Later repairs", prop
 
 function cumulative(blocks, rates, code) {
   const totals = {n:0, correct:0, after:0, reviews:0, edits:0, residual:0, proposals:0, retired:0,
-                  machine_s:0, extra:0, asks:0, declines:0};
+                  machine_s:0, extra:0, asks:0, declines:0, cards:0};
   return blocks.map(block => {
     for (const key of Object.keys(totals)) totals[key] += block[key];
     // Extra checks already contribute to reviews and declines to proposals.
-    const counts = {...totals, reading:code === "case" ? totals.extra : 0};
+    const counts = {...totals, reading:code === "case" ? totals.cards : 0};
     const human = Object.keys(labor).reduce((s, k) => s + counts[k] * rates[k], 0) / 60;
     const delay = totals.asks * rates.asks / 60;
     const machine = totals.machine_s / 60;

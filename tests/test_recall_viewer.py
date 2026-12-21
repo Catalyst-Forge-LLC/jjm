@@ -28,6 +28,7 @@ def sample():
                                  edits=1+extra, reviews=round(n*.1)+extra, proposals=proposals,
                                  retired=.25 if asks else 0, active=.5 if i and asks else 0,
                                  machine_s=3, asks=asks, extra=extra,
+                                 cards=extra+.75 if code == "case" and i else 0,
                                  declines=.25 if code == "selective" and i else 0, text="private title"))
             paths[code] = dict(name=key+" "+code, blocks=rows)
         models[key] = dict(name=key.title(), n=sum(sizes), paths=paths)
@@ -60,13 +61,28 @@ def test_viewer_is_local_and_starts_with_deferred_vs_immediate(tmp_path, sample)
         viewer.write_viewer(path, sample)
 
 
-@pytest.mark.parametrize("bad", ["stream", "path", "n", "residual", "nan", "fraction", "budget", "extra",
+def test_card_count_includes_regular_queue_without_charging_a_second_check(sample):
+    block = sample["models"]["june"]["paths"]["case"]["blocks"][-1]
+    assert viewer._block(block, "case")["cards"] == 1.5
+    assert viewer._block(block, "case")["reviews"] == 2.75
+    del block["cards"]
+    assert viewer._block(block, "case")["cards"] == .75
+    assert viewer._block(block, "random")["cards"] == 0
+
+
+@pytest.mark.parametrize("bad", ["few_cards", "many_cards", "random_cards", "stream", "path", "n", "residual", "nan", "fraction", "budget", "extra",
                                 "asks", "declines", "charge"])
 def test_reject_invalid_counts_and_unmatched_checks(tmp_path, sample, bad):
     stream = sample["models"]["june"]
     paths = stream["paths"]
     case = paths["case"]["blocks"][-1]
-    if bad == "stream":
+    if bad == "few_cards":
+        case["cards"] = .5
+    elif bad == "many_cards":
+        case["cards"] = 3
+    elif bad == "random_cards":
+        paths["random"]["blocks"][-1]["cards"] = 1
+    elif bad == "stream":
         del sample["models"]["repeat"]
     elif bad == "path":
         del paths["gap"]
@@ -118,7 +134,7 @@ console.log(JSON.stringify(data.rates.flatMap(r => data.paths.flatMap(([code,p])
                 counts = {key: sum(row[key] for row in blocks[:i+1]) for key in viewer.FIELDS}
                 counts["active"] = block["active"]
                 human = sum(rate[key]*counts[key] for key in ("reviews", "edits", "residual", "proposals", "retired"))
-                counts["reading"] = counts["extra"] if code == "case" else 0
+                counts["reading"] = counts["cards"] if code == "case" else 0
                 human += rate["reading"]*counts["reading"]
                 delay = rate["asks"]*counts["asks"]
                 expected.append(dict(**counts, human=human/60, delay=delay/60, machine=counts["machine_s"]/60,
@@ -179,12 +195,12 @@ const controls=()=>ui.rows.children.slice(4,6).map(row=>row.children.slice(1).ma
 const originalControls=controls();
 assert.equal(ui.humanDiff.textContent,"0 min");
 ui.reading.valueAsNumber=40; ui.inputs.oninput();
-assert.equal(ui.humanDiff.textContent,"+0.5 min");
-assert.equal(ui.serialDiff.textContent,"+0.5 min");
+assert.equal(ui.humanDiff.textContent,"+1 min");
+assert.equal(ui.serialDiff.textContent,"+1 min");
 assert.deepEqual(controls(),originalControls);
 buttons.find(b=>b.dataset.pair==="case random").onclick();
-assert.equal(ui.humanDiff.textContent,"+0.5 min");
-assert.equal(ui.serialDiff.textContent,"+0.5 min");
+assert.equal(ui.humanDiff.textContent,"+1 min");
+assert.equal(ui.serialDiff.textContent,"+1 min");
 ui.asks.valueAsNumber=-1; ui.inputs.oninput();
 assert.equal(ui.problem.hidden,false);
 assert.equal(ui.metrics.hidden,true);
