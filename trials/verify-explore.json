@@ -1,0 +1,59 @@
+{
+  "alerts": {
+    "reviews": 20,
+    "caught": 3,
+    "escaped": 5,
+    "fixed": 2.4000000000000004,
+    "introduced": 0.34,
+    "unrepaired": 5.9399999999999995,
+    "review_s": 300,
+    "correction_s": 82.2,
+    "downstream_s": 1069.1999999999998,
+    "human_s": 1451.3999999999999,
+    "machine_s": 89.7476525,
+    "fit_s": 0,
+    "serial_s": 1541.1476524999998,
+    "priority_reviews": 2,
+    "priority_caught": 0,
+    "priority_escaped": 2,
+    "priority_unrepaired": 2.04,
+    "matches": 192.06,
+    "accuracy": 0.97
+  },
+  "policy_ns": 14133900,
+  "serial_saved_s": -9.358170499999915,
+  "paired": {
+    "raw_pp": {
+      "estimate": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "reviewed_pp": {
+      "estimate": 0.0,
+      "interval": [
+        -0.07070707070707072,
+        0.07070707070707072
+      ]
+    },
+    "human_saved_s": {
+      "estimate": 0.0,
+      "interval": [
+        -134.4,
+        134.4
+      ]
+    }
+  },
+  "priority_sensitivity": {
+    "draws": 5000,
+    "mean_saved_s": 93.06468000000004,
+    "median_saved_s": -144.0,
+    "central_95": [
+      -282.60000000000014,
+      1175.4
+    ],
+    "faster": 1991,
+    "slower": 3009
+  }
+}

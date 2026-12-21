@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none';
+  script-src 'sha256-42m99qctkv9nmh4Q8K0I/j+lxyzFa+Qk6fTM8B6SXy8='; style-src 'sha256-fqwCub3VbtP+GjDANNnYLfdk5y8vMS2STpGyWZZf8/M='">
+<title>Which articles should people check? · JJM</title>
+<style>* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root {
+  color-scheme:light; --ink:#142e32; --muted:#515f60; --paper:#fbfaf4; --rule:#d5dbd2;
+  --accent:#99502c; --review:#426689; --change:#d0972e; --later:#146c60;
+  --tint:#e3f1eb; --space:clamp(18px,2.4vw,30px);
+}
+body {
+  color:var(--ink); background:var(--paper); margin:auto; max-width:78rem;
+  padding:clamp(12px,3vw,36px); font:1rem/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere
+}
+header,.heading,.presets,.scale,.legend,.pairs { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+header { border-block:4px solid var(--ink); border-bottom:1px solid var(--ink); padding:12px 0 }
+header strong { font:bold 2rem/1 Georgia,serif; letter-spacing:-.06em }
+header span { font-weight:700; padding-left:12px; border-left:1px solid var(--rule) }
+header small { margin-left:auto; color:var(--muted) }
+header small::before { content:""; display:inline-block; width:.5rem; height:.5rem; margin-right:.45rem;
+  border-radius:50%; background:var(--later) }
+h1,h2 { font:700 clamp(2.1rem,4.25vw,3.5rem)/1.08 Georgia,serif; letter-spacing:-.035em; text-wrap:balance }
+h1 { margin:clamp(24px,3vw,44px) 0 12px }
+h2 { font-size:clamp(1.5rem,2.3vw,1.95rem); margin:0 }
+h3 { margin:1.75rem 0 .5rem; font-size:1rem }
+p { margin:.55rem 0 1rem; color:var(--muted) }
+p:last-child { margin-bottom:0 }
+.intro { max-width:80ch; margin-bottom:1.6rem; font-size:1.07rem }
+.layout { display:grid; grid-template-columns:minmax(18.5rem,28%) minmax(0,1fr);
+  grid-template-areas:"form result" "form chart" "form ledger"; gap:1.25rem; align-items:start }
+form,section { background:white; border:1px solid var(--rule); padding:var(--space); border-radius:12px }
+button,select,input { font:inherit; color:inherit; accent-color:var(--later); min-width:0 }
+button,select,summary,input[type=range],.check,input[type=checkbox] { cursor:pointer; touch-action:manipulation }
+button,select,input[type=number] { border:1px solid #a1aea8; background:white; border-radius:6px; padding:.5rem }
+button { font-weight:600; font-size:.86rem; min-height:38px }
+button:hover { border-color:var(--later); background:#f3f8f4 }
+:focus-visible { outline:3px solid #0c719b; outline-offset:3px }
+.summary { grid-area:result; color:white; background:var(--ink); border:none }
+.pick { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px;
+  align-items:end; color:#e0ece7; font-size:.88rem }
+.pick select { display:block; width:100%; color:var(--ink); margin-top:5px; padding:.65rem .4rem;
+  font-weight:650; min-height:44px }
+.summary :focus-visible { outline-color:#73d7d3 }
+.summary button { color:white; border-color:#78908d; background:transparent; padding:.4rem .65rem }
+#swap { min-height:44px }
+.pairs { gap:.5rem; margin-top:.85rem }
+.pairs button { font-size:.8rem; font-weight:550 }
+.summary button:hover { background:#2e5155 }
+.pairs button[aria-pressed=true] { background:var(--tint); color:var(--ink); border-color:var(--tint) }
+.metrics { display:grid; grid-template-columns:repeat(3,1fr); margin-top:1.3rem; gap:1rem }
+.metrics div { color:#d0e3e0; font-size:.9rem }
+.metrics strong { display:block; color:white; font:500 clamp(1.65rem,2.9vw,2.35rem)/1.2 Georgia,serif;
+  letter-spacing:-.02em; margin:.25rem 0; font-variant-numeric:lining-nums }
+.metrics span { display:block; font-weight:650 }
+.less { color:#92ead0 }
+.more { color:#ffbe95 }
+#summaryNote { font-size:.86rem; padding-top:14px; margin-top:1.1rem; color:#d0e3e0; border-top:1px solid #446062 }
+form { grid-area:form; padding:clamp(16px,1.65vw,23px) }
+.heading,.scale { justify-content:space-between }
+.heading h2 { font-size:1.45rem }
+#restore { border:none; text-decoration:underline; text-underline-offset:.25rem; color:var(--accent) }
+fieldset { border:none; padding:0; margin:1.3rem 0 0; min-width:0 }
+legend,.headers h3 { padding:0; font:700 .77rem/1.35 system-ui,sans-serif; letter-spacing:.085em; text-transform:uppercase;
+  color:var(--muted); margin:0 0 .5rem }
+.field { display:grid; grid-template-columns:1fr 4.85rem 2.55rem; align-items:center; column-gap:.4rem;
+  margin:.4rem 0; font-size:.91rem; font-weight:500 }
+.field span,.scale { font-size:.78rem; color:var(--muted) }
+input[type=number] { text-align:right; font-size:1rem; padding:.4rem .25rem }
+input[type=number]:invalid { background:#fff1ed; border-color:#ba360b }
+input[type=range] { width:100%; margin:0; height:28px; display:block }
+.presets { gap:.5rem; margin-top:.4rem }
+.presets button { flex:1 }
+#perfect { width:100%; margin:.3rem 0 }
+.check { display:flex; align-items:flex-start; gap:10px; border-top:1px solid var(--rule); margin-top:1rem;
+  padding-top:1rem; font-size:.9rem }
+.check input { width:1.1rem; height:1.1rem; margin:.15rem 0; flex:none }
+#problem { color:#9a2806; font-size:.9rem }
+.compare { grid-area:chart }
+.legend { font-size:.84rem; color:var(--muted); gap:.4rem 1.25rem }
+.legend span::before { content:""; display:inline-block; width:.85rem; height:.7rem; margin-right:.4rem;
+  border-radius:2px; background:var(--review) }
+.legend span:nth-child(2)::before { background:var(--change) }
+.legend span:nth-child(3)::before { background:var(--later) }
+.columns { width:100%; display:grid; grid-template-columns:1.3fr 1fr 1fr .72fr .7fr; gap:.35rem;
+  align-items:center; text-align:right; padding:.78rem; font-size:.9rem }
+.headers { color:var(--muted); font-size:.78rem; margin-top:1rem; border-bottom:1px solid var(--rule) }
+.headers h3 { margin:0; text-align:left; color:var(--ink) }
+.method { border:1px solid transparent; border-bottom-color:var(--rule); border-radius:0;
+  font-weight:500; background:transparent }
+.method .name { text-align:left; font-weight:650 }
+.method small { display:block; color:var(--muted); font-weight:500; font-size:.76rem }
+button.method .name { text-decoration:underline; text-decoration-color:#9baea7; text-underline-offset:.24rem }
+.method:disabled { cursor:default; color:var(--ink); background:#f3f4f0; opacity:1; border-color:transparent }
+.method:disabled .name { text-decoration:none }
+.method[aria-pressed=true] { background:var(--tint); border-color:var(--later); border-radius:7px }
+.method[aria-pressed=true] .name { text-decoration:none }
+.method[aria-pressed=true] .name::before { content:"✓ "; color:var(--later) }
+.method svg { height:.55rem; width:100%; grid-column:1/-1; border-radius:2px; background:#e4e9e6 }
+.method rect { fill:var(--review) }
+.method rect:nth-child(2) { fill:var(--change) }
+.method rect:nth-child(3) { fill:var(--later) }
+.value b { font-weight:550 }
+.mobile,.jump { display:none }
+.note { margin-top:1.2rem; font-size:.875rem }
+.ledger { grid-area:ledger }
+table { width:100%; border-collapse:collapse; font-size:.93rem; text-align:right; table-layout:fixed }
+th,td { padding:.5rem .35rem; border-bottom:1px solid var(--rule) }
+th:first-child { text-align:left; width:39% }
+thead th { vertical-align:bottom; white-space:pre-line; line-height:1.35; font-size:.86rem }
+tbody th { font-weight:450 }
+.total { background:#f1f4ef }
+.total th,.total td { font-weight:700 }
+.about,footer { border-top:1px solid var(--rule); margin-top:1.5rem; padding:1rem 0 }
+.about p { max-width:84ch }
+summary { font-weight:650 }
+footer { font-size:.85rem; color:var(--muted); margin-top:0 }
+@media(max-width:61rem) {
+  .layout { grid-template-columns:100%; grid-template-areas:"result" "form" "chart" "ledger" }
+  form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:1rem }
+  .heading,.check,#problem { grid-column:1/-1 }
+  .field { grid-template-columns:1fr 4rem 2.4rem }
+}
+@media(max-width:47rem) {
+  form { display:block }
+  .jump { display:inline-block; color:var(--later); padding:.75rem 0 .25rem; font-weight:600; text-underline-offset:.25rem }
+  .field { grid-template-columns:1fr 5.1rem 2.75rem }
+  .layout { gap:.9rem }
+  .headers span { display:none }
+  .headers { display:block }
+  .method { grid-template-columns:repeat(4,minmax(0,1fr)); padding:.8rem .45rem; font-size:.88rem }
+  .name { grid-column:1/-1 }
+  .name small { display:inline-block; margin-left:.6rem }
+  .value { text-align:left }
+  .mobile { display:block; color:var(--muted); font-size:.74rem; font-weight:450 }
+  table { font-size:.85rem }
+}
+@media(max-width:39rem) {
+  .pick { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.6rem }
+  .pick label { grid-column:1 }
+  #swap { grid-area:1/2/3/3 }
+  .pairs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:34rem) {
+  .metrics { grid-template-columns:1fr; gap:.7rem }
+  .metrics div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center }
+  .metrics strong { font-size:1.45rem; margin:0 }
+  .metrics span { grid-column:1/-1; font-size:.83rem }
+  .pick { grid-template-columns:minmax(0,1fr) }
+  #swap { grid-area:3/1; min-height:36px }
+  .pairs button { height:100% }
+  .method { grid-template-columns:1fr 1fr; gap:.6rem }
+  .method .value { display:flex; justify-content:space-between; align-items:baseline; gap:.3rem; flex-wrap:wrap }
+  .value b { font-size:.82rem }
+  .mobile { font-size:.75rem }
+  .headers { margin-top:.6rem }
+  header { gap:9px }
+  header small { font-size:.75rem }
+  .legend { font-size:.78rem; column-gap:.7rem }
+  th,td { padding:.45rem .2rem }
+  thead th { font-size:.78rem }
+}
+@media print {
+  body { padding:0; max-width:none; print-color-adjust:exact }
+  .layout { display:block }
+  form,section { margin-bottom:1rem; break-inside:avoid }
+  form { display:none }
+  .summary { color:black; background:white; border:1px solid }
+  .summary * { color:black !important }
+}
+
+.pick label { display:block }
+.pick label+label { margin-top:.6rem }
+.pick { align-items:center }
+.note { margin-top:.7rem }
+#summaryNote { margin-bottom:0 }
+#accessNote { font-size:.86rem; color:#d0e3e0; margin-top:.25rem }
+.measure { display:flex; align-items:center; gap:.6rem; font-weight:650; font-size:.9rem; margin-bottom:1rem }
+.measure select { font-size:1rem; font-weight:500 }
+#matrix th:first-child { width:27% }
+#matrix th:not(:first-child) { text-align:center }
+#matrix td { padding:.33rem .23rem }
+#matrix button { width:100%; min-height:3.6rem; padding:.45rem .2rem; font-size:1rem; font-weight:650;
+  display:grid; grid-template-rows:1fr auto; row-gap:.35rem; align-items:center; border-color:var(--rule) }
+#matrix button:hover { border-color:var(--later) }
+#matrix button[aria-pressed=true] { color:white; background:var(--ink); border-color:var(--ink) }
+#matrix button[data-ref=true] { border:2px dashed var(--accent) }
+#matrix button[data-ref=true][aria-pressed=true] { border-color:#ecba7b }
+#matrix progress { display:block; appearance:none; width:90%; height:.35rem; margin:auto; border:none;
+  background:#dee5df; color:var(--later); pointer-events:none }
+#matrix progress::-webkit-progress-bar { background:#dee5df }
+#matrix progress::-webkit-progress-value { background:var(--later) }
+#matrix progress::-moz-progress-bar { background:var(--later) }
+#matrix button[aria-pressed=true] progress { background:#698585; color:#a6e6d8 }
+#matrix button[aria-pressed=true] progress::-webkit-progress-bar { background:#698585 }
+#matrix button[aria-pressed=true] progress::-webkit-progress-value { background:#a6e6d8 }
+#matrix button[aria-pressed=true] progress::-moz-progress-bar { background:#a6e6d8 }
+@media(min-width:47.01rem) and (max-width:61rem) {
+  form { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:39rem) {
+  .pick > div { grid-column:1 }
+  #matrix th { font-size:.77rem; padding:.25rem .1rem }
+  #matrix td { padding:.25rem .09rem }
+  #matrix button { font-size:.82rem; min-height:3rem; padding:.35rem .04rem }
+  .pairs button:first-child { grid-column:1/-1 }
+}
+@media(max-width:23rem) {
+  .compare { padding-inline:.6rem }
+  #matrix button { font-size:.75rem }
+  .measure { display:grid }
+}
+</style>
+</head>
+<body>
+<header><strong>JJM</strong><span>Verification study</span><small>Offline calculator</small></header>
+<main>
+<h1>Which articles should people check?</h1>
+<p class="intro">Compare six ways to classify 198 Wikinews stories and four ways to choose what to review.
+<b>All times are estimates.</b> Machine time combines timed operations. Human time uses your assumptions.</p>
+<noscript>Enable JavaScript to compare scenarios locally. No network connection is needed.</noscript>
+<div class="layout" id="app" hidden>
+<section class="summary" aria-label="Estimated differences">
+  <div class="pick">
+    <div><label>Selected method<select id="choice"><option value="T">Titles only</option><option value="A">Previous selector</option><option value="M">Close calls and leads</option><option value="C">Predicted change</option><option value="G" selected>Predicted gain</option><option value="D">Strongest challenge</option></select></label>
+      <label>Selected queue<select id="queue"><option value="mixed">Mixed</option><option value="gap">Gap</option><option value="risk" selected>Risk</option><option value="value">Value</option></select></label></div>
+    <button id="swap" type="button" aria-label="Swap the two methods and queues">Swap</button>
+    <div><label>Reference method<select id="reference"><option value="T" selected>Titles only</option><option value="A">Previous selector</option><option value="M">Close calls and leads</option><option value="C">Predicted change</option><option value="G">Predicted gain</option><option value="D">Strongest challenge</option></select></label>
+      <label>Reference queue<select id="refQueue"><option value="mixed" selected>Mixed</option><option value="gap">Gap</option><option value="risk">Risk</option><option value="value">Value</option></select></label></div>
+  </div>
+  <div class="pairs" role="group" aria-label="Suggested comparisons">
+    <button type="button" data-pair="G risk T mixed">Gain vs titles</button>
+    <button type="button" data-pair="G risk G mixed">Risk vs mixed</button>
+    <button type="button" data-pair="G value G risk">Value vs risk</button>
+    <button type="button" data-pair="G risk A mixed">Earlier selector</button>
+    <button type="button" data-pair="G risk C risk">Gain vs change</button>
+  </div>
+  <div class="metrics" role="status" aria-atomic="true">
+    <div>Active human time<strong id="human"></strong><span id="humanDiff"></span></div>
+    <div>Serial completion<strong id="serial"></strong><span id="serialDiff"></span></div>
+    <div>After-review accuracy<strong id="accuracy"></strong><span id="accuracyDiff"></span></div>
+  </div>
+  <p id="summaryNote"></p><p id="accessNote"></p>
+</section>
+<form id="inputs" aria-label="Review and repair assumptions">
+  <div class="heading"><h2>Assumptions</h2><button id="restore" type="button">Reset</button></div>
+  <fieldset><legend>Human review</legend>
+    <label class="field">Articles to check
+      <input id="reviews" type="number" min="0" max="198" step="1" required value="20">
+      <span>of 198</span></label>
+    <input type="range" id="budget" min="0" max="198" value="20" aria-label="Articles to check">
+    <div class="presets"><button type="button" id="none">Check none</button>
+      <button id="all" type="button">Check all</button></div>
+    <label class="field">Inspect one decision
+      <input id="review_s" type="number" min="0" max="86400" step="1" required value="15">
+      <span>sec</span></label>
+    <label class="field">Change a decision
+      <input id="correction_s" type="number" min="0" max="86400" step="1" required value="30">
+      <span>sec</span></label>
+  </fieldset>
+  <fieldset><legend>Reviewer accuracy</legend>
+    <label class="field">Errors fixed
+      <input id="fix_rate" type="number" min="0" max="100" step="1" required value="80">
+      <span>%</span></label>
+    <label class="field">Correct answers spoiled
+      <input id="spoil_rate" type="number" min="0" max="100" step="1" required value="2">
+      <span>%</span></label>
+    <button type="button" id="perfect">Try error-free review</button>
+  </fieldset>
+  <fieldset><legend>Later repairs</legend>
+    <label class="field">Per remaining error
+      <input id="downstream_s" type="number" min="0" max="86400" step="1" required value="180">
+      <span>sec</span></label>
+    <label class="field">Extra per priority error
+      <input id="extra_s" type="number" min="0" max="86400" step="1" required value="0">
+      <span>sec</span></label>
+    <div class="presets"><button type="button" id="flat">Flat cost</button>
+      <button type="button" id="priority">Add 12 min</button></div>
+    <p id="priorityTotal" class="note"></p>
+    <p class="note">Priority is synthetic. A hash assigned it to 20% of the stories before scoring.</p>
+  </fieldset>
+  <fieldset><legend>Article access</legend>
+    <label class="field">Fetch one body<input id="fetch_s" type="number" required min="0" max="86400"
+      value="0" step="any"><span>sec</span></label>
+    <p class="note">This adds serial time for each body opened. It does not add human work.</p>
+  </fieldset>
+  <p id="problem" role="alert" hidden></p>
+  <a class="jump" href="#choice">Back to comparison ↑</a>
+</form>
+<section class="compare" aria-labelledby="matrixTitle">
+  <h2 id="matrixTitle">Compare all 24 combinations</h2>
+  <p>Choose a cell to change the method and queue. The dark cell is your selection. A dashed outline marks the reference.</p>
+  <label class="measure">Show <select id="measure">
+    <option value="human_s">Human minutes</option><option value="serial_s">Serial minutes</option>
+    <option value="accuracy">After-review accuracy (%)</option><option value="unrepaired">Errors left</option>
+    <option value="priority_left">Priority errors left</option>
+  </select></label>
+  <table id="matrix"><thead><tr><th scope="col">Method</th>
+    <th scope="col">Mixed</th><th scope="col">Gap</th><th scope="col">Risk</th><th scope="col">Value</th>
+  </tr></thead><tbody id="rows"></tbody></table>
+  <p class="note"><b>Mixed</b> combines close calls and spot checks. <b>Gap</b> puts the closest calls first.
+  <b>Risk</b> starts with the highest estimated chance of error. <b>Value</b> weighs expected repair work
+  using 15 minutes for a priority error and 3 for any other. Changing costs here leaves the original queues fixed.</p>
+</section>
+<section class="ledger" aria-labelledby="ledgerTitle">
+  <h2 id="ledgerTitle">Check the numbers</h2>
+  <p>Fractional counts are expectations. Accuracy estimates use the study labels after modeled review
+  and before later repairs.</p>
+  <table><thead><tr><th scope="col">Per batch</th><th scope="col" id="selected"></th>
+    <th scope="col" id="baseline"></th></tr></thead><tbody id="totals"></tbody></table>
+  <h3>Who reads the article?</h3>
+  <p>The title-only and earlier selector methods ask JEV once per story. The earlier selector reads the body
+  when the small title model scores below 0.70. The close-call method opens 20 bodies and sends their leads
+  for a second answer. Change, gain and challenge screen all 198 bodies locally and send just 20 passages
+  for second answers. The human review budget is separate.</p>
+</section>
+</div>
+<details class="about"><summary>How time and accuracy are estimated</summary>
+  <p>Each review takes inspection time. Every change takes edit time, including one that spoils a correct
+  answer. Later repairs cover errors outside the queue, uncorrected errors and new mistakes.
+  A priority error incurs both the base cost and the extra charge.</p>
+  <p>Serial completion adds human work, estimated machine time and extra retrieval time without overlap.
+  No complete workflow was timed. Machine estimates exclude fitting and calibration.
+  We assume the reviewer can use the evidence already available.</p>
+</details>
+</main>
+<footer>Wikinews contributors via MegaRhyme · CC BY 2.5 · Derived counts only</footer>
+<script type="application/json" id="evidence">{"T":{"name":"Titles only","machine_s":80.389482,"reads":0,"calls":198,"wrong":8,"queues":{"mixed":[[1,0],[0,0],[0,0],[1,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[1,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0]],"gap":[[1,0],[0,0],[0,0],[1,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[1,1],[0,0],[1,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0]],"risk":[[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[1,1],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0]],"value":[[0,1],[0,1],[0,1],[1,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[1,1],[1,0],[0,1],[0,1],[0,1],[1,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1]]}},"A":{"name":"Previous selector","machine_s":92.5122884,"reads":45,"calls":198,"wrong":8,"queues":{"mixed":[[0,0],[0,0],[1,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,1],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[1,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[1,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0]],"gap":[[0,0],[0,0],[1,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[1,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[1,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,1],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0]],"risk":[[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[1,0],[0,0],[0,0],[0,1],[0,0],[0,1],[1,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[1,1],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0]],"value":[[0,1],[1,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[1,0],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[1,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,1],[0,1],[0,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1]]}},"M":{"name":"Close calls and leads","machine_s":92.4540151,"reads":20,"calls":218,"wrong":10,"queues":{"mixed":[[0,0],[1,0],[1,0],[0,0],[0,0],[0,1],[1,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[1,1],[0,0],[0,1],[0,0],[0,1],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[1,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0]],"gap":[[0,0],[1,0],[1,0],[0,0],[0,1],[1,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[1,1],[0,0],[0,0],[0,1],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[1,1],[0,0],[1,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0]],"risk":[[1,0],[0,0],[1,0],[0,0],[1,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,1],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[1,1],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0]],"value":[[0,1],[0,1],[1,0],[0,0],[1,0],[0,0],[0,1],[1,0],[1,0],[0,1],[0,1],[1,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1],[1,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1],[1,0],[0,1],[0,1],[0,1],[0,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1]]}},"C":{"name":"Predicted change","machine_s":101.5305113,"reads":198,"calls":218,"wrong":9,"queues":{"mixed":[[0,0],[0,0],[1,0],[1,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[1,1],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[1,1],[0,0],[0,0],[1,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0]],"gap":[[0,0],[0,0],[1,0],[1,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[1,0],[0,0],[1,1],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[1,1],[0,0],[1,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0]],"risk":[[0,0],[0,0],[1,0],[0,0],[0,0],[1,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[1,0],[0,0],[0,0],[0,0],[0,1],[1,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[1,1],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0]],"value":[[0,1],[0,1],[0,1],[0,0],[0,0],[1,0],[0,0],[0,1],[0,0],[1,0],[1,0],[0,0],[0,1],[1,1],[0,0],[0,1],[0,1],[0,1],[1,1],[0,1],[0,1],[0,1],[0,0],[0,0],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,0],[0,0],[0,1],[0,1],[0,1],[1,0],[0,1],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1]]}},"G":{"name":"Predicted gain","machine_s":102.015689,"reads":198,"calls":218,"wrong":9,"queues":{"mixed":[[1,0],[1,0],[1,0],[0,0],[0,0],[0,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[1,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[1,1],[0,0],[0,0],[1,1],[0,0],[1,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0]],"gap":[[1,0],[1,0],[1,0],[0,0],[0,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[1,1],[0,0],[1,1],[0,0],[1,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0]],"risk":[[1,0],[0,0],[1,0],[0,1],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[1,1],[0,0],[1,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,1],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0]],"value":[[0,1],[0,1],[1,0],[0,0],[0,1],[1,0],[0,1],[0,1],[1,1],[1,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,1],[1,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1]]}},"D":{"name":"Strongest challenge","machine_s":100.8407421,"reads":198,"calls":218,"wrong":10,"queues":{"mixed":[[0,0],[1,0],[0,0],[1,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[1,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[1,1],[0,0],[1,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0]],"gap":[[0,0],[1,0],[0,0],[1,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[1,1],[0,0],[0,0],[1,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[1,1],[0,0],[1,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0]],"risk":[[0,0],[1,0],[0,0],[0,0],[0,0],[1,0],[1,0],[0,0],[0,0],[1,0],[0,1],[0,0],[0,0],[0,1],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[1,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[1,1],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,1],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0]],"value":[[0,1],[0,1],[0,1],[0,0],[1,0],[0,0],[0,0],[0,1],[0,0],[1,0],[1,0],[0,0],[0,0],[0,1],[1,1],[1,0],[0,1],[0,1],[0,1],[1,1],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,0],[0,1],[0,1],[0,1],[1,0],[0,0],[0,1],[0,0],[0,0],[0,1],[0,1],[0,1],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,0],[0,1],[0,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,1],[0,1],[0,1]]}}}</script>
+<script>'use strict';
+
+// Match trials.verify_work.cost. Priority errors are already included in the base repair cost.
+function estimate(row, queue, input) {
+  const flags = row.queues[queue];
+  const {reviews, fix_rate, spoil_rate} = input;
+  let caught = 0, priority_caught = 0, priority_reviews = 0, priority_wrong = 0;
+  flags.forEach(([error, priority], rank) => {
+    priority_wrong += error * priority;
+    if (rank < reviews) {
+      caught += error;
+      priority_reviews += priority;
+      priority_caught += error * priority;
+    }
+  });
+  const escaped = row.wrong - caught;
+  const fixed = caught * fix_rate;
+  const introduced = (reviews - caught) * spoil_rate;
+  const unrepaired = escaped + (caught - fixed) + introduced;
+  const priority_escaped = priority_wrong - priority_caught;
+  const priority_unrepaired = priority_escaped + priority_caught * (1 - fix_rate) +
+    (priority_reviews - priority_caught) * spoil_rate;
+  const review_s = reviews * input.review_s;
+  const correction_s = (fixed + introduced) * input.correction_s;
+  const surcharge_s = priority_unrepaired * input.extra_s;
+  const downstream_s = unrepaired * input.downstream_s + surcharge_s;
+  const human_s = review_s + correction_s + downstream_s;
+  const retrieval_s = row.reads * input.fetch_s;
+  return {reviews, caught, escaped, fixed, introduced, unrepaired, priority_unrepaired, priority_wrong,
+    priority_caught, priority_reviews, priority_escaped, review_s, correction_s, surcharge_s, downstream_s,
+    human_s, retrieval_s, serial_s:human_s + row.machine_s + retrieval_s, accuracy:100*(1-unrepaired/flags.length),
+    matches:flags.length-unrepaired, wrong:row.wrong, calls:row.calls, reads:row.reads, machine_s:row.machine_s};
+}
+
+function start() {
+  const $ = id => document.getElementById(id);
+  const methods = JSON.parse($('evidence').textContent);
+  const menus = ['choice', 'queue', 'reference', 'refQueue'].map($);
+  const queues = Array.from($('queue').options, o => o.value);
+  const pairs = document.querySelectorAll('[data-pair]');
+  const decimal = n => n > 0 && n < .05 ? '<0.1' : String(Number(n.toFixed(1)));
+  const min = s => decimal(s / 60) + ' min';
+  const pct = n => decimal(n) + '%';
+  const label = (k,q) => methods[k].name + ' · ' + q;
+  const add = (parent, tag, text = '') => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.append(el);
+    return el;
+  };
+
+  function choose(k, q, ref, rq) {
+    [k, q, ref, rq].forEach((value, i) => menus[i].value = value);
+    render();
+  }
+
+  const cells = [];
+  for (const [k, method] of Object.entries(methods)) {
+    const tr = add($('rows'), 'tr');
+    add(tr, 'th', method.name).scope = 'row';
+    for (const q of queues) {
+      const button = add(add(tr, 'td'), 'button');
+      button.type = 'button';
+      button.onclick = () => choose(k, q, $('reference').value, $('refQueue').value);
+      const number = add(button, 'span');
+      const bar = add(button, 'progress');
+      bar.setAttribute('aria-hidden', 'true');
+      cells.push({k, q, button, number, bar});
+    }
+  }
+
+  function matrix(results, k, q, ref, rq) {
+    const field = $('measure').value;
+    const unit = $('measure').selectedOptions[0].textContent;
+    const max = Math.max(...cells.map(c => results[c.k][c.q][field]), 1);
+    for (const c of cells) {
+      const value = results[c.k][c.q][field];
+      const selected = c.k === k && c.q === q;
+      const base = c.k === ref && c.q === rq;
+      c.number.textContent = decimal(field.endsWith('_s') ? value / 60 : value);
+      c.bar.value = value / max;
+      c.button.setAttribute('aria-pressed', String(selected));
+      c.button.setAttribute('data-ref', String(base));
+      c.button.setAttribute('aria-label', label(c.k, c.q) + (base ? ', reference' : '') +
+        ', ' + unit + ' ' + c.number.textContent);
+    }
+  }
+
+  function metric(id, x, y, fmt, higher = false) {
+    $(id).textContent = fmt(x);
+    const diff = $(id + 'Diff');
+    const d = x - y, tied = Math.abs(d) < 1e-9;
+    diff.className = tied ? '' : (higher ? d > 0 : d < 0) ? 'less' : 'more';
+    diff.textContent = tied ? 'Same as reference' : higher ?
+      decimal(Math.abs(d)) + (d > 0 ? ' points higher' : ' points lower') :
+      min(Math.abs(d)) + (d > 0 ? ' more' : ' less');
+  }
+
+  function ledger(a, b) {
+    $('totals').replaceChildren();
+    for (const [text, field, fmt = decimal, total] of [
+      ['Bodies opened', 'reads'], ['JEV calls', 'calls'], ['Errors before review', 'wrong'],
+      ['Errors in review', 'caught'], ['Errors outside review', 'escaped'], ['Expected fixes', 'fixed'],
+      ['New mistakes', 'introduced'], ['Errors left', 'unrepaired', decimal, true],
+      ['Priority errors left', 'priority_unrepaired'], ['Matches after review', 'matches'],
+      ['After-review accuracy', 'accuracy', pct, true],
+      ['Inspection', 'review_s', min], ['Editing', 'correction_s', min],
+      ['Later repairs', 'downstream_s', min], ['Of which priority surcharge', 'surcharge_s', min],
+      ['Human time', 'human_s', min, true], ['Machine estimate', 'machine_s', min],
+      ['Added retrieval', 'retrieval_s', min], ['Serial completion', 'serial_s', min, true],
+    ]) {
+      const tr = add($('totals'), 'tr');
+      if (total) tr.className = 'total';
+      add(tr, 'th', text).scope = 'row';
+      for (const result of [a,b]) add(tr, 'td', fmt(result[field]));
+    }
+  }
+
+  let input;
+  function render() {
+    const invalid = $('inputs').querySelector('input:invalid');
+    $('problem').hidden = !invalid;
+    if (invalid) {
+      $('problem').textContent = 'Enter ' + (invalid.step === 'any' ? 'a number' : 'a whole number') +
+        ' from ' + invalid.min + ' to ' + invalid.max + '. Showing the last valid settings.';
+      if (!input) return;
+    } else {
+      input = {};
+      for (const field of $('inputs').querySelectorAll('input[type=number]')) {
+        input[field.id] = field.valueAsNumber / (field.id.endsWith('_rate') ? 100 : 1);
+      }
+      $('budget').value = input.reviews;
+    }
+    $('priorityTotal').textContent = 'Standard repair ' + min(input.downstream_s) +
+      ' · Priority repair ' + min(input.downstream_s + input.extra_s);
+    const [k, q, ref, rq] = menus.map(menu => menu.value);
+    for (const button of pairs) {
+      button.setAttribute('aria-pressed', String(button.dataset.pair === [k,q,ref,rq].join(' ')));
+    }
+    const results = {};
+    for (const [code, method] of Object.entries(methods)) {
+      results[code] = Object.fromEntries(queues.map(key => [key, estimate(method, key, input)]));
+    }
+    const a = results[k][q], b = results[ref][rq];
+    metric('human', a.human_s, b.human_s, min);
+    metric('serial', a.serial_s, b.serial_s, min);
+    metric('accuracy', a.accuracy, b.accuracy, pct, true);
+    $('summaryNote').textContent = input.reviews + ' reviewed each · Before review ' + a.wrong + ' vs ' + b.wrong +
+      ' errors · After review ' + decimal(a.unrepaired) + ' vs ' + decimal(b.unrepaired) + ' expected errors';
+    $('accessNote').textContent = a.reads + ' vs ' + b.reads + ' bodies opened · ' +
+      a.calls + ' vs ' + b.calls + ' JEV calls';
+    $('selected').textContent = label(k,q);
+    $('baseline').textContent = label(ref,rq);
+    matrix(results, k, q, ref, rq);
+    ledger(a,b);
+  }
+
+  for (const menu of [...menus, $('measure')]) menu.onchange = render;
+  for (const button of pairs) button.onclick = () => choose(...button.dataset.pair.split(' '));
+  $('swap').onclick = () => choose($('reference').value, $('refQueue').value, $('choice').value, $('queue').value);
+  $('inputs').oninput = e => {
+    if (e.target === $('budget')) $('reviews').value = e.target.value;
+    render();
+  };
+  $('inputs').onsubmit = e => e.preventDefault();
+  $('restore').onclick = () => { $('inputs').reset(); render(); };
+  $('all').onclick = () => { $('reviews').value = $('budget').max; render(); };
+  $('none').onclick = () => { $('reviews').value = 0; render(); };
+  $('perfect').onclick = () => { $('fix_rate').value = 100; $('spoil_rate').value = 0; render(); };
+  $('flat').onclick = () => { $('extra_s').value = 0; render(); };
+  $('priority').onclick = () => { $('extra_s').value = 720; render(); };
+  render();
+  $('app').hidden = false;
+}
+
+if (typeof document !== 'undefined') start();
+</script>
+</body></html>
