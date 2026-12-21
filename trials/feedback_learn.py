@@ -38,6 +38,7 @@ class Rule(NamedTuple):
 def signals(ranking, gap, words, counts):
     """Enumerate triggers without looking ahead, including those on correct decisions."""
     source, second = ranking[:2]
+    words = tuple(dict.fromkeys(words))
     for target, n in zip(KEYS, counts, strict=True):
         if target == source:
             continue
@@ -115,6 +116,11 @@ class Learner:
         if channel == "repair" and self.policy == "limited":
             return
         previous = self.observations.get(uid)
+        if channel == "repair":
+            if story.queued != bool(previous) or not changed or label == (previous.label if previous else action.answer):
+                raise ValueError("A later repair must change a residual decision")
+        elif changed != (label != action.answer):
+            raise ValueError("Inconsistent review edit")
         if previous:
             if previous.channel != "review" or channel != "repair" or previous.action != action:
                 raise ValueError("Only a delayed repair can replace an assessment")
