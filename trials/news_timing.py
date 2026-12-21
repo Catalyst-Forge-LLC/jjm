@@ -53,22 +53,22 @@ def split(rows, size=SIZE):
             later.append(row)
         count[story] += 1
     later.sort(key=lambda r: hashlib.sha256(r[3].encode()).digest())
-    if len(later) < size or not train:
+    if (size is not None and len(later) < size) or not train:
         raise ValueError("Incomplete split")
     return train, later[:size], len(later), sum(v == 3 for v in sides.values())
 
 
-def dataset(path):
+def records(path):
     if hashlib.sha256(path.read_bytes()).hexdigest() != SOURCE:
         raise ValueError("Wrong UCI archive")
-
-    def records(stream):
-        for line in stream:
+    with ZipFile(path) as z, z.open("newsCorpora.csv") as data:
+        for line in data:
             rid, title, _, _, label, story, _, stamp = line.decode("utf8").rstrip("\r\n").split("\t")
             yield int(rid), title, LABELS[label], story, int(stamp)
 
-    with ZipFile(path) as z, z.open("newsCorpora.csv") as data:
-        return split(records(data))
+
+def dataset(path):
+    return split(records(path))
 
 
 def direct(api, body):
