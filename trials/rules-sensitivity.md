@@ -1,0 +1,5 @@
+# Exploratory approval sensitivity · December 20, 2026
+
+Keep the [original plan](rules-protocol.md) and its zero-loss screen as the primary analysis. After inspecting the small title classifier's **historical** discovery and validation counts, all eight of its proposals had at least one validation loss. Some also fixed many more cases than they spoiled. The strict comparison will therefore reveal the cost of considering and declining everything on that classifier.
+
+Before opening either set of test outcomes or JEV proposal counts, add one separately labelled **exploratory** screen for both classifiers. Still require at least two validation fixes and a strict majority of triggered stories fixed. Allow some regressions when there were at least three validation fixes per loss. This is an illustrative editorial tolerance, chosen after looking at the smaller model’s validation data. It is not a human decision or a tuned optimum. Keep conflicts, original review order, costs and discovery budget unchanged. Count all draft inspections. Do not change the primary decision rule, add more thresholds or select drafts by the test results.
