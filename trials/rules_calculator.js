@@ -120,7 +120,12 @@ function start() {
       }
       $('budget').value = input.reviews;
     }
-    const model = models[$('model').value], key = $('choice').value;
+    const model = models[$('model').value];
+    for (const option of $('choice').options) {
+      option.hidden = option.disabled = !model.paths[option.value];
+    }
+    if (!model.paths[$('choice').value]) $('choice').value = 'screen';
+    const key = $('choice').value;
     const results = project(model, input);
     const a = results[key], b = results.base;
     metric('human', time(a.human), a.human_saved_s, savings(a.human_saved_s));
@@ -129,12 +134,18 @@ function start() {
     metric('accuracy', percent(a.accuracy), diff, Math.abs(diff) < 1e-9 ? 'Same as no rules' :
       number(Math.abs(diff)) + (diff > 0 ? ' points higher' : ' points lower'));
     const batches = input.batches + (input.batches === 1 ? ' batch' : ' batches');
-    $('summaryNote').textContent = 'Compared with no rules over ' + batches + ' · ' +
+    $('summaryNote').textContent = (key === 'balance' ? 'Exploratory · ' : '') +
+      'Compared with no rules over ' + batches + ' · ' +
       input.reviews + ' checks per batch · ' + time(a.approval) + ' for draft inspection once';
     $('screenNote').textContent = model.name + ' · ' + model.screened + ' of ' + model.proposals +
-      ' drafts met the simulated screen. Times cover ' + batches + '.';
+      ' drafts met the strict screen. ' +
+      (model.paths.balance ? model.balanced + ' met the exploratory 3-to-1 screen. ' : '') +
+      'Times cover ' + batches + '.';
+    $('balanceNote').hidden = !model.paths.balance;
     for (const [code, {row, button, cells}] of Object.entries(rows)) {
       const r = results[code];
+      row.hidden = !r;
+      if (!r) continue;
       row.className = code === key ? 'total' : '';
       if (button) button.setAttribute('aria-pressed', String(code === key));
       [percent(r.raw), percent(r.accuracy), time(r.human), time(r.serial)]

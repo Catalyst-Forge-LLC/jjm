@@ -29,10 +29,15 @@ def _payload(data):
     for key in ("jev", "cpu"):
         model = models[key]
         name, proposed, screened = model["name"], model["proposals"], model["screened"]
+        has_balance = "balance" in model["paths"]
+        expected = set(PATHS) | ({"balance"} if has_balance else set())
         if (not isinstance(name, str) or not name.strip() or type(proposed) is not int
                 or type(screened) is not int or not 0 <= screened <= proposed <= 8
-                or model["paths"].keys() != PATHS.keys()):
+                or model["paths"].keys() != expected):
             raise ValueError("Missing comparison or invalid proposal counts.")
+        if (has_balance != ("balanced" in model) or
+                has_balance and (type(model["balanced"]) is not int or not screened <= model["balanced"] <= proposed)):
+            raise ValueError("The exploratory screen needs its own path and a consistent draft count.")
         paths = {}
         for code, row in model["paths"].items():
             flags = row["flags"]
@@ -44,6 +49,8 @@ def _payload(data):
             raise ValueError("Alerts can reorder reviews but cannot change the original answers.")
         public[key] = dict(name=name, proposals=proposed, screened=screened, paths=paths,
                            setup_s=seconds(model["setup_s"]), history_s=seconds(model["history_s"]))
+        if has_balance:
+            public[key]["balanced"] = model["balanced"]
     return json.dumps(public, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
 
 
@@ -57,6 +64,8 @@ def write_calculator(path: Path, data: dict) -> Path:
     script = (HERE / "rules_calculator.js").read_text(encoding="utf8")
     models = "".join(f'<option value="{k}">{escape(data["models"][k]["name"])}</option>' for k in ("jev", "cpu"))
     options = "".join(f'<option value="{k}">{label}</option>' for k, label in PATHS.items() if k != "base")
+    if any("balance" in model["paths"] for model in data["models"].values()):
+        options += '<option value="balance">3-to-1 drafts</option>'
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -118,8 +127,11 @@ Human work and repeat batches are estimates.</p>
   <a class="jump" href="#model">Back to comparison ↑</a>
 </form>
 <section class="compare" aria-labelledby="compareTitle">
-  <h2 id="compareTitle">Four ways to handle a draft</h2>
+  <h2 id="compareTitle">Compare draft policies</h2>
   <p id="screenNote"></p>
+  <p id="balanceNote" class="note" hidden><b>Exploratory 3-to-1 drafts</b> require at least two fixes,
+  a majority of triggers fixed and at least three fixes per loss in historical validation.
+  Zero losses also qualify when the first two conditions hold.</p>
   <table id="matrix"><thead><tr><th scope="col">Scenario</th><th scope="col">Raw match</th>
     <th scope="col">After review</th><th scope="col">Human time</th><th scope="col">Serial time</th></tr></thead>
     <tbody id="rows"></tbody></table>
@@ -140,7 +152,7 @@ Human work and repeat batches are estimates.</p>
 </section>
 </div>
 <details class="about"><summary>How the simulation works</summary>
-  <p>The historical screen requires at least two fixes, no lost matches and a majority of triggers fixed
+  <p>The default strict screen requires at least two fixes, no lost matches and a majority of triggers fixed
   in validation. Every draft costs inspection time, including those the screen rejects.</p>
   <p>Each change costs editing time, even when it spoils a correct answer. Later repairs cover unreviewed
   errors, failed corrections and new mistakes. Serial completion adds machine and human time without overlap.

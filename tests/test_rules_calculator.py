@@ -23,7 +23,10 @@ def sample():
         return dict(name=name, proposals=proposals, screened=1, setup_s=20, history_s=55,
                     paths=dict(base=row(0, 4, 7), all=row(4, 5, 7, 8),
                                screen=row(0, 4), alert=row(0, 1, 4)))
-    return dict(n=10, budget=2, models=dict(jev=model("AutoTrust JEV", 30, 4), cpu=model("Small", .25, 6)))
+    jev = model("AutoTrust JEV", 30, 4)
+    jev["balanced"] = 2
+    jev["paths"]["balance"] = dict(machine_s=31.2, flags=[1] + [0]*9)
+    return dict(n=10, budget=2, models=dict(jev=jev, cpu=model("Small", .25, 6)))
 
 
 def test_public_numbers_only_offline_and_exclusive(tmp_path, sample):
@@ -35,12 +38,29 @@ def test_public_numbers_only_offline_and_exclusive(tmp_path, sample):
     assert "</script><b>" not in html and "private content" not in html
     assert "default-src 'none'" in html and 'src="' not in html and "innerHTML" not in html
     assert "cannot approve or apply" in html
+    assert '<option value="balance">3-to-1 drafts</option>' in html
+    assert "Exploratory 3-to-1 drafts" in html
     for tag in ("style", "script"):
         content = html.split(f"<{tag}>")[1].split(f"</{tag}>")[0]
         digest = base64.b64encode(hashlib.sha256(content.encode()).digest()).decode()
         assert f"{tag}-src 'sha256-{digest}'" in html
     with pytest.raises(FileExistsError):
         calculator.write_calculator(path, sample)
+
+
+def test_optional_alternative_needs_a_matching_count_and_path(tmp_path, sample):
+    path = tmp_path / "calc.html"
+    model = sample["models"]["jev"]
+    for count in [True, 0, 5, 1.5]:
+        model["balanced"] = count
+        with pytest.raises(ValueError):
+            calculator.write_calculator(path, sample)
+    del model["balanced"]
+    with pytest.raises(ValueError):
+        calculator.write_calculator(path, sample)
+    del model["paths"]["balance"]
+    html = calculator.write_calculator(path, sample).read_text(encoding="utf8")
+    assert '<option value="balance">' not in html
 
 
 @pytest.mark.parametrize("problem", ["time", "number", "screen", "path", "length", "flag", "alert", "budget"])
@@ -140,7 +160,16 @@ SCRIPT
 const state=()=>[ui.model.value,ui.choice.value,ui.batches.value,ui.serial.textContent,ui.accuracy.textContent];
 const result=[state()];
 ui.existing.checked=true; ui.inputs.oninput({target:ui.existing}); result.push(state());
+const assert = require('node:assert/strict');
+assert.equal(ui.choice.value,'screen');
+ui.choice.value='balance'; ui.choice.onchange();
+assert.match(ui.summaryNote.textContent,/Exploratory/);
+assert.match(ui.screenNote.textContent,/2 met the exploratory/);
+assert.equal(ui.balanceNote.hidden,false);
+assert.equal(ui.selected.textContent,'3-to-1 drafts');
 ui.model.value='cpu'; ui.model.onchange(); result.push(state());
+assert.equal(ui.choice.value,'screen');
+assert(ui.choice.options[3].disabled && ui.balanceNote.hidden && ui.rows.children[4].hidden);
 ui.ten.onclick(); ui.rows.children[3].children[0].children[0].onclick(); result.push(state());
 ui.budget.value=0; ui.inputs.oninput({target:ui.budget}); result.push(state());
 ui.restore.onclick(); result.push(state());
