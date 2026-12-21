@@ -72,7 +72,7 @@ def story_groups(candidates):
     return list(groups.values())
 
 
-def partition(rows):
+def eligible_groups(rows):
     counts, candidates, seen = Counter(), [], set()
     for i, record in enumerate(rows, 1):
         labels = SECTIONS.keys() & set(record["categories"])
@@ -91,8 +91,13 @@ def partition(rows):
         seen.add(key)
         candidates.append((i, day, title, SECTIONS[labels.pop()]))
 
+    return story_groups(candidates), counts
+
+
+def partition(rows):
+    groups, counts = eligible_groups(rows)
     train, later = [], []
-    for group in story_groups(candidates):
+    for group in groups:
         if all(d.isoformat() < PLAN["train_before"] for _, d, _, _ in group):
             target = train
         elif all(d.isoformat() >= PLAN["test_from"] for _, d, _, _ in group):
