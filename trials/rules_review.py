@@ -69,6 +69,15 @@ def _example(example):
 <div class="labels">{info}</div></li>"""
 
 
+def _summary(rule, key):
+    if "evidence_note" in rule:
+        return f'<p>{_text(rule["evidence_note"])}</p>'
+    return f"""<table><caption>Evidence for {key}</caption>
+<thead><tr><th scope="col">Period</th><th scope="col">Cases</th><th scope="col">Fixes</th>
+<th scope="col">Losses</th><th scope="col">Net</th></tr></thead>
+<tbody>{_evidence("Discovery", rule["discovery"])}{_evidence("Validation", rule["validation"])}</tbody></table>"""
+
+
 def _proposal(rule, number):
     key = _text(rule["id"])
     examples = "".join(_example(e) for e in rule["examples"])
@@ -80,10 +89,7 @@ def _proposal(rule, number):
     )
     return f"""<article id="proposal-{number}" aria-labelledby="heading-{number}" tabindex="-1">
 <h2 id="heading-{number}"><span class="code">{key}</span>{_text(rule["proposal"])}</h2>
-<table><caption>Evidence for {key}</caption>
-<thead><tr><th scope="col">Period</th><th scope="col">Cases</th><th scope="col">Fixes</th>
-<th scope="col">Losses</th><th scope="col">Net</th></tr></thead>
-<tbody>{_evidence("Discovery", rule["discovery"])}{_evidence("Validation", rule["validation"])}</tbody></table>
+{_summary(rule, key)}
 <h3>Examples</h3>{examples}
 <fieldset disabled>
 <legend>Your decision for {key}</legend>
@@ -110,6 +116,9 @@ def write_review(path: Path, packet: dict) -> Path:
         cards = '<article><h2>No proposals in this packet</h2><p>You can download an empty decision list.</p></article>'
     css = Path(__file__).with_suffix(".css").read_text(encoding="utf8")
     script = Path(__file__).with_suffix(".js").read_text(encoding="utf8")
+    guide = _text(packet.get("guide", "Cases count stories that met the rule. "
+                  "A fix turns a miss into an archive tag match. A loss does the reverse. Net is fixes minus losses. "
+                  "Check the original matches for counterexamples. A miss alone does not mean the rule would help."))
     page = f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -136,9 +145,7 @@ Download before leaving or reloading. Changes stay in this tab until you downloa
 </aside>
 <div>
 {model}
-<p class="guide">Cases count stories that met the rule.
-A fix turns a miss into an archive tag match. A loss does the reverse. Net is fixes minus losses.
-Check the original matches for counterexamples. A miss alone does not mean the rule would help.</p>
+<p class="guide">{guide}</p>
 {_vocabulary(packet.get("vocabulary"))}
 <form id="proposals" autocomplete="off" aria-label="Proposed rules">{cards}</form>
 </div></div>
