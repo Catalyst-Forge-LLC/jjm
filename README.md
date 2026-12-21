@@ -19,6 +19,8 @@ The [verification study](docs/VERIFY.md) tested 198 more stories. The change pre
 
 In the [rule approval study](docs/RULES.md), JJM proposed eight exceptions per classifier. Four exploratory rules raised the small classifier from 301 to 328 matches on 391 stories. The stronger model’s own eight proposals would have cost it eleven matches. [Compare first-batch and reuse costs](site/static/rules-costs.html). No rules are active.
 
+In [1,143 other UCI stories](docs/FEEDBACK.md), the router reached 90.93% after simulated checks. Reusing corrections with safeguards gave 90.88% and added 22 minutes. The same method helped JEV on its own. [Explore the six strategies over time](site/static/feedback-costs.html).
+
 On [253 public service updates](docs/PUBLIC-INCIDENTS.md), JJM matched the larger model’s 244 correct answers in total with **77% fewer calls**. The two methods made different mistakes.
 
 **Alpha · Apache 2.0.** [Project guide, studies and roadmap](docs/README.md) · [Routing guide](docs/ROUTING.md) · [Review queue](docs/REPLAY.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)

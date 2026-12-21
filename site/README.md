@@ -12,6 +12,8 @@ The [verification study](../docs/VERIFY.md) adds [review priorities](static/veri
 
 The [rule approval study](../docs/RULES.md) adds an [approval and reuse calculator](static/rules-costs.html) and [decision export](static/benchmarks/rules-decisions.csv). Rebuild with `uv run python -m trials.rules_scores --calculator rules.html --csv rules.csv`. Keep all three article review sheets and any human decision files local.
 
+The [correction study](../docs/FEEDBACK.md) adds an [interactive timeline](static/feedback-costs.html) and [414 block means](static/benchmarks/feedback-blocks.csv). Rebuild with `uv run python -m trials.feedback_scores --viewer costs.html --csv blocks.csv`. The separate `--cases` output includes source headlines and belongs under the ignored `runs/` directory.
+
 The expandable service comparison covers two samples and four policies. Only the 0.90 result is simulated. Check all eight against [the public study](../docs/PUBLIC-INCIDENTS.md) when updating the numbers. The [walkthrough](pages/routing.md) uses the same offline demo as the [CLI and Python guide](../docs/ROUTING.md).
 
 ```bash

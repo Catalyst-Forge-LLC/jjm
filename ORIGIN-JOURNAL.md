@@ -103,3 +103,9 @@ In [198 new stories](docs/VERIFY.md), we could find every story where the answer
 The first promising rule sounded simple. If JEV filed a headline under politics and the lead mentioned prison, file it under crime. In discovery it would have fixed three stories and spoiled one. On the next period it would have spoiled all three stories it touched. A prison raid in a conflict gave us a reason to ask which event the story was about.
 
 The [rule study](docs/RULES.md) found the politics and crime ambiguity again and again. A sentence asking the model to choose by the main event gained one match on 391 stories. Four different rules helped the smaller classifier much more, yet it remained behind JEV. Before we build a system for approving exceptions, would two editors agree on the event that matters?
+
+## December 20, 2026 · Two votes for “cars” and two for “record”
+
+In one simulated history, two corrections said that a business headline mentioning cars belonged in science and technology. Two others said the same about an entertainment headline mentioning a record. One rule fixed two later answers. The other made two new mistakes before the first correction came back.
+
+In the [chronological test](docs/FEEDBACK.md), about half of the router’s proposals never changed a later answer. We paid to consider them all. What if we saved the correction and waited until a new case gave an editor a concrete reason to decide whether it applied again?

@@ -116,6 +116,27 @@ The first batch pays for computing historical decisions and checking every propo
 
 The calculator covers the mined rules and review alerts for both models. The separate editorial instruction was a follow-up. Derived from [English Wikinews contributors via MegaRhyme](https://www.megarhyme.com/blog/wikinews-dataset/) under [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/).
 
+## Does learning from corrections save time?
+
+**The original router finished fastest.** We saved 1,143 other UCI stories for a chronological test. We let JJM see simulated edits after each block and return corrected labels two full blocks later for remaining errors. The learner could propose one rule at a time. Each needed corrections from different blocks and had to cover at least half of all earlier matches, with at least three fixes per known loss. In the guarded version, one observed return to the original answer withdrew the rule.
+
+| Title strategy | Before checks | After checks | Human minutes | Total minutes |
+| --- | ---: | ---: | ---: | ---: |
+| Small model | 83.29% | 86.89% | 499.71 | 499.79 |
+| Small model with guarded rules | 83.33% | 86.83% | 522.05 | 522.14 |
+| AutoTrust JEV | 84.51% | 88.21% | 455.16 | 462.67 |
+| JEV with guarded rules | 85.90% | 89.21% | 441.93 | 449.44 |
+| JJM routing | 87.31% | 90.93% | 361.48 | 364.36 |
+| JJM routing with guarded rules | 87.43% | 90.88% | 383.57 | 386.46 |
+
+Half of the router’s proposed rules never changed a later decision. Outside review, the rules corrected about five mistakes and introduced nearly six. Paying for proposals and withdrawals added another 21 minutes. On JEV alone the same approach prevented enough repairs to save 13 minutes. When we withheld the later corrections and only fed back immediate reviews, JEV lost that saving.
+
+These are averages across 200 simulations of the same stories. Each run checks 114 headlines at 15 seconds each, allows 30 seconds per edit and charges three minutes for each error still present after review. We assume a reviewer fixes 80% of checked errors, spoils 2% of correct answers, accepts every proposed rule at one minute each and reviews withdrawals at 30 seconds each. Serial totals add measured warm processing to modeled labor. Routing reuses timed predictions from each model. No rule is active.
+
+[Compare all six strategies over time](/feedback-costs.html) · [Download results by block](/benchmarks/feedback-blocks.csv)
+
+Derived from Fabio Gasparetti’s [News Aggregator](https://doi.org/10.24432/C5F61C) in the UCI Machine Learning Repository under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original 240 UCI stories below were excluded.
+
 ## Which answers changed on UCI?
 
 Compared with asking the larger model every time, JJM fixed **13 mistakes** and introduced **3**. All 13 gains came from headlines the small model handled alone. Two new errors came from that same group. The third came from a headline that went to the larger model with JJM’s standard input heading.

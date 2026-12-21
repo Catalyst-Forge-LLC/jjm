@@ -80,6 +80,10 @@ A [test on 163 different stories](EVIDENCE.md) reversed the benefit of automatic
 
 The [rule study](RULES.md) found 30 discovery disagreements between politics and crime on JEV, then 28 in validation. Some individual words associated with mistakes in the first period reversed direction in the second. Count what a proposed rule would undo on correct cases. Evaluate a change to the question against an unchanged reread, since the same model can vary between calls.
 
+### Count how often a correction will be useful again
+
+In the [chronological replay](FEEDBACK.md), two routed rules had the same early support. One fixed two more stories. The other spoiled two before a late repair withdrew it. Half the proposals never changed another answer. Count avoided repairs outside the regular review queue separately. A correction inside that queue may save an edit while a new error outside costs a full repair.
+
 ## How we worked
 
 1. **Frame one decision.** State the input, what the application can know before inference, allowed outcomes, observable label and the failure that most concerns the user. Compare against the alternative they actually use.
