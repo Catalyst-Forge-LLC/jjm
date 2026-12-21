@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none';
+ script-src 'sha256-oqJ9XKK+N+Pyikfua5fMr3TfLc7Us6i+YN2R9ZHe2dg='; style-src 'sha256-iifLFIbMN92HrHCe3zGhfGZKfyAT3UmHvX/htfyvR8A='">
+<title>When to request approval · JJM</title><style>* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root {
+  color-scheme:light; --ink:#142e32; --muted:#515f60; --paper:#fbfaf4; --rule:#d5dbd2;
+  --accent:#99502c; --review:#426689; --change:#d0972e; --later:#146c60;
+  --tint:#e3f1eb; --space:clamp(18px,2.4vw,30px);
+}
+body {
+  color:var(--ink); background:var(--paper); margin:auto; max-width:78rem;
+  padding:clamp(12px,3vw,36px); font:1rem/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere
+}
+header,.heading,.presets,.scale,.legend,.pairs { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+header { border-block:4px solid var(--ink); border-bottom:1px solid var(--ink); padding:12px 0 }
+header strong { font:bold 2rem/1 Georgia,serif; letter-spacing:-.06em }
+header span { font-weight:700; padding-left:12px; border-left:1px solid var(--rule) }
+header small { margin-left:auto; color:var(--muted) }
+header small::before { content:""; display:inline-block; width:.5rem; height:.5rem; margin-right:.45rem;
+  border-radius:50%; background:var(--later) }
+h1,h2 { font:700 clamp(2.1rem,4.25vw,3.5rem)/1.08 Georgia,serif; letter-spacing:-.035em; text-wrap:balance }
+h1 { margin:clamp(24px,3vw,44px) 0 12px }
+h2 { font-size:clamp(1.5rem,2.3vw,1.95rem); margin:0 }
+h3 { margin:1.75rem 0 .5rem; font-size:1rem }
+p { margin:.55rem 0 1rem; color:var(--muted) }
+p:last-child { margin-bottom:0 }
+.intro { max-width:80ch; margin-bottom:1.6rem; font-size:1.07rem }
+.layout { display:grid; grid-template-columns:minmax(18.5rem,28%) minmax(0,1fr);
+  grid-template-areas:"form result" "form chart" "form ledger"; gap:1.25rem; align-items:start }
+form,section { background:white; border:1px solid var(--rule); padding:var(--space); border-radius:12px }
+button,select,input { font:inherit; color:inherit; accent-color:var(--later); min-width:0 }
+button,select,summary,input[type=range],.check,input[type=checkbox] { cursor:pointer; touch-action:manipulation }
+button,select,input[type=number] { border:1px solid #a1aea8; background:white; border-radius:6px; padding:.5rem }
+button { font-weight:600; font-size:.86rem; min-height:38px }
+button:hover { border-color:var(--later); background:#f3f8f4 }
+:focus-visible { outline:3px solid #0c719b; outline-offset:3px }
+.summary { grid-area:result; color:white; background:var(--ink); border:none }
+.pick { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px;
+  align-items:end; color:#e0ece7; font-size:.88rem }
+.pick select { display:block; width:100%; color:var(--ink); margin-top:5px; padding:.65rem .4rem;
+  font-weight:650; min-height:44px }
+.summary :focus-visible { outline-color:#73d7d3 }
+.summary button { color:white; border-color:#78908d; background:transparent; padding:.4rem .65rem }
+#swap { min-height:44px }
+.pairs { gap:.5rem; margin-top:.85rem }
+.pairs button { font-size:.8rem; font-weight:550 }
+.summary button:hover { background:#2e5155 }
+.pairs button[aria-pressed=true] { background:var(--tint); color:var(--ink); border-color:var(--tint) }
+.metrics { display:grid; grid-template-columns:repeat(3,1fr); margin-top:1.3rem; gap:1rem }
+.metrics div { color:#d0e3e0; font-size:.9rem }
+.metrics strong { display:block; color:white; font:500 clamp(1.65rem,2.9vw,2.35rem)/1.2 Georgia,serif;
+  letter-spacing:-.02em; margin:.25rem 0; font-variant-numeric:lining-nums }
+.metrics span { display:block; font-weight:650 }
+.less { color:#92ead0 }
+.more { color:#ffbe95 }
+#summaryNote { font-size:.86rem; padding-top:14px; margin-top:1.1rem; color:#d0e3e0; border-top:1px solid #446062 }
+form { grid-area:form; padding:clamp(16px,1.65vw,23px) }
+.heading,.scale { justify-content:space-between }
+.heading h2 { font-size:1.45rem }
+#restore { border:none; text-decoration:underline; text-underline-offset:.25rem; color:var(--accent) }
+fieldset { border:none; padding:0; margin:1.3rem 0 0; min-width:0 }
+legend,.headers h3 { padding:0; font:700 .77rem/1.35 system-ui,sans-serif; letter-spacing:.085em; text-transform:uppercase;
+  color:var(--muted); margin:0 0 .5rem }
+.field { display:grid; grid-template-columns:1fr 4.85rem 2.55rem; align-items:center; column-gap:.4rem;
+  margin:.4rem 0; font-size:.91rem; font-weight:500 }
+.field span,.scale { font-size:.78rem; color:var(--muted) }
+input[type=number] { text-align:right; font-size:1rem; padding:.4rem .25rem }
+input[type=number]:invalid { background:#fff1ed; border-color:#ba360b }
+input[type=range] { width:100%; margin:0; height:28px; display:block }
+.presets { gap:.5rem; margin-top:.4rem }
+.presets button { flex:1 }
+#perfect { width:100%; margin:.3rem 0 }
+.check { display:flex; align-items:flex-start; gap:10px; border-top:1px solid var(--rule); margin-top:1rem;
+  padding-top:1rem; font-size:.9rem }
+.check input { width:1.1rem; height:1.1rem; margin:.15rem 0; flex:none }
+#problem { color:#9a2806; font-size:.9rem }
+.compare { grid-area:chart }
+.legend { font-size:.84rem; color:var(--muted); gap:.4rem 1.25rem }
+.legend span::before { content:""; display:inline-block; width:.85rem; height:.7rem; margin-right:.4rem;
+  border-radius:2px; background:var(--review) }
+.legend span:nth-child(2)::before { background:var(--change) }
+.legend span:nth-child(3)::before { background:var(--later) }
+.columns { width:100%; display:grid; grid-template-columns:1.3fr 1fr 1fr .72fr .7fr; gap:.35rem;
+  align-items:center; text-align:right; padding:.78rem; font-size:.9rem }
+.headers { color:var(--muted); font-size:.78rem; margin-top:1rem; border-bottom:1px solid var(--rule) }
+.headers h3 { margin:0; text-align:left; color:var(--ink) }
+.method { border:1px solid transparent; border-bottom-color:var(--rule); border-radius:0;
+  font-weight:500; background:transparent }
+.method .name { text-align:left; font-weight:650 }
+.method small { display:block; color:var(--muted); font-weight:500; font-size:.76rem }
+button.method .name { text-decoration:underline; text-decoration-color:#9baea7; text-underline-offset:.24rem }
+.method:disabled { cursor:default; color:var(--ink); background:#f3f4f0; opacity:1; border-color:transparent }
+.method:disabled .name { text-decoration:none }
+.method[aria-pressed=true] { background:var(--tint); border-color:var(--later); border-radius:7px }
+.method[aria-pressed=true] .name { text-decoration:none }
+.method[aria-pressed=true] .name::before { content:"✓ "; color:var(--later) }
+.method svg { height:.55rem; width:100%; grid-column:1/-1; border-radius:2px; background:#e4e9e6 }
+.method rect { fill:var(--review) }
+.method rect:nth-child(2) { fill:var(--change) }
+.method rect:nth-child(3) { fill:var(--later) }
+.value b { font-weight:550 }
+.mobile,.jump { display:none }
+.note { margin-top:1.2rem; font-size:.875rem }
+.ledger { grid-area:ledger }
+table { width:100%; border-collapse:collapse; font-size:.93rem; text-align:right; table-layout:fixed }
+th,td { padding:.5rem .35rem; border-bottom:1px solid var(--rule) }
+th:first-child { text-align:left; width:39% }
+thead th { vertical-align:bottom; white-space:pre-line; line-height:1.35; font-size:.86rem }
+tbody th { font-weight:450 }
+.total { background:#f1f4ef }
+.total th,.total td { font-weight:700 }
+.about,footer { border-top:1px solid var(--rule); margin-top:1.5rem; padding:1rem 0 }
+.about p { max-width:84ch }
+summary { font-weight:650 }
+footer { font-size:.85rem; color:var(--muted); margin-top:0 }
+@media(max-width:61rem) {
+  .layout { grid-template-columns:100%; grid-template-areas:"result" "form" "chart" "ledger" }
+  form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:1rem }
+  .heading,.check,#problem { grid-column:1/-1 }
+  .field { grid-template-columns:1fr 4rem 2.4rem }
+}
+@media(max-width:47rem) {
+  form { display:block }
+  .jump { display:inline-block; color:var(--later); padding:.75rem 0 .25rem; font-weight:600; text-underline-offset:.25rem }
+  .field { grid-template-columns:1fr 5.1rem 2.75rem }
+  .layout { gap:.9rem }
+  .headers span { display:none }
+  .headers { display:block }
+  .method { grid-template-columns:repeat(4,minmax(0,1fr)); padding:.8rem .45rem; font-size:.88rem }
+  .name { grid-column:1/-1 }
+  .name small { display:inline-block; margin-left:.6rem }
+  .value { text-align:left }
+  .mobile { display:block; color:var(--muted); font-size:.74rem; font-weight:450 }
+  table { font-size:.85rem }
+}
+@media(max-width:39rem) {
+  .pick { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.6rem }
+  .pick label { grid-column:1 }
+  #swap { grid-area:1/2/3/3 }
+  .pairs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:34rem) {
+  .metrics { grid-template-columns:1fr; gap:.7rem }
+  .metrics div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center }
+  .metrics strong { font-size:1.45rem; margin:0 }
+  .metrics span { grid-column:1/-1; font-size:.83rem }
+  .pick { grid-template-columns:minmax(0,1fr) }
+  #swap { grid-area:3/1; min-height:36px }
+  .pairs button { height:100% }
+  .method { grid-template-columns:1fr 1fr; gap:.6rem }
+  .method .value { display:flex; justify-content:space-between; align-items:baseline; gap:.3rem; flex-wrap:wrap }
+  .value b { font-size:.82rem }
+  .mobile { font-size:.75rem }
+  .headers { margin-top:.6rem }
+  header { gap:9px }
+  header small { font-size:.75rem }
+  .legend { font-size:.78rem; column-gap:.7rem }
+  th,td { padding:.45rem .2rem }
+  thead th { font-size:.78rem }
+}
+@media print {
+  body { padding:0; max-width:none; print-color-adjust:exact }
+  .layout { display:block }
+  form,section { margin-bottom:1rem; break-inside:avoid }
+  form { display:none }
+  .summary { color:black; background:white; border:1px solid }
+  .summary * { color:black !important }
+}
+
+.controls {grid-area:form}
+.layout > * {min-width:0}
+.pick {grid-template-columns:repeat(3,minmax(0,1fr))}
+#period {display:block;font-weight:600;margin-top:1.2rem}
+.timeline {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;margin-top:.45rem}
+.timeline button {min-width:42px;font-size:1.25rem;line-height:1}
+.timeline button:disabled {opacity:.55;cursor:default}
+.timeline input {accent-color:#9bdfc6}
+.metrics {grid-template-columns:repeat(4,minmax(0,1fr));margin-top:1rem}
+.metrics strong {font-size:clamp(1.35rem,2.25vw,1.9rem)}
+.field {margin:.8rem 0}
+form .note {margin-top:1rem}
+.compare label,.compare p,details {font-size:.9rem}
+.compare label {display:flex;align-items:center;gap:.5rem}
+.plot {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35rem .65rem;margin:1.3rem 0 .65rem}
+.axis,.plot .scale {color:var(--muted);font-size:.8rem}
+.axis {display:flex;flex-direction:column;justify-content:space-between;align-items:end;margin-block:-.58rem}
+.plot .scale {grid-column:2}
+#trend {width:100%;height:10rem;border-block:1px solid var(--rule);overflow:visible}
+.marker {fill:#e7e0c8}
+.zero {fill:#728784}
+rect.less {fill:#096957}
+rect.more {fill:#a24c24}
+#point {font-weight:650;color:var(--ink)}
+.compare table th:first-child {width:14%}
+.compare table {table-layout:auto}
+.scroll,.compare details {overflow-x:auto}
+#costs {min-width:32rem}
+#costs th:first-child {width:30%}
+.picked {background:var(--tint)}
+.picked th,.picked td {font-weight:700}
+.ledger details,.compare details {padding-top:.85rem;border-top:1px solid var(--rule)}
+details table {margin-top:.75rem}
+.about {grid-area:about;margin-top:1.1rem;padding-inline:.3rem}
+dl {margin:1rem 0 0}
+dt {font-weight:650;margin-top:.65rem}
+dd {margin:0;color:var(--muted)}
+@media(max-width:61rem) {
+  .controls {display:contents}
+  .layout {grid-template-areas:"result" "chart" "form" "ledger" "about"}
+  form {display:block}
+  fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
+  .field {margin:.35rem 0}
+}
+@media(max-width:44rem) {
+  .pick {grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+  .pick label:first-child {grid-column:1/-1}
+  .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics div {display:block}
+  .metrics strong {margin:.15rem 0}
+  fieldset {display:block}
+}
+@media(max-width:39rem) {
+  .pick label {grid-column:auto}
+}
+@media(max-width:25rem) {
+  .pick {grid-template-columns:1fr}
+  .metrics strong {font-size:1.22rem}
+}
+
+.pick {grid-template-columns:1.25fr 1fr 1fr}
+#costs {min-width:36rem}
+#costs th:first-child {width:27%}
+#delay {border-top:1px solid var(--rule);padding-top:.65rem}
+#delay .note {margin-top:.35rem}
+#delay button[aria-pressed=true] {background:var(--tint);border-color:var(--later)}
+@media(max-width:44rem){.pick {grid-template-columns:1fr 1fr}}
+@media(max-width:30rem){.pick {grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body>
+<header><strong>JJM</strong><span>When to request approval</span><small>Offline simulation</small></header>
+<main>
+<h1>Should a draft wait for another match?</h1>
+<p class="intro">Compare asking immediately with waiting until a similar headline arrives.
+Each period averages 200 histories on its own set of headlines.
+<b>All human actions are simulated.</b> No rules were deployed.</p>
+<noscript>Enable JavaScript to compare the saved results offline.</noscript>
+<div id="app" class="layout" hidden>
+<section class="summary" aria-label="Cumulative comparison">
+  <div class="pick">
+    <label>Headline stream<select id="model"><option value="june" selected>June · retrospective test</option><option value="repeat">July–August · previous stream</option></select></label>
+    <label>Selected strategy<select id="choice"><option value="base">Normal review</option><option value="immediate">Approve at draft</option><option value="wait" selected>Approve on first match</option><option value="case">Check this case only</option><option value="random">Extra random checks</option><option value="gap">Extra close calls</option><option value="selective">Reassess on first match</option></select></label>
+    <label>Reference strategy<select id="reference"><option value="base">Normal review</option><option value="immediate" selected>Approve at draft</option><option value="wait">Approve on first match</option><option value="case">Check this case only</option><option value="random">Extra random checks</option><option value="gap">Extra close calls</option><option value="selective">Reassess on first match</option></select></label>
+  </div>
+  <div class="pairs" role="group" aria-label="Suggested comparisons">
+    <button type="button" data-pair="wait immediate">Wait vs immediate</button>
+    <button type="button" data-pair="selective wait">Selective vs wait</button>
+    <button type="button" data-pair="case random">Case vs random</button>
+    <button type="button" data-pair="case gap">Case vs closest</button>
+    <button type="button" data-pair="wait base">Wait vs baseline</button>
+  </div>
+  <label for="block" id="period"></label>
+  <div class="timeline">
+    <button id="prev" type="button" aria-label="Previous block">−</button>
+    <input type="range" id="block" min="1" max="23" value="23" step="1">
+    <button id="next" type="button" aria-label="Next block">+</button>
+  </div>
+  <div class="metrics" id="metrics" role="status" aria-atomic="true">
+    <div>Raw accuracy<strong id="raw"></strong><span id="rawDiff"></span></div>
+    <div>After checks<strong id="post"></strong><span id="postDiff"></span></div>
+    <div>Human time<strong id="human"></strong><span id="humanDiff"></span></div>
+    <div>Serial total<strong id="serial"></strong><span id="serialDiff"></span></div>
+  </div>
+  <p id="summaryNote"></p>
+</section>
+<aside class="controls" aria-label="Assumptions and strategies">
+  <form id="inputs" aria-label="Time assumptions">
+    <div class="heading"><h2>Time assumptions</h2><button id="restore" type="button">Reset</button></div>
+    <fieldset><legend>Human time per action</legend><label class="field">Check a headline
+      <input id="reviews" type="number" min="0" max="86400" step="1" required value="15">
+      <span>sec</span></label><label class="field">Change an answer
+      <input id="edits" type="number" min="0" max="86400" step="1" required value="30">
+      <span>sec</span></label><label class="field">Repair a later error
+      <input id="residual" type="number" min="0" max="86400" step="1" required value="180">
+      <span>sec</span></label><label class="field">Inspect a proposal
+      <input id="proposals" type="number" min="0" max="86400" step="1" required value="60">
+      <span>sec</span></label><label class="field">Inspect a retirement
+      <input id="retired" type="number" min="0" max="86400" step="1" required value="30">
+      <span>sec</span></label>
+      <label class="field">Read a past example
+      <input id="reading" type="number" min="0" max="86400" step="1" required value="0">
+      <span>sec</span></label>
+    </fieldset>
+    <p class="note">The case strategy adds active reading time whenever an example appears, even in the
+    usual queue. Each check is charged once. Random and close-call checks skip the reading step.</p>
+    <div id="delay">
+      <label class="field">Delay per mid-block request
+      <input id="asks" type="number" min="0" max="86400" step="1" required value="0">
+      <span>sec</span></label>
+      <div class="presets" role="group" aria-label="Delay per mid-block request">
+        <button type="button" data-delay="0">0 sec</button>
+        <button type="button" data-delay="30">30 sec</button>
+        <button type="button" data-delay="120">120 sec</button>
+      </div>
+      <p class="note">Extra waiting adds to serial time only. The reviewer’s inspection is already charged.</p>
+    </div>
+    <p id="problem" role="alert" hidden>Enter whole seconds from 0 to 86,400 to restore the comparison.</p>
+    <p class="note">Changing times keeps all reviews, decisions and proposals fixed.</p>
+    <a class="jump" href="#model">Back to comparison ↑</a>
+  </form>
+  <details class="about" open>
+    <summary>How the strategies work</summary>
+    <p id="streamInfo"></p>
+    <p>JJM routes to JEV below 0.70. A match requires the original section and the draft’s exact condition.
+    Permission to use a rule reveals no new label. Corrections enter memory only after a block ends.</p>
+    <dl id="strategies"></dl>
+    <p>The two comparison queues match the number of extra case checks in each block before feedback arrives.</p>
+  </details>
+</aside>
+<section class="compare" id="compare" aria-labelledby="trendTitle">
+  <div class="heading">
+    <h2 id="trendTitle">Cumulative difference</h2>
+    <label>Measure <select id="measure">
+      <option value="human">Human minutes</option><option value="serial">Serial minutes</option>
+      <option value="raw">Raw accuracy (points)</option><option value="post">After checks (points)</option>
+    </select></label>
+  </div>
+  <p id="guide"></p>
+  <div class="plot" aria-hidden="true">
+    <div class="axis"><span id="upper"></span><span>0</span><span id="lower"></span></div>
+    <svg id="trend" viewBox="0 0 600 160" preserveAspectRatio="none"></svg>
+    <div class="scale"><span>Block 1</span><span id="last">Block 23</span></div>
+  </div>
+  <p id="point" role="status"></p>
+  <details><summary>Values at each block</summary>
+    <table><thead><tr><th scope="col">Block</th><th scope="col">Headlines</th>
+      <th scope="col" id="lineA"></th><th scope="col" id="lineB"></th><th scope="col">Difference</th>
+    </tr></thead><tbody id="history"></tbody></table>
+  </details>
+</section>
+<section id="ledger" class="ledger" aria-labelledby="allTitle">
+  <h2 id="allTitle">All seven strategies</h2>
+  <p id="through"></p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Times in minutes and accuracy in percent">
+    <table id="costs"><thead><tr><th scope="col">Strategy</th><th scope="col">Human<br>min</th>
+    <th scope="col">Machine<br>min</th><th scope="col">Delay<br>min</th><th scope="col">Serial<br>min</th>
+    <th scope="col">Raw<br>%</th><th scope="col">After<br>%</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+  <p class="note">Serial time adds human work, replayed machine costs and delay without overlap.
+  Raw accuracy includes rule decisions. After checks shows accuracy before later repairs.</p>
+  <h3>Where the time goes</h3>
+  <p class="note">Mean counts and minutes. Checks include extra reviews. Proposal inspections include declines.</p>
+  <table><thead><tr><th scope="col">Action</th><th scope="col" id="nameA"></th>
+    <th scope="col" id="nameB"></th></tr></thead><tbody id="work"></tbody></table>
+</section>
+</div>
+</main>
+<footer>UCI News Aggregator · Fabio Gasparetti · CC BY 4.0 · Aggregate simulation results only</footer>
+<script type="application/json" id="evidence">{"june":{"name":"June \u00b7 retrospective test","n":1125,"paths":{"base":{"name":"Normal review","blocks":[{"n":50,"correct":42.0,"after":44.39,"reviews":5,"edits":2.45,"residual":5.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.35454001,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.6,"reviews":5,"edits":1.69,"residual":4.4,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.541458978,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":45.705,"reviews":5,"edits":0.885,"residual":4.295,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.141443841,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.0,"after":42.395,"reviews":5,"edits":2.475,"residual":7.605,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.6339978465,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":49.0,"after":48.9,"reviews":5,"edits":0.1,"residual":1.1,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.888623212,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.395,"reviews":5,"edits":2.505,"residual":3.605,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.7359767255,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":47.0,"after":49.38,"reviews":5,"edits":2.45,"residual":0.62,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.8339493305,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":46.55,"reviews":5,"edits":1.61,"residual":3.45,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.310328911,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.36,"reviews":5,"edits":2.45,"residual":4.64,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":12.2580812505,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.4,"reviews":5,"edits":2.47,"residual":4.6,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.9714883995,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":43.535,"reviews":5,"edits":1.705,"residual":6.465,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.2244223285,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.39,"reviews":5,"edits":2.47,"residual":4.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.7156530755,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":44.375,"reviews":5,"edits":2.455,"residual":5.625,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.604800208,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.0,"after":41.59,"reviews":5,"edits":1.65,"residual":8.41,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.206197179,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":43.565,"reviews":5,"edits":1.685,"residual":6.435,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.6020833095,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":44.53,"reviews":5,"edits":1.64,"residual":5.47,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":13.751584782,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":47.39,"reviews":5,"edits":2.4,"residual":2.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.2473709485,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":46.5,"reviews":5,"edits":1.65,"residual":3.5,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.018357277,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":44.355,"reviews":5,"edits":2.435,"residual":5.645,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.4797890075,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":44.595,"reviews":5,"edits":1.705,"residual":5.405,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.975014666,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":37.0,"after":40.11,"reviews":5,"edits":3.15,"residual":9.89,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.0102806835,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":45.7,"reviews":5,"edits":0.85,"residual":4.3,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.8189029465,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":25,"correct":23.0,"after":23.775,"reviews":2,"edits":0.825,"residual":1.225,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":3.724863178,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0}]},"immediate":{"name":"Approve at draft","blocks":[{"n":50,"correct":42.0,"after":44.39,"reviews":5,"edits":2.45,"residual":5.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.5573408955,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.6,"reviews":5,"edits":1.69,"residual":4.4,"proposals":0.01,"retired":0.0,"active":0.0,"machine_s":9.546321591,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.01,"after":45.705,"reviews":5,"edits":0.875,"residual":4.295,"proposals":0.795,"retired":0.0,"active":0.01,"machine_s":8.1441078825,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.795,"after":43.19,"reviews":5,"edits":2.475,"residual":6.81,"proposals":1.0,"retired":0.0,"active":0.805,"machine_s":8.63662126,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.615,"after":48.46,"reviews":5,"edits":1.935,"residual":1.54,"proposals":1.0,"retired":0.795,"active":1.805,"machine_s":8.890588079,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.395,"reviews":5,"edits":2.505,"residual":3.605,"proposals":1.0,"retired":0.0,"active":2.01,"machine_s":10.738182758,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.99,"after":49.18,"reviews":5,"edits":3.2,"residual":0.82,"proposals":1.0,"retired":0.78,"active":3.01,"machine_s":7.8365240005,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.01,"after":46.56,"reviews":5,"edits":1.61,"residual":3.44,"proposals":1.0,"retired":0.0,"active":3.23,"machine_s":7.311904009,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.76,"after":45.1,"reviews":5,"edits":2.44,"residual":4.9,"proposals":1.0,"retired":0.235,"active":4.23,"machine_s":12.260406031,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.815,"after":45.535,"reviews":5,"edits":1.8,"residual":4.465,"proposals":1.0,"retired":0.005,"active":4.995,"machine_s":9.9738626675,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.24,"after":42.675,"reviews":5,"edits":2.535,"residual":7.325,"proposals":1.0,"retired":0.865,"active":5.99,"machine_s":11.227378592,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.865,"after":45.375,"reviews":5,"edits":2.59,"residual":4.625,"proposals":1.0,"retired":0.13,"active":6.125,"machine_s":10.7182238705,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":44.375,"reviews":5,"edits":2.455,"residual":5.625,"proposals":1.0,"retired":1.565,"active":6.995,"machine_s":9.6079901835,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":39.78,"after":41.545,"reviews":5,"edits":1.815,"residual":8.455,"proposals":1.0,"retired":0.335,"active":6.43,"machine_s":10.209572056,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":43.565,"reviews":5,"edits":1.685,"residual":6.435,"proposals":1.0,"retired":0.0,"active":7.095,"machine_s":7.605289104,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.015,"after":44.53,"reviews":5,"edits":1.625,"residual":5.47,"proposals":1.0,"retired":0.095,"active":8.095,"machine_s":13.7547897215,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.595,"after":46.295,"reviews":5,"edits":2.72,"residual":3.705,"proposals":1.0,"retired":0.335,"active":9.0,"machine_s":10.2509354675,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.975,"after":45.5,"reviews":5,"edits":1.675,"residual":4.5,"proposals":1.0,"retired":0.025,"active":9.665,"machine_s":8.0222083375,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.93,"after":44.55,"reviews":5,"edits":1.73,"residual":5.45,"proposals":1.0,"retired":1.105,"active":10.64,"machine_s":7.4832225835,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.99,"after":44.59,"reviews":5,"edits":1.71,"residual":5.41,"proposals":1.0,"retired":0.015,"active":10.535,"machine_s":9.97852152,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":37.0,"after":40.11,"reviews":5,"edits":3.15,"residual":9.89,"proposals":1.0,"retired":0.0,"active":11.52,"machine_s":11.0152679925,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.98,"after":45.91,"reviews":5,"edits":0.11,"residual":4.09,"proposals":1.0,"retired":0.045,"active":12.52,"machine_s":10.822682436,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":25,"correct":23.02,"after":23.765,"reviews":2,"edits":0.805,"residual":1.235,"proposals":0.0,"retired":0.005,"active":13.475,"machine_s":3.7263115025,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0}]},"wait":{"name":"Approve on first match","blocks":[{"n":50,"correct":42.0,"after":44.39,"reviews":5,"edits":2.45,"residual":5.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.5573156895,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.6,"reviews":5,"edits":1.69,"residual":4.4,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.5463168705,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.01,"after":45.705,"reviews":5,"edits":0.875,"residual":4.295,"proposals":0.01,"retired":0.0,"active":0.0,"machine_s":8.14431918,"asks":0.01,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.795,"after":43.19,"reviews":5,"edits":2.475,"residual":6.81,"proposals":0.785,"retired":0.0,"active":0.01,"machine_s":8.636694069,"asks":0.785,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.615,"after":48.46,"reviews":5,"edits":1.935,"residual":1.54,"proposals":0.0,"retired":0.795,"active":0.795,"machine_s":8.890636063,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.395,"reviews":5,"edits":2.505,"residual":3.605,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.738149079,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.99,"after":49.18,"reviews":5,"edits":3.2,"residual":0.82,"proposals":1.01,"retired":0.78,"active":0.0,"machine_s":7.8361832675,"asks":1.01,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.01,"after":46.56,"reviews":5,"edits":1.61,"residual":3.44,"proposals":1.01,"retired":0.0,"active":0.23,"machine_s":7.312300112,"asks":1.01,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.76,"after":45.1,"reviews":5,"edits":2.44,"residual":4.9,"proposals":0.025,"retired":0.235,"active":1.24,"machine_s":12.260403441,"asks":0.025,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.815,"after":45.535,"reviews":5,"edits":1.8,"residual":4.465,"proposals":0.795,"retired":0.005,"active":1.03,"machine_s":9.973883068,"asks":0.795,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.24,"after":42.675,"reviews":5,"edits":2.535,"residual":7.325,"proposals":0.76,"retired":0.865,"active":1.82,"machine_s":11.2268547215,"asks":0.76,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.865,"after":45.375,"reviews":5,"edits":2.59,"residual":4.625,"proposals":0.0,"retired":0.13,"active":1.715,"machine_s":10.718640159,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":44.375,"reviews":5,"edits":2.455,"residual":5.625,"proposals":0.0,"retired":1.565,"active":1.585,"machine_s":9.607966571,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":39.78,"after":41.545,"reviews":5,"edits":1.815,"residual":8.455,"proposals":0.43,"retired":0.335,"active":0.02,"machine_s":10.2094356315,"asks":0.43,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":43.565,"reviews":5,"edits":1.685,"residual":6.435,"proposals":0.0,"retired":0.0,"active":0.115,"machine_s":7.6052009265,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.015,"after":44.53,"reviews":5,"edits":1.625,"residual":5.47,"proposals":0.015,"retired":0.095,"active":0.115,"machine_s":13.7554498755,"asks":0.015,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.595,"after":46.295,"reviews":5,"edits":2.72,"residual":3.705,"proposals":1.425,"retired":0.335,"active":0.035,"machine_s":10.251146858,"asks":1.425,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.975,"after":45.5,"reviews":5,"edits":1.675,"residual":4.5,"proposals":0.035,"retired":0.025,"active":1.125,"machine_s":8.0217091705,"asks":0.035,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.93,"after":44.55,"reviews":5,"edits":1.73,"residual":5.45,"proposals":1.24,"retired":1.105,"active":1.135,"machine_s":7.483425773,"asks":1.24,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.99,"after":44.59,"reviews":5,"edits":1.71,"residual":5.41,"proposals":0.01,"retired":0.015,"active":1.27,"machine_s":9.9787449855,"asks":0.01,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":37.0,"after":40.11,"reviews":5,"edits":3.15,"residual":9.89,"proposals":1.06,"retired":0.0,"active":1.265,"machine_s":11.01529599,"asks":1.06,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.98,"after":45.91,"reviews":5,"edits":0.11,"residual":4.09,"proposals":0.165,"retired":0.045,"active":2.325,"machine_s":10.8223151585,"asks":0.165,"extra":0.0,"declines":0.0,"cards":0.0},{"n":25,"correct":23.02,"after":23.765,"reviews":2,"edits":0.805,"residual":1.235,"proposals":0.03,"retired":0.005,"active":2.445,"machine_s":3.726347112,"asks":0.03,"extra":0.0,"declines":0.0,"cards":0.0}]},"case":{"name":"Check this case only","blocks":[{"n":50,"correct":42.0,"after":44.39,"reviews":5,"edits":2.45,"residual":5.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.5573084925,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.6,"reviews":5,"edits":1.69,"residual":4.4,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.546303376,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":45.705,"reviews":5,"edits":0.885,"residual":4.295,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.144109426,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.01},{"n":50,"correct":40.0,"after":43.01,"reviews":5.795,"edits":3.09,"residual":6.99,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.6365082165,"asks":0.0,"extra":0.795,"declines":0.0,"cards":0.795},{"n":50,"correct":49.0,"after":48.9,"reviews":5,"edits":0.1,"residual":1.1,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.8906022055,"asks":0.0,"extra":0.0,"declines":0.0,"cards":2.385},{"n":50,"correct":44.0,"after":46.395,"reviews":5,"edits":2.505,"residual":3.605,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.738169401,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":47.0,"after":49.38,"reviews":5.035,"edits":2.45,"residual":0.62,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.836145372,"asks":0.0,"extra":0.035,"declines":0.0,"cards":1.01},{"n":50,"correct":45.0,"after":47.195,"reviews":5.795,"edits":2.255,"residual":2.805,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.312141766,"asks":0.0,"extra":0.795,"declines":0.0,"cards":1.795},{"n":50,"correct":43.0,"after":45.325,"reviews":6.045,"edits":2.485,"residual":4.675,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":12.2604334665,"asks":0.0,"extra":1.045,"declines":0.0,"cards":1.865},{"n":50,"correct":43.0,"after":45.385,"reviews":5.84,"edits":2.485,"residual":4.615,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.973898384,"asks":0.0,"extra":0.84,"declines":0.0,"cards":2.465},{"n":50,"correct":42.0,"after":43.515,"reviews":7.41,"edits":1.765,"residual":6.485,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.2269815545,"asks":0.0,"extra":2.41,"declines":0.0,"cards":4.225},{"n":50,"correct":43.0,"after":45.39,"reviews":5,"edits":2.47,"residual":4.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.718455636,"asks":0.0,"extra":0.0,"declines":0.0,"cards":2.59},{"n":50,"correct":42.0,"after":45.005,"reviews":5.805,"edits":3.085,"residual":4.995,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.6080070065,"asks":0.0,"extra":0.805,"declines":0.0,"cards":2.435},{"n":50,"correct":40.0,"after":42.465,"reviews":6.01,"edits":2.525,"residual":7.535,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.209677241,"asks":0.0,"extra":1.01,"declines":0.0,"cards":4.395},{"n":50,"correct":42.0,"after":43.565,"reviews":5.035,"edits":1.685,"residual":6.435,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.6058167065,"asks":0.0,"extra":0.035,"declines":0.0,"cards":1.83},{"n":50,"correct":43.0,"after":44.53,"reviews":5,"edits":1.64,"residual":5.47,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":13.754785186,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.02},{"n":50,"correct":45.0,"after":48.78,"reviews":9.42,"edits":3.94,"residual":1.22,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.2514767735,"asks":0.0,"extra":4.42,"declines":0.0,"cards":5.88},{"n":50,"correct":45.0,"after":46.47,"reviews":6.035,"edits":1.68,"residual":3.53,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.021895822,"asks":0.0,"extra":1.035,"declines":0.0,"cards":1.07},{"n":50,"correct":42.0,"after":44.355,"reviews":5,"edits":2.435,"residual":5.645,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.4832594615,"asks":0.0,"extra":0.0,"declines":0.0,"cards":2.27},{"n":50,"correct":43.0,"after":44.585,"reviews":5.975,"edits":1.715,"residual":5.415,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.9786981885,"asks":0.0,"extra":0.975,"declines":0.0,"cards":1.77},{"n":50,"correct":37.0,"after":40.11,"reviews":5.03,"edits":3.15,"residual":9.89,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.0152856035,"asks":0.0,"extra":0.03,"declines":0.0,"cards":1.995},{"n":50,"correct":45.0,"after":46.515,"reviews":7,"edits":1.715,"residual":3.485,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.8227041705,"asks":0.0,"extra":2.0,"declines":0.0,"cards":2.985},{"n":25,"correct":23.0,"after":23.765,"reviews":2.795,"edits":0.835,"residual":1.235,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":3.7264704735,"asks":0.0,"extra":0.795,"declines":0.0,"cards":0.795}]},"random":{"name":"Extra random checks","blocks":[{"n":50,"correct":42.0,"after":44.39,"reviews":5,"edits":2.45,"residual":5.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.3545298885,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.6,"reviews":5,"edits":1.69,"residual":4.4,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.5414521275,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":45.705,"reviews":5,"edits":0.885,"residual":4.295,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.1414442865,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.0,"after":42.495,"reviews":5.795,"edits":2.615,"residual":7.505,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.6341418565,"asks":0.0,"extra":0.795,"declines":0.0,"cards":0.0},{"n":50,"correct":49.0,"after":48.9,"reviews":5,"edits":0.1,"residual":1.1,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.8886227485,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.395,"reviews":5,"edits":2.505,"residual":3.605,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.735980812,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":47.0,"after":49.38,"reviews":5.035,"edits":2.45,"residual":0.62,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.8343840315,"asks":0.0,"extra":0.035,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":46.57,"reviews":5.795,"edits":1.66,"residual":3.43,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.308840961,"asks":0.0,"extra":0.795,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.38,"reviews":6.045,"edits":2.55,"residual":4.62,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":12.2582137215,"asks":0.0,"extra":1.045,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.435,"reviews":5.84,"edits":2.535,"residual":4.565,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.9716101495,"asks":0.0,"extra":0.84,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":43.76,"reviews":7.41,"edits":1.99,"residual":6.24,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.2245531455,"asks":0.0,"extra":2.41,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.39,"reviews":5,"edits":2.47,"residual":4.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.7156525305,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":44.42,"reviews":5.805,"edits":2.54,"residual":5.58,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.604903931,"asks":0.0,"extra":0.805,"declines":0.0,"cards":0.0},{"n":50,"correct":40.0,"after":41.75,"reviews":6.01,"edits":1.88,"residual":8.25,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.2063358615,"asks":0.0,"extra":1.01,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":43.57,"reviews":5.035,"edits":1.69,"residual":6.43,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.6020849195,"asks":0.0,"extra":0.035,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":44.53,"reviews":5,"edits":1.64,"residual":5.47,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":13.7515849885,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":47.43,"reviews":9.42,"edits":2.7,"residual":2.57,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.2475314905,"asks":0.0,"extra":4.42,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":46.535,"reviews":6.035,"edits":1.715,"residual":3.465,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.018489674,"asks":0.0,"extra":1.035,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":44.355,"reviews":5,"edits":2.435,"residual":5.645,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.479789749,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":44.645,"reviews":5.975,"edits":1.805,"residual":5.355,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.975148004,"asks":0.0,"extra":0.975,"declines":0.0,"cards":0.0},{"n":50,"correct":37.0,"after":40.11,"reviews":5.03,"edits":3.15,"residual":9.89,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.010284016,"asks":0.0,"extra":0.03,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":45.84,"reviews":7,"edits":1.05,"residual":4.16,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.8190566115,"asks":0.0,"extra":2.0,"declines":0.0,"cards":0.0},{"n":25,"correct":23.0,"after":23.76,"reviews":2.795,"edits":0.89,"residual":1.24,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":3.724919232,"asks":0.0,"extra":0.795,"declines":0.0,"cards":0.0}]},"gap":{"name":"Extra close calls","blocks":[{"n":50,"correct":42.0,"after":44.39,"reviews":5,"edits":2.45,"residual":5.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.3545280645,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.6,"reviews":5,"edits":1.69,"residual":4.4,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.541463606,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":45.705,"reviews":5,"edits":0.885,"residual":4.295,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.141443406,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.0,"after":43.01,"reviews":5.795,"edits":3.09,"residual":6.99,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.6340279995,"asks":0.0,"extra":0.795,"declines":0.0,"cards":0.0},{"n":50,"correct":49.0,"after":48.9,"reviews":5,"edits":0.1,"residual":1.1,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.889118252,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.395,"reviews":5,"edits":2.505,"residual":3.605,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.7359746925,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":47.0,"after":49.38,"reviews":5.035,"edits":2.45,"residual":0.62,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.833948637,"asks":0.0,"extra":0.035,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":47.195,"reviews":5.795,"edits":2.255,"residual":2.805,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.3087497155,"asks":0.0,"extra":0.795,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.365,"reviews":6.045,"edits":2.495,"residual":4.635,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":12.2581118475,"asks":0.0,"extra":1.045,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.405,"reviews":5.84,"edits":2.505,"residual":4.595,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.9715114055,"asks":0.0,"extra":0.84,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":44.3,"reviews":7.41,"edits":2.51,"residual":5.7,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.224457361,"asks":0.0,"extra":2.41,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.39,"reviews":5,"edits":2.47,"residual":4.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.7156535325,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":45.005,"reviews":5.805,"edits":3.085,"residual":4.995,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.6048234465,"asks":0.0,"extra":0.805,"declines":0.0,"cards":0.0},{"n":50,"correct":40.0,"after":41.55,"reviews":6.01,"edits":1.69,"residual":8.45,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.206222008,"asks":0.0,"extra":1.01,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":43.565,"reviews":5.035,"edits":1.685,"residual":6.435,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.6020820085,"asks":0.0,"extra":0.035,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":44.53,"reviews":5,"edits":1.64,"residual":5.47,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":13.751582791,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":48.815,"reviews":9.42,"edits":3.965,"residual":1.185,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.247415471,"asks":0.0,"extra":4.42,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":47.32,"reviews":6.035,"edits":2.47,"residual":2.68,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.0183969445,"asks":0.0,"extra":1.035,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":44.355,"reviews":5,"edits":2.435,"residual":5.645,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.4797892325,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.355,"reviews":5.975,"edits":2.465,"residual":4.645,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.9750413465,"asks":0.0,"extra":0.975,"declines":0.0,"cards":0.0},{"n":50,"correct":37.0,"after":40.13,"reviews":5.03,"edits":3.17,"residual":9.87,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.0102816395,"asks":0.0,"extra":0.03,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":45.655,"reviews":7,"edits":0.895,"residual":4.345,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.8189369885,"asks":0.0,"extra":2.0,"declines":0.0,"cards":0.0},{"n":25,"correct":23.0,"after":23.765,"reviews":2.795,"edits":0.835,"residual":1.235,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":3.7248749665,"asks":0.0,"extra":0.795,"declines":0.0,"cards":0.0}]},"selective":{"name":"Reassess on first match","blocks":[{"n":50,"correct":42.0,"after":44.39,"reviews":5,"edits":2.45,"residual":5.61,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.557342502,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.6,"reviews":5,"edits":1.69,"residual":4.4,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.54634988,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.01,"after":45.705,"reviews":5,"edits":0.875,"residual":4.295,"proposals":0.01,"retired":0.0,"active":0.0,"machine_s":8.1441091215,"asks":0.01,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.795,"after":43.19,"reviews":5,"edits":2.475,"residual":6.81,"proposals":0.785,"retired":0.0,"active":0.01,"machine_s":8.6361960605,"asks":0.785,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.615,"after":48.46,"reviews":5,"edits":1.935,"residual":1.54,"proposals":0.0,"retired":0.795,"active":0.795,"machine_s":8.8906228775,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.395,"reviews":5,"edits":2.505,"residual":3.605,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":10.738198049,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.965,"after":49.345,"reviews":5,"edits":2.45,"residual":0.655,"proposals":1.01,"retired":0.0,"active":0.0,"machine_s":7.8361730315,"asks":1.01,"extra":0.0,"declines":0.975,"cards":0.0},{"n":50,"correct":45.0,"after":46.55,"reviews":5,"edits":1.61,"residual":3.45,"proposals":1.01,"retired":0.0,"active":0.035,"machine_s":7.3118874425,"asks":1.01,"extra":0.0,"declines":0.01,"cards":0.0},{"n":50,"correct":42.93,"after":45.29,"reviews":5,"edits":2.45,"residual":4.71,"proposals":0.025,"retired":0.035,"active":1.035,"machine_s":12.2607583495,"asks":0.025,"extra":0.0,"declines":0.025,"cards":0.0},{"n":50,"correct":43.78,"after":45.535,"reviews":5,"edits":1.835,"residual":4.465,"proposals":0.81,"retired":0.005,"active":1.0,"machine_s":9.974030327,"asks":0.81,"extra":0.0,"declines":0.03,"cards":0.0},{"n":50,"correct":40.225,"after":42.66,"reviews":5,"edits":2.535,"residual":7.34,"proposals":0.76,"retired":0.865,"active":1.775,"machine_s":11.2268527055,"asks":0.76,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.865,"after":45.375,"reviews":5,"edits":2.59,"residual":4.625,"proposals":0.0,"retired":0.12,"active":1.67,"machine_s":10.718259247,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":44.375,"reviews":5,"edits":2.455,"residual":5.625,"proposals":0.0,"retired":1.55,"active":1.55,"machine_s":9.608101347,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":39.775,"after":41.545,"reviews":5,"edits":1.82,"residual":8.455,"proposals":0.435,"retired":0.34,"active":0.0,"machine_s":10.2095051615,"asks":0.435,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":43.565,"reviews":5,"edits":1.685,"residual":6.435,"proposals":0.0,"retired":0.0,"active":0.095,"machine_s":7.605147552,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":44.53,"reviews":5,"edits":1.64,"residual":5.47,"proposals":0.015,"retired":0.095,"active":0.095,"machine_s":13.754783672,"asks":0.015,"extra":0.0,"declines":0.015,"cards":0.0},{"n":50,"correct":43.58,"after":46.29,"reviews":5,"edits":2.72,"residual":3.71,"proposals":1.42,"retired":0.32,"active":0.0,"machine_s":10.2513689205,"asks":1.42,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.5,"reviews":5,"edits":1.65,"residual":4.5,"proposals":0.035,"retired":0.0,"active":1.1,"machine_s":8.021741366,"asks":0.035,"extra":0.0,"declines":0.035,"cards":0.0},{"n":50,"correct":42.925,"after":44.55,"reviews":5,"edits":1.735,"residual":5.45,"proposals":1.26,"retired":1.11,"active":1.1,"machine_s":7.483264468,"asks":1.26,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.99,"after":44.59,"reviews":5,"edits":1.71,"residual":5.41,"proposals":0.01,"retired":0.005,"active":1.25,"machine_s":9.9784321765,"asks":0.01,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":37.0,"after":40.11,"reviews":5,"edits":3.15,"residual":9.89,"proposals":1.075,"retired":0.0,"active":1.255,"machine_s":11.015334375,"asks":1.075,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.985,"after":45.91,"reviews":5,"edits":0.105,"residual":4.09,"proposals":0.165,"retired":0.045,"active":2.33,"machine_s":10.8223719615,"asks":0.165,"extra":0.0,"declines":0.0,"cards":0.0},{"n":25,"correct":23.005,"after":23.775,"reviews":2,"edits":0.82,"residual":1.225,"proposals":0.01,"retired":0.0,"active":2.45,"machine_s":3.7263494115,"asks":0.01,"extra":0.0,"declines":0.005,"cards":0.0}]}}},"repeat":{"name":"July\u2013August \u00b7 previous stream","n":1143,"paths":{"base":{"name":"Normal review","blocks":[{"n":50,"correct":43.0,"after":43.76,"reviews":5,"edits":0.88,"residual":6.24,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.5897684555,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":38.0,"after":40.37,"reviews":5,"edits":2.4,"residual":9.63,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.535964698,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":48.0,"after":47.91,"reviews":5,"edits":0.09,"residual":2.09,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.252852994,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":45.13,"reviews":5,"edits":3.16,"residual":4.87,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.2370645575,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":45.71,"reviews":5,"edits":0.85,"residual":4.29,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.4069576115,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":43.735,"reviews":5,"edits":0.875,"residual":6.265,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.285065274,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":46.605,"reviews":5,"edits":1.745,"residual":3.395,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.9481374515,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":46.5,"reviews":5,"edits":1.58,"residual":3.5,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.8441708235,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":46.14,"reviews":5,"edits":3.18,"residual":3.86,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.35213695,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.445,"reviews":5,"edits":2.525,"residual":3.555,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.8443528785,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.0,"after":43.335,"reviews":5,"edits":2.425,"residual":6.665,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.322693815,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.53,"reviews":5,"edits":1.69,"residual":4.47,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.097285361,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.0,"after":44.18,"reviews":5,"edits":3.25,"residual":5.82,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.4523717915,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.0,"after":46.745,"reviews":5,"edits":0.895,"residual":3.255,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":6.931694163,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.0,"after":44.26,"reviews":5,"edits":3.3,"residual":5.74,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.4280293445,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.35,"reviews":5,"edits":2.42,"residual":3.65,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.8738774355,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.38,"reviews":5,"edits":2.49,"residual":4.62,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.6210012955,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.0,"after":43.13,"reviews":5,"edits":3.14,"residual":6.87,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.6878888,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.32,"reviews":5,"edits":2.39,"residual":4.68,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.47688183,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.0,"after":45.85,"reviews":5,"edits":0.15,"residual":4.15,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.7610991265,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":47.0,"after":49.365,"reviews":5,"edits":2.495,"residual":0.635,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":6.249091571,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":47.0,"after":48.605,"reviews":5,"edits":1.705,"residual":1.395,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.678860281,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":43,"correct":39.0,"after":38.935,"reviews":4,"edits":0.065,"residual":4.065,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.0379667375,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0}]},"immediate":{"name":"Approve at draft","blocks":[{"n":50,"correct":43.0,"after":43.76,"reviews":5,"edits":0.88,"residual":6.24,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.7775502105,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":38.0,"after":40.37,"reviews":5,"edits":2.4,"residual":9.63,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.5387203975,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":48.0,"after":47.91,"reviews":5,"edits":0.09,"residual":2.09,"proposals":0.785,"retired":0.0,"active":0.0,"machine_s":5.2543811985,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":45.13,"reviews":5,"edits":3.16,"residual":4.87,"proposals":0.225,"retired":0.0,"active":0.785,"machine_s":7.2389787305,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.99,"after":45.885,"reviews":5,"edits":0.105,"residual":4.115,"proposals":0.03,"retired":0.035,"active":1.01,"machine_s":8.408483434,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.895,"after":44.64,"reviews":5,"edits":0.885,"residual":5.36,"proposals":1.0,"retired":0.01,"active":1.005,"machine_s":11.286783717,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.17,"after":46.62,"reviews":5,"edits":1.58,"residual":3.38,"proposals":0.805,"retired":0.01,"active":1.995,"machine_s":7.9503587235,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.195,"after":45.695,"reviews":5,"edits":1.58,"residual":4.305,"proposals":1.0,"retired":0.02,"active":2.79,"machine_s":8.8456360615,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.875,"after":46.32,"reviews":5,"edits":2.525,"residual":3.68,"proposals":1.0,"retired":0.02,"active":3.77,"machine_s":8.354041194,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.315,"after":43.76,"reviews":5,"edits":2.525,"residual":6.24,"proposals":1.0,"retired":1.66,"active":4.75,"machine_s":5.8462783285,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.17,"after":42.505,"reviews":5,"edits":2.425,"residual":7.495,"proposals":1.0,"retired":0.0,"active":4.09,"machine_s":5.3248025335,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.88,"after":45.41,"reviews":5,"edits":1.69,"residual":4.59,"proposals":1.0,"retired":0.085,"active":5.09,"machine_s":7.0992347465,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.34,"reviews":5,"edits":2.5,"residual":4.66,"proposals":1.0,"retired":1.915,"active":6.005,"machine_s":9.4544852165,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.97,"after":46.735,"reviews":5,"edits":0.915,"residual":3.265,"proposals":1.0,"retired":0.14,"active":5.09,"machine_s":6.9337631655,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.035,"after":44.295,"reviews":5,"edits":3.3,"residual":5.705,"proposals":1.0,"retired":0.0,"active":5.95,"machine_s":9.431144947,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.085,"after":46.39,"reviews":5,"edits":2.375,"residual":3.61,"proposals":1.0,"retired":0.01,"active":6.95,"machine_s":5.876158249,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.075,"after":46.29,"reviews":5,"edits":2.325,"residual":3.71,"proposals":1.0,"retired":0.035,"active":7.94,"machine_s":7.623355086,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.755,"after":44.18,"reviews":5,"edits":2.455,"residual":5.82,"proposals":1.0,"retired":0.01,"active":8.905,"machine_s":8.690630148,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.045,"after":45.12,"reviews":5,"edits":3.105,"residual":4.88,"proposals":1.0,"retired":1.405,"active":9.895,"machine_s":9.479413651,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.0,"after":45.85,"reviews":5,"edits":0.15,"residual":4.15,"proposals":1.0,"retired":0.025,"active":9.49,"machine_s":7.7635459465,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.81,"after":49.015,"reviews":5,"edits":3.255,"residual":0.985,"proposals":1.0,"retired":1.88,"active":10.465,"machine_s":6.2522386405,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":47.03,"after":48.635,"reviews":5,"edits":1.705,"residual":1.365,"proposals":1.0,"retired":0.0,"active":9.585,"machine_s":5.682004562,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":43,"correct":39.01,"after":38.945,"reviews":4,"edits":0.065,"residual":4.055,"proposals":0.0,"retired":0.0,"active":10.585,"machine_s":7.040076524,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0}]},"wait":{"name":"Approve on first match","blocks":[{"n":50,"correct":43.0,"after":43.76,"reviews":5,"edits":0.88,"residual":6.24,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.777523672,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":38.0,"after":40.37,"reviews":5,"edits":2.4,"residual":9.63,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.5387175545,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":48.0,"after":47.91,"reviews":5,"edits":0.09,"residual":2.09,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.254318533,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":45.13,"reviews":5,"edits":3.16,"residual":4.87,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.239565314,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.99,"after":45.885,"reviews":5,"edits":0.105,"residual":4.115,"proposals":1.01,"retired":0.035,"active":0.0,"machine_s":8.408514576,"asks":1.01,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.895,"after":44.64,"reviews":5,"edits":0.885,"residual":5.36,"proposals":0.03,"retired":0.01,"active":0.975,"machine_s":11.2867407325,"asks":0.03,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.17,"after":46.62,"reviews":5,"edits":1.58,"residual":3.38,"proposals":0.195,"retired":0.01,"active":0.995,"machine_s":7.9500639545,"asks":0.195,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.195,"after":45.695,"reviews":5,"edits":1.58,"residual":4.305,"proposals":1.485,"retired":0.02,"active":1.18,"machine_s":8.8457785785,"asks":1.485,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.875,"after":46.32,"reviews":5,"edits":2.525,"residual":3.68,"proposals":0.0,"retired":0.02,"active":2.645,"machine_s":8.3541951815,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.315,"after":43.76,"reviews":5,"edits":2.525,"residual":6.24,"proposals":0.085,"retired":1.66,"active":2.625,"machine_s":5.8462800415,"asks":0.085,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.17,"after":42.505,"reviews":5,"edits":2.425,"residual":7.495,"proposals":1.915,"retired":0.0,"active":1.05,"machine_s":5.3247178915,"asks":1.915,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.88,"after":45.41,"reviews":5,"edits":1.69,"residual":4.59,"proposals":0.035,"retired":0.085,"active":2.965,"machine_s":7.1000230515,"asks":0.035,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.34,"reviews":5,"edits":2.5,"residual":4.66,"proposals":1.88,"retired":1.915,"active":2.915,"machine_s":9.4545871565,"asks":1.88,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.97,"after":46.735,"reviews":5,"edits":0.915,"residual":3.265,"proposals":0.03,"retired":0.14,"active":2.88,"machine_s":6.933786318,"asks":0.03,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.035,"after":44.295,"reviews":5,"edits":3.3,"residual":5.705,"proposals":0.035,"retired":0.0,"active":2.77,"machine_s":9.430865813,"asks":0.035,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.085,"after":46.39,"reviews":5,"edits":2.375,"residual":3.61,"proposals":0.015,"retired":0.01,"active":2.805,"machine_s":5.8762163465,"asks":0.015,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.075,"after":46.29,"reviews":5,"edits":2.325,"residual":3.71,"proposals":0.06,"retired":0.035,"active":2.81,"machine_s":7.623365322,"asks":0.06,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.755,"after":44.18,"reviews":5,"edits":2.455,"residual":5.82,"proposals":0.915,"retired":0.01,"active":2.835,"machine_s":8.690662575,"asks":0.915,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.045,"after":45.12,"reviews":5,"edits":3.105,"residual":4.88,"proposals":0.035,"retired":1.405,"active":3.74,"machine_s":9.479794516,"asks":0.035,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.0,"after":45.85,"reviews":5,"edits":0.15,"residual":4.15,"proposals":0.0,"retired":0.025,"active":2.37,"machine_s":7.763948059,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.81,"after":49.015,"reviews":5,"edits":3.255,"residual":0.985,"proposals":1.07,"retired":1.88,"active":2.345,"machine_s":6.252415761,"asks":1.07,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":47.03,"after":48.635,"reviews":5,"edits":1.705,"residual":1.365,"proposals":0.06,"retired":0.0,"active":1.535,"machine_s":5.681978554,"asks":0.06,"extra":0.0,"declines":0.0,"cards":0.0},{"n":43,"correct":39.01,"after":38.945,"reviews":4,"edits":0.065,"residual":4.055,"proposals":0.0,"retired":0.0,"active":1.595,"machine_s":7.039823195,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0}]},"case":{"name":"Check this case only","blocks":[{"n":50,"correct":43.0,"after":43.76,"reviews":5,"edits":0.88,"residual":6.24,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.7775245055,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":38.0,"after":40.37,"reviews":5,"edits":2.4,"residual":9.63,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.5387188655,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":48.0,"after":47.91,"reviews":5,"edits":0.09,"residual":2.09,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.254297644,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":45.13,"reviews":5,"edits":3.16,"residual":4.87,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.239613322,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":45.705,"reviews":5.01,"edits":0.855,"residual":4.295,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.408498556,"asks":0.0,"extra":0.01,"declines":0.0,"cards":1.01},{"n":50,"correct":43.0,"after":44.575,"reviews":6,"edits":1.715,"residual":5.425,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.2867827845,"asks":0.0,"extra":1.0,"declines":0.0,"cards":1.005},{"n":50,"correct":45.0,"after":46.605,"reviews":5,"edits":1.745,"residual":3.395,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.949971388,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.14},{"n":50,"correct":45.0,"after":47.275,"reviews":7.01,"edits":2.425,"residual":2.725,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.8458179585,"asks":0.0,"extra":2.01,"declines":0.0,"cards":2.01},{"n":50,"correct":43.0,"after":46.14,"reviews":5.01,"edits":3.18,"residual":3.86,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.354046375,"asks":0.0,"extra":0.01,"declines":0.0,"cards":0.995},{"n":50,"correct":44.0,"after":46.425,"reviews":7.04,"edits":2.545,"residual":3.575,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.846324512,"asks":0.0,"extra":2.04,"declines":0.0,"cards":2.04},{"n":50,"correct":41.0,"after":44.15,"reviews":6.315,"edits":3.25,"residual":5.85,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.3248602495,"asks":0.0,"extra":1.315,"declines":0.0,"cards":1.315},{"n":50,"correct":44.0,"after":45.5,"reviews":6,"edits":1.72,"residual":4.5,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.099593956,"asks":0.0,"extra":1.0,"declines":0.0,"cards":1.01},{"n":50,"correct":41.0,"after":44.96,"reviews":6,"edits":4.03,"residual":5.04,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.4545159895,"asks":0.0,"extra":1.0,"declines":0.0,"cards":2.02},{"n":50,"correct":46.0,"after":46.745,"reviews":5,"edits":0.895,"residual":3.255,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":6.933717011,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.035},{"n":50,"correct":41.0,"after":45.86,"reviews":8.055,"edits":4.94,"residual":4.14,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.431108614,"asks":0.0,"extra":3.055,"declines":0.0,"cards":3.06},{"n":50,"correct":44.0,"after":47.175,"reviews":6,"edits":3.245,"residual":2.825,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.876535273,"asks":0.0,"extra":1.0,"declines":0.0,"cards":2.0},{"n":50,"correct":43.0,"after":46.085,"reviews":8,"edits":3.255,"residual":3.915,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.623626293,"asks":0.0,"extra":3.0,"declines":0.0,"cards":5.06},{"n":50,"correct":40.0,"after":44.63,"reviews":7.765,"edits":4.71,"residual":5.37,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.6905752245,"asks":0.0,"extra":2.765,"declines":0.0,"cards":3.795},{"n":50,"correct":43.0,"after":46.11,"reviews":7.025,"edits":3.24,"residual":3.89,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.4796471425,"asks":0.0,"extra":2.025,"declines":0.0,"cards":3.41},{"n":50,"correct":46.0,"after":45.85,"reviews":5.01,"edits":0.15,"residual":4.15,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.7635126655,"asks":0.0,"extra":0.01,"declines":0.0,"cards":0.035},{"n":50,"correct":47.0,"after":49.365,"reviews":5.06,"edits":2.495,"residual":0.635,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":6.2524073445,"asks":0.0,"extra":0.06,"declines":0.0,"cards":1.085},{"n":50,"correct":47.0,"after":49.34,"reviews":9.01,"edits":2.61,"residual":0.66,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.682383204,"asks":0.0,"extra":4.01,"declines":0.0,"cards":4.04},{"n":43,"correct":39.0,"after":39.765,"reviews":5,"edits":0.895,"residual":3.235,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.039928243,"asks":0.0,"extra":1.0,"declines":0.0,"cards":1.0}]},"random":{"name":"Extra random checks","blocks":[{"n":50,"correct":43.0,"after":43.76,"reviews":5,"edits":0.88,"residual":6.24,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.5897606035,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":38.0,"after":40.37,"reviews":5,"edits":2.4,"residual":9.63,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.535961146,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":48.0,"after":47.91,"reviews":5,"edits":0.09,"residual":2.09,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.25285399,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":45.13,"reviews":5,"edits":3.16,"residual":4.87,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.237074638,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":45.71,"reviews":5.01,"edits":0.85,"residual":4.29,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.4069556035,"asks":0.0,"extra":0.01,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":43.83,"reviews":6,"edits":1.03,"residual":6.17,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.285245829,"asks":0.0,"extra":1.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":46.605,"reviews":5,"edits":1.745,"residual":3.395,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.948351455,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":46.595,"reviews":7.01,"edits":1.705,"residual":3.405,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.8435423885,"asks":0.0,"extra":2.01,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":46.14,"reviews":5.01,"edits":3.18,"residual":3.86,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.352144397,"asks":0.0,"extra":0.01,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.55,"reviews":7.04,"edits":2.73,"residual":3.45,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.8444941565,"asks":0.0,"extra":2.04,"declines":0.0,"cards":0.0},{"n":50,"correct":41.0,"after":43.49,"reviews":6.315,"edits":2.61,"residual":6.51,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.32282804,"asks":0.0,"extra":1.315,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.585,"reviews":6,"edits":1.765,"residual":4.415,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.097419012,"asks":0.0,"extra":1.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.0,"after":44.285,"reviews":6,"edits":3.415,"residual":5.715,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.452498383,"asks":0.0,"extra":1.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.0,"after":46.745,"reviews":5,"edits":0.895,"residual":3.255,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":6.9316832465,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.0,"after":44.53,"reviews":8.055,"edits":3.71,"residual":5.47,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.4281810615,"asks":0.0,"extra":3.055,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.38,"reviews":6,"edits":2.47,"residual":3.62,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.874002984,"asks":0.0,"extra":1.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.55,"reviews":8,"edits":2.72,"residual":4.45,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.621135002,"asks":0.0,"extra":3.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.0,"after":43.41,"reviews":7.765,"edits":3.51,"residual":6.59,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.688023294,"asks":0.0,"extra":2.765,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":45.385,"reviews":7.025,"edits":2.535,"residual":4.615,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.477014214,"asks":0.0,"extra":2.025,"declines":0.0,"cards":0.0},{"n":50,"correct":46.0,"after":45.85,"reviews":5.01,"edits":0.15,"residual":4.15,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.761099781,"asks":0.0,"extra":0.01,"declines":0.0,"cards":0.0},{"n":50,"correct":47.0,"after":49.365,"reviews":5.06,"edits":2.495,"residual":0.635,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":6.2490984545,"asks":0.0,"extra":0.06,"declines":0.0,"cards":0.0},{"n":50,"correct":47.0,"after":48.595,"reviews":9.01,"edits":1.895,"residual":1.405,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.679013292,"asks":0.0,"extra":4.01,"declines":0.0,"cards":0.0},{"n":43,"correct":39.0,"after":39.01,"reviews":5,"edits":0.16,"residual":3.99,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.0380829085,"asks":0.0,"extra":1.0,"declines":0.0,"cards":0.0}]},"gap":{"name":"Extra close calls","blocks":[{"n":50,"correct":43.0,"after":43.76,"reviews":5,"edits":0.88,"residual":6.24,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.5897586475,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":38.0,"after":40.37,"reviews":5,"edits":2.4,"residual":9.63,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.535960936,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":48.0,"after":47.91,"reviews":5,"edits":0.09,"residual":2.09,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.2528534045,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":45.13,"reviews":5,"edits":3.16,"residual":4.87,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.237065174,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":45.705,"reviews":5.01,"edits":0.855,"residual":4.295,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.406954968,"asks":0.0,"extra":0.01,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":43.705,"reviews":6,"edits":0.905,"residual":6.295,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":11.285101499,"asks":0.0,"extra":1.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":46.605,"reviews":5,"edits":1.745,"residual":3.395,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.9481375545,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":47.285,"reviews":7.01,"edits":2.385,"residual":2.715,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.843424359,"asks":0.0,"extra":2.01,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":46.14,"reviews":5.01,"edits":3.18,"residual":3.86,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.352182162,"asks":0.0,"extra":0.01,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.4,"reviews":7.04,"edits":2.57,"residual":3.6,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.844384024,"asks":0.0,"extra":2.04,"declines":0.0,"cards":0.0},{"n":50,"correct":41.0,"after":43.315,"reviews":6.315,"edits":2.445,"residual":6.685,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.322774118,"asks":0.0,"extra":1.315,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.51,"reviews":6,"edits":1.71,"residual":4.49,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.097312256,"asks":0.0,"extra":1.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.0,"after":44.96,"reviews":6,"edits":4.03,"residual":5.04,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.452397052,"asks":0.0,"extra":1.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.0,"after":46.745,"reviews":5,"edits":0.895,"residual":3.255,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":6.9316826065,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.0,"after":45.055,"reviews":8.055,"edits":4.165,"residual":4.945,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.428064476,"asks":0.0,"extra":3.055,"declines":0.0,"cards":0.0},{"n":50,"correct":44.0,"after":46.325,"reviews":6,"edits":2.445,"residual":3.675,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.873901207,"asks":0.0,"extra":1.0,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":46.055,"reviews":8,"edits":3.285,"residual":3.945,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.6210337175,"asks":0.0,"extra":3.0,"declines":0.0,"cards":0.0},{"n":50,"correct":40.0,"after":43.845,"reviews":7.765,"edits":3.945,"residual":6.155,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":8.687936721,"asks":0.0,"extra":2.765,"declines":0.0,"cards":0.0},{"n":50,"correct":43.0,"after":46.105,"reviews":7.025,"edits":3.185,"residual":3.895,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":9.4769127305,"asks":0.0,"extra":2.025,"declines":0.0,"cards":0.0},{"n":50,"correct":46.0,"after":45.85,"reviews":5.01,"edits":0.15,"residual":4.15,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.7611011925,"asks":0.0,"extra":0.01,"declines":0.0,"cards":0.0},{"n":50,"correct":47.0,"after":49.365,"reviews":5.06,"edits":2.495,"residual":0.635,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":6.249091194,"asks":0.0,"extra":0.06,"declines":0.0,"cards":0.0},{"n":50,"correct":47.0,"after":49.34,"reviews":9.01,"edits":2.61,"residual":0.66,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.6789039965,"asks":0.0,"extra":4.01,"declines":0.0,"cards":0.0},{"n":43,"correct":39.0,"after":39.695,"reviews":5,"edits":0.825,"residual":3.305,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.037991096,"asks":0.0,"extra":1.0,"declines":0.0,"cards":0.0}]},"selective":{"name":"Reassess on first match","blocks":[{"n":50,"correct":43.0,"after":43.76,"reviews":5,"edits":0.88,"residual":6.24,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.777549268,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":38.0,"after":40.37,"reviews":5,"edits":2.4,"residual":9.63,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.539433697,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":48.0,"after":47.91,"reviews":5,"edits":0.09,"residual":2.09,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":5.254315376,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":45.13,"reviews":5,"edits":3.16,"residual":4.87,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.238723696,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.99,"after":45.7,"reviews":5,"edits":0.85,"residual":4.3,"proposals":1.01,"retired":0.0,"active":0.0,"machine_s":8.4085069415,"asks":1.01,"extra":0.0,"declines":1.0,"cards":0.0},{"n":50,"correct":42.995,"after":43.735,"reviews":5,"edits":0.88,"residual":6.265,"proposals":0.005,"retired":0.005,"active":0.01,"machine_s":11.2867790325,"asks":0.005,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.81,"after":46.735,"reviews":5,"edits":1.075,"residual":3.265,"proposals":0.82,"retired":0.02,"active":0.01,"machine_s":7.9500336685,"asks":0.82,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":45.0,"after":46.5,"reviews":5,"edits":1.58,"residual":3.5,"proposals":0.4,"retired":0.0,"active":0.81,"machine_s":8.845684217,"asks":0.4,"extra":0.0,"declines":0.18,"cards":0.0},{"n":50,"correct":43.99,"after":46.35,"reviews":5,"edits":2.45,"residual":3.65,"proposals":0.0,"retired":0.025,"active":1.03,"machine_s":8.3543813775,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.07,"after":44.515,"reviews":5,"edits":2.525,"residual":5.485,"proposals":0.0,"retired":1.005,"active":1.005,"machine_s":5.847203084,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.0,"after":43.335,"reviews":5,"edits":2.425,"residual":6.665,"proposals":1.0,"retired":0.0,"active":0.0,"machine_s":5.3246436985,"asks":1.0,"extra":0.0,"declines":1.0,"cards":0.0},{"n":50,"correct":44.0,"after":45.53,"reviews":5,"edits":1.69,"residual":4.47,"proposals":0.0,"retired":0.0,"active":0.0,"machine_s":7.099189401,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.0,"after":44.34,"reviews":5,"edits":2.5,"residual":5.66,"proposals":2.0,"retired":0.045,"active":0.0,"machine_s":9.454902297,"asks":2.0,"extra":0.0,"declines":1.0,"cards":0.0},{"n":50,"correct":45.965,"after":46.735,"reviews":5,"edits":0.92,"residual":3.265,"proposals":0.035,"retired":0.025,"active":0.955,"machine_s":6.9337701455,"asks":0.035,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.0,"after":44.26,"reviews":5,"edits":3.3,"residual":5.74,"proposals":0.0,"retired":0.0,"active":0.965,"machine_s":9.430835797,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.015,"after":46.35,"reviews":5,"edits":2.405,"residual":3.65,"proposals":0.015,"retired":0.01,"active":0.965,"machine_s":5.876127864,"asks":0.015,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":44.235,"after":46.37,"reviews":5,"edits":2.265,"residual":3.63,"proposals":0.14,"retired":0.01,"active":0.97,"machine_s":7.62336945,"asks":0.14,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":41.85,"after":44.25,"reviews":5,"edits":2.43,"residual":5.75,"proposals":0.925,"retired":0.01,"active":1.1,"machine_s":8.6903804525,"asks":0.925,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":42.045,"after":45.12,"reviews":5,"edits":3.105,"residual":4.88,"proposals":0.0,"retired":0.735,"active":2.015,"machine_s":9.479406862,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.0,"after":45.85,"reviews":5,"edits":0.15,"residual":4.15,"proposals":0.0,"retired":0.0,"active":1.28,"machine_s":7.7635413155,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.0,"after":49.205,"reviews":5,"edits":3.255,"residual":0.795,"proposals":0.94,"retired":1.81,"active":1.28,"machine_s":6.252432994,"asks":0.94,"extra":0.0,"declines":0.0,"cards":0.0},{"n":50,"correct":46.86,"after":48.465,"reviews":5,"edits":1.705,"residual":1.535,"proposals":0.07,"retired":0.0,"active":0.41,"machine_s":5.681898861,"asks":0.07,"extra":0.0,"declines":0.0,"cards":0.0},{"n":43,"correct":39.07,"after":39.005,"reviews":4,"edits":0.065,"residual":3.995,"proposals":0.0,"retired":0.0,"active":0.48,"machine_s":7.0397192685,"asks":0.0,"extra":0.0,"declines":0.0,"cards":0.0}]}}}}</script>
+<script>"use strict";
+
+const strategies = {
+  base:"Use the usual router and review queue.",
+  immediate:"Ask when a rule is drafted. The simulated reviewer always approves.",
+  wait:"Keep the draft silent until its first later match. Approval comes before deciding that case.",
+  case:"Show a past example on each match. Add a check only outside the usual queue. No rule is activated.",
+  random:"Spend the same extra checks on random cases outside the usual queue.",
+  gap:"Spend the same extra checks on the next closest original scores.",
+  selective:"Wait for a match. Approve only if the evidence still qualifies and the proposed section ranks second. Never resubmit."
+};
+const labor = {reviews:"Checks", edits:"Changes", residual:"Later repairs", proposals:"Proposal inspections",
+               retired:"Retirement inspections", reading:"Past examples read"};
+
+function cumulative(blocks, rates, code) {
+  const totals = {n:0, correct:0, after:0, reviews:0, edits:0, residual:0, proposals:0, retired:0,
+                  machine_s:0, extra:0, asks:0, declines:0, cards:0};
+  return blocks.map(block => {
+    for (const key of Object.keys(totals)) totals[key] += block[key];
+    // Extra checks already contribute to reviews and declines to proposals.
+    const counts = {...totals, reading:code === "case" ? totals.cards : 0};
+    const human = Object.keys(labor).reduce((s, k) => s + counts[k] * rates[k], 0) / 60;
+    const delay = totals.asks * rates.asks / 60;
+    const machine = totals.machine_s / 60;
+    return {...counts, active:block.active, human, machine, delay, serial:human + machine + delay,
+      raw:100 * totals.correct / totals.n, post:100 * totals.after / totals.n};
+  });
+}
+
+const byId = id => document.getElementById(id);
+const text = (id, value) => { byId(id).textContent = value; };
+const node = (tag, value) => {
+  const item = document.createElement(tag);
+  item.textContent = value;
+  return item;
+};
+function row(table, label, cells, className = "") {
+  const tr = document.createElement("tr"), th = node("th", label);
+  tr.className = className;
+  if (table === "history" && className) tr.setAttribute("aria-current", "step");
+  th.scope = "row";
+  tr.append(th, ...cells.map(value => node("td", value)));
+  byId(table).append(tr);
+}
+const number = new Intl.NumberFormat("en-US", {maximumFractionDigits:2});
+const fmt = x => x > 0 && x < .005 ? "<0.01" : number.format(x);
+const signed = x => {
+  if (Math.abs(x) < 1e-9) return "0";
+  const sign = x < 0 ? "−" : "+";
+  return sign + (Math.abs(x) < .005 ? Math.abs(x).toPrecision(1) : fmt(Math.abs(x)));
+};
+const accuracy = key => key === "raw" || key === "post";
+const unit = key => accuracy(key) ? " pts" : " min";
+const shade = (d, key) => Math.abs(d) < 1e-9 ? "" : (d > 0) === accuracy(key) ? "less" : "more";
+
+function trend(a, b, name, ref, index) {
+  const key = byId("measure").value;
+  const gaps = a.map((item, i) => item[key] - b[i][key]);
+  const bound = Math.ceil(100 * Math.max(.01, ...gaps.map(Math.abs))) / 100;
+  const plot = byId("trend");
+  plot.replaceChildren();
+  const rect = (x, y, width, height, kind) => {
+    const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    for (const [k, v] of Object.entries({x, y, width, height, class:kind})) bar.setAttribute(k, v);
+    plot.append(bar);
+  };
+  const step = 600 / gaps.length;
+  rect(step * index, 0, step, 160, "marker");
+  rect(0, 79.5, 600, 1, "zero");
+  text("upper", signed(bound));
+  text("lower", signed(-bound));
+  byId("last").hidden = a.length === 1;
+  text("lineA", name);
+  text("lineB", ref);
+  byId("history").replaceChildren();
+  gaps.forEach((d, i) => {
+    const h = d * 80 / bound;
+    rect((i + .13) * step, 80 - Math.max(h, 0), .74 * step, Math.abs(h), shade(d, key));
+    row("history", i + 1, [fmt(a[i].n), fmt(a[i][key]), fmt(b[i][key]), signed(d)], i === index ? "total" : "");
+  });
+  const direction = accuracy(key) ? "Positive values mean greater accuracy" : "Negative values mean less time";
+  const units = accuracy(key) ? "percentage points" : "minutes";
+  text("guide", name + " minus " + ref + " in " + units + " through each block. " + direction + ".");
+  text("point", "Highlighted block " + (index + 1) + " · " + signed(gaps[index]) + unit(key));
+}
+
+function show() {
+  const streams = JSON.parse(byId("evidence").textContent);
+  const stream = byId("model"), choice = byId("choice"), reference = byId("reference");
+  const form = byId("inputs"), slider = byId("block");
+  const pairs = document.querySelectorAll("[data-pair]");
+  const delays = document.querySelectorAll("[data-delay]");
+  const charges = {...labor, asks:"Mid-block delays"};
+
+  function update() {
+    const current = streams[stream.value], paths = current.paths;
+    const name = paths[choice.value].name, ref = paths[reference.value].name;
+    for (const pair of pairs) pair.setAttribute("aria-pressed", pair.dataset.pair === choice.value + " " + reference.value);
+    for (const button of delays) button.setAttribute("aria-pressed", Number(button.dataset.delay) === byId("asks").valueAsNumber);
+    const pos = slider.valueAsNumber, index = pos - 1;
+    byId("prev").disabled = pos === 1;
+    byId("next").disabled = pos === Number(slider.max);
+    text("period", "Through block " + pos + " of " + slider.max);
+    const invalid = !form.checkValidity();
+    byId("problem").hidden = !invalid;
+    for (const id of ["metrics", "summaryNote", "compare", "ledger"]) byId(id).hidden = invalid;
+    if (invalid) return;
+    const rates = Object.fromEntries(Object.keys(charges).map(k => [k, byId(k).valueAsNumber]));
+    const history = {};
+    for (const [code, path] of Object.entries(paths)) history[code] = cumulative(path.blocks, rates, code);
+    const a = history[choice.value][index], b = history[reference.value][index];
+    const period = "Through block " + pos + " of " + slider.max + " · " + fmt(a.n) + " headlines";
+    text("period", period);
+    for (const k of ["raw", "post", "human", "serial"]) {
+      const delta = a[k] - b[k];
+      text(k, fmt(a[k]) + (accuracy(k) ? "%" : " min"));
+      text(k + "Diff", signed(delta) + unit(k));
+      byId(k + "Diff").className = shade(delta, k);
+    }
+    text("summaryNote", name + " minus " + ref + " in percentage points or minutes. Proposal inspections "
+      + fmt(a.proposals) + " vs " + fmt(b.proposals) + " · Mid-block requests " + fmt(a.asks) + " vs "
+      + fmt(b.asks) + " · Extra checks " + fmt(a.extra) + " vs " + fmt(b.extra) + ".");
+    trend(history[choice.value], history[reference.value], name, ref, index);
+    text("through", current.name + " · " + period);
+    byId("rows").replaceChildren();
+    for (const [code, series] of Object.entries(history)) {
+      const r = series[index], chosen = code === choice.value, baseline = code === reference.value;
+      const role = chosen && baseline ? "Both" : chosen ? "Selected" : baseline ? "Reference" : "";
+      row("rows", paths[code].name + (role ? " · " + role : ""),
+          [r.human, r.machine, r.delay, r.serial, r.raw, r.post].map(fmt), chosen ? "picked" : baseline ? "total" : "");
+    }
+    text("nameA", name);
+    text("nameB", ref);
+    byId("work").replaceChildren();
+    for (const [key, label] of Object.entries(charges)) {
+      row("work", label, [a, b].map(r => fmt(r[key]) + " · " + fmt(r[key] * rates[key] / 60) + " min"));
+    }
+    row("work", "Extra checks included", [fmt(a.extra), fmt(b.extra)]);
+    row("work", "Declines included", [fmt(a.declines), fmt(b.declines)]);
+    row("work", "Rules at block start", [fmt(a.active), fmt(b.active)]);
+  }
+
+  function changeStream() {
+    const current = streams[stream.value], paths = current.paths;
+    const last = paths.base.blocks.length;
+    const atEnd = slider.valueAsNumber === Number(slider.max);
+    slider.max = String(last);
+    slider.valueAsNumber = atEnd ? last : Math.min(slider.valueAsNumber, last);
+    text("last", "Block " + last);
+    const note = stream.value === "june" ? "The primary retrospective test." : "A replay of the previous study’s cases.";
+    text("streamInfo", current.name + " · " + fmt(current.n) + " headlines in blocks of up to 50. " + note);
+    for (const menu of [choice, reference]) {
+      for (const option of menu.options) option.textContent = paths[option.value].name;
+    }
+    byId("strategies").replaceChildren();
+    for (const [code, description] of Object.entries(strategies)) {
+      byId("strategies").append(node("dt", paths[code].name), node("dd", description));
+    }
+    update();
+  }
+  for (const pair of pairs) pair.onclick = () => {
+    [choice.value, reference.value] = pair.dataset.pair.split(" ");
+    update();
+  };
+  for (const button of delays) button.onclick = () => {
+    byId("asks").valueAsNumber = Number(button.dataset.delay);
+    update();
+  };
+  form.onsubmit = event => event.preventDefault();
+  stream.onchange = changeStream;
+  form.oninput = choice.onchange = reference.onchange = byId("measure").onchange = slider.oninput = update;
+  byId("restore").onclick = () => { form.reset(); update(); };
+  byId("prev").onclick = () => { slider.stepDown(); update(); };
+  byId("next").onclick = () => { slider.stepUp(); update(); };
+  changeStream();
+  byId("app").hidden = false;
+}
+if (typeof document !== "undefined") show();
+</script></body></html>
