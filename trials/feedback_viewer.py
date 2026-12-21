@@ -63,6 +63,53 @@ def _payload(data):
     return json.dumps(result, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
 
 
+def _script(name):
+    """Inline the shared timeline helpers before computing the standalone script hash."""
+    source = (HERE / name).read_text(encoding="utf8")
+    timeline = (HERE / "timeline.js").read_text(encoding="utf8")
+    return source.replace("/* include timeline.js */", timeline.rstrip("\n"))
+
+
+def _slider(last):
+    return f"""  <label for="block" id="period"></label>
+  <div class="timeline">
+    <button id="prev" type="button" aria-label="Previous block">−</button>
+    <input type="range" id="block" min="1" max="{last}" value="{last}" step="1">
+    <button id="next" type="button" aria-label="Next block">+</button>
+  </div>
+  <div class="metrics" id="metrics" role="status" aria-atomic="true">
+    <div>Raw accuracy<strong id="raw"></strong><span id="rawDiff"></span></div>
+    <div>After checks<strong id="post"></strong><span id="postDiff"></span></div>
+    <div>Human time<strong id="human"></strong><span id="humanDiff"></span></div>
+    <div>Serial total<strong id="serial"></strong><span id="serialDiff"></span></div>
+  </div>
+  <p id="summaryNote"></p>"""
+
+
+def _trend(last):
+    return f"""<section class="compare" id="compare" aria-labelledby="trendTitle">
+  <div class="heading">
+    <h2 id="trendTitle">Cumulative difference</h2>
+    <label>Measure <select id="measure">
+      <option value="human">Human minutes</option><option value="serial">Serial minutes</option>
+      <option value="raw">Raw accuracy (points)</option><option value="post">After checks (points)</option>
+    </select></label>
+  </div>
+  <p id="guide"></p>
+  <div class="plot" aria-hidden="true">
+    <div class="axis"><span id="upper"></span><span>0</span><span id="lower"></span></div>
+    <svg id="trend" viewBox="0 0 600 160" preserveAspectRatio="none"></svg>
+    <div class="scale"><span>Block 1</span><span id="last">Block {last}</span></div>
+  </div>
+  <p id="point" role="status"></p>
+  <details><summary>Values at each block</summary>
+    <table><thead><tr><th scope="col">Block</th><th scope="col">Headlines</th>
+      <th scope="col" id="lineA"></th><th scope="col" id="lineB"></th><th scope="col">Difference</th>
+    </tr></thead><tbody id="history"></tbody></table>
+  </details>
+</section>"""
+
+
 def write_viewer(path: Path, data: dict) -> Path:
     """Write a new standalone HTML file without changing any saved decisions."""
     path = Path(path)
@@ -73,7 +120,7 @@ def write_viewer(path: Path, data: dict) -> Path:
     last = len(paths["base"]["blocks"])
     css = "\n".join((HERE / name).read_text(encoding="utf8")
                     for name in ("desk_calculator.css", "feedback_viewer.css"))
-    script = (HERE / "feedback_viewer.js").read_text(encoding="utf8")
+    script = _script("feedback_viewer.js")
     inputs = "".join(_input(key, label, seconds, "sec", 86400) for key, (label, seconds) in RATES.items())
     html = f"""<!doctype html>
 <html lang="en"><head>
@@ -95,19 +142,7 @@ def write_viewer(path: Path, data: dict) -> Path:
     <label>Selected strategy{_menu("choice", names, "guarded")}</label>
     <label>Reference strategy{_menu("reference", names, "base")}</label>
   </div>
-  <label for="block" id="period"></label>
-  <div class="timeline">
-    <button id="prev" type="button" aria-label="Previous block">−</button>
-    <input type="range" id="block" min="1" max="{last}" value="{last}" step="1">
-    <button id="next" type="button" aria-label="Next block">+</button>
-  </div>
-  <div class="metrics" id="metrics" role="status" aria-atomic="true">
-    <div>Raw accuracy<strong id="raw"></strong><span id="rawDiff"></span></div>
-    <div>After checks<strong id="post"></strong><span id="postDiff"></span></div>
-    <div>Human time<strong id="human"></strong><span id="humanDiff"></span></div>
-    <div>Serial total<strong id="serial"></strong><span id="serialDiff"></span></div>
-  </div>
-  <p id="summaryNote"></p>
+{_slider(last)}
 </section>
 <aside class="controls" aria-label="Assumptions and strategies">
 <form id="inputs" aria-label="Work assumptions">
@@ -127,27 +162,7 @@ def write_viewer(path: Path, data: dict) -> Path:
   <dl id="strategies"></dl>
 </details>
 </aside>
-<section class="compare" id="compare" aria-labelledby="trendTitle">
-  <div class="heading">
-    <h2 id="trendTitle">Cumulative difference</h2>
-    <label>Measure <select id="measure">
-      <option value="human">Human minutes</option><option value="serial">Serial minutes</option>
-      <option value="raw">Raw accuracy (points)</option><option value="post">After checks (points)</option>
-    </select></label>
-  </div>
-  <p id="guide"></p>
-  <div class="plot" aria-hidden="true">
-    <div class="axis"><span id="upper"></span><span>0</span><span id="lower"></span></div>
-    <svg id="trend" viewBox="0 0 600 160" preserveAspectRatio="none"></svg>
-    <div class="scale"><span>Block 1</span><span id="last">Block {last}</span></div>
-  </div>
-  <p id="point" role="status"></p>
-  <details><summary>Values at each block</summary>
-    <table><thead><tr><th scope="col">Block</th><th scope="col">Headlines</th>
-      <th scope="col" id="lineA"></th><th scope="col" id="lineB"></th><th scope="col">Difference</th>
-    </tr></thead><tbody id="history"></tbody></table>
-  </details>
-</section>
+{_trend(last)}
 <section id="ledger" class="ledger" aria-labelledby="allTitle">
   <h2 id="allTitle">All strategies</h2>
   <p id="through"></p>
