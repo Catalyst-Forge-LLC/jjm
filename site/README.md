@@ -8,6 +8,8 @@ The [review calculator](static/desk-costs.html) compares all six paths in the [1
 
 The [evidence selector](../docs/EVIDENCE.md) adds a [six-way calculator](static/evidence-costs.html) with retrieval delay and [19 passes](static/benchmarks/evidence-decisions.csv) to the news page. Rebuild from the saved log with `uv run python -m trials.evidence_scores --calculator evidence.html --csv evidence.csv`. Keep the separate story viewer under the ignored runs directory.
 
+The [verification study](../docs/VERIFY.md) adds [review priorities](static/verify-costs.html) and [all six decision paths](static/benchmarks/verify-decisions.csv). Rebuild with `uv run python -m trials.verify_scores --calculator new.html --csv new.csv`. Only the local viewer includes article text. Keep it in `runs/`.
+
 The expandable service comparison covers two samples and four policies. Only the 0.90 result is simulated. Check all eight against [the public study](../docs/PUBLIC-INCIDENTS.md) when updating the numbers. The [walkthrough](pages/routing.md) uses the same offline demo as the [CLI and Python guide](../docs/ROUTING.md).
 
 ```bash

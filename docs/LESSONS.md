@@ -76,6 +76,8 @@ On [105 more articles](DESK.md), a short excerpt gave JEV four more matches and 
 
 A [test on 163 different stories](EVIDENCE.md) reversed the benefit of automatically adding the lead. JEV lost three matches compared with titles. Selecting the passage that separated two plausible sections gained two against titles. A single changed score can move a mistake in or out of a review queue, changing the repair estimate even if the final answer stays the same. Record the queue on every pass.
 
+[Anticipating changes](VERIFY.md) turned out to be easier than predicting improvements. The change predictor selected both stories where a paragraph could fix the title answer. It also spoiled three matches. The gain model selected those same two stories but missed the helpful paragraphs. Checking the smallest gaps found one more mistake than learned risk. Compare both the article and the passage on identical stories, and ask what the correct editorial rule would be when a story fits several sections.
+
 ## How we worked
 
 1. **Frame one decision.** State the input, what the application can know before inference, allowed outcomes, observable label and the failure that most concerns the user. Compare against the alternative they actually use.

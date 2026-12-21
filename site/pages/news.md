@@ -78,6 +78,24 @@ The same review rates and unit costs from the 105-article study apply here. Coun
 
 The CSV includes one extra comparison, X, which picked one passage per story by a fixed random ordering. Each line number refers to the archived article. Source text is excluded. Derived from [English Wikinews contributors via MegaRhyme](https://www.megarhyme.com/blog/wikinews-dataset/) under [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/).
 
+## When should a person check?
+
+On 198 different Wikinews articles, we tried to predict which passages might change an answer. The top 20 stories included all nine where any tested passage could move JEV. Accepting the selected passages fixed two mistakes and introduced three. A separate model tried to predict which changes would help. It fixed none and introduced one.
+
+| Method | Raw matches | Errors in 20 reviews | Expected accuracy after review | Estimated total |
+| --- | ---: | ---: | ---: | ---: |
+| Titles with close calls and spot checks | 190 | 3 of 8 | 97.00% | 25m 32s |
+| Predicted gain with learned risk | 189 | 4 of 9 | 96.91% | 26m 49s |
+| Same answers with closest calls first | 189 | 5 of 9 | 97.32% | 24m 45s |
+
+One extra error inside the queue changed the result. The planned combination of predicted gain and risk took 77 seconds longer than the title baseline. It screened every body and made 20 extra calls. A live repeat selected the same passages, final answers and review set.
+
+The totals combine timed operations and assumed human work with no overlap. Allow 15 seconds to check, 30 seconds to change an answer, 80% of reviewed errors fixed, 2% of correct reviews spoiled and three minutes per remaining error. Accuracy counts matches to archive tags before later repairs. Sections and years differ from the earlier studies.
+
+[Try 24 combinations and change the repair costs](/verify-costs.html) · [Download 1,188 article decisions](/benchmarks/verify-decisions.csv)
+
+The calculator can assign 15 minutes per missed priority story. Priority is simulated. The CSV contains section decisions, original line numbers and queue positions. Derived from [English Wikinews contributors via MegaRhyme](https://www.megarhyme.com/blog/wikinews-dataset/) under [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/).
+
 ## Which answers changed on UCI?
 
 Compared with asking the larger model every time, JJM fixed **13 mistakes** and introduced **3**. All 13 gains came from headlines the small model handled alone. Two new errors came from that same group. The third came from a headline that went to the larger model with JJM’s standard input heading.

@@ -91,3 +91,9 @@ Then we gave both approaches the same excerpt. Routing saved thirteen seconds on
 The [next 163 stories](docs/EVIDENCE.md) challenged a simple lesson from the previous run. Adding the lead every time now cost three matches. Choosing a paragraph that separated the two likely sections did better. We could leave 49 stories closed and still get all the same first-round answers as opening every story and choosing a paragraph.
 
 One obituary made the costs less straightforward. JEV filed it under health either way. The archive tagged it entertainment. In the selective run JEV saw only the title of that story, and its uncertainty put it eleventh in line for review. An extra paragraph made it more confident and pushed the mistake to 28th. We had budgeted 16 reviews. Even the same classifier on another pass could reorder that line. Would an editor want to spend one of those slots on a story where several sections might fit?
+
+## December 20, 2026 · When a change makes the answer worse
+
+A basketball player died in a helicopter crash. The headline suggested sports, the lead described the accident and a later line mentioned a basketball game. The model looking for a change picked the crash. The model looking for a correction picked the game. The archive had filed it under disasters. That mistake was eighth in line by the gap between sections and 126th by estimated risk.
+
+In [198 new stories](docs/VERIFY.md), we could find every story where the answer might move. Of eight title misses, only two had a tested passage that would fix them. We spent more estimated time on the planned combination of rereading and verification than on the titles alone. What if the missing evidence for the editor is the desk's rule for filing a story that belongs in two places?

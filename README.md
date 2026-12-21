@@ -15,6 +15,8 @@ On [105 more Wikinews articles](docs/DESK.md), giving the larger model an excerp
 
 In a [separate test of 163 stories](docs/EVIDENCE.md), choosing a passage only when the headline was uncertain matched 147 tags. Titles alone matched 145 and always sending the lead matched 142. The selector opened 114 stories. [Compare processing, review and correction time](site/static/evidence-costs.html).
 
+The [verification study](docs/VERIFY.md) tested 198 more stories. The change predictor located all nine stories where a passage could change JEV’s answer. Accepting its choices fixed two mistakes and introduced three. The planned gain and review models took an estimated 77 seconds longer than titles with the previous review queue. [Explore review and repair costs](site/static/verify-costs.html).
+
 On [253 public service updates](docs/PUBLIC-INCIDENTS.md), JJM matched the larger model’s 244 correct answers in total with **77% fewer calls**. The two methods made different mistakes.
 
 **Alpha · Apache 2.0.** [Project guide, studies and roadmap](docs/README.md) · [Routing guide](docs/ROUTING.md) · [Review queue](docs/REPLAY.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)
