@@ -31,10 +31,14 @@ def template():
     return dict(base, criteria=[news.CRITERION], scope_id="trial.feedback", timeout_ms=180000)
 
 
-def identity(manifest, model):
-    if model not in LOGS or fingerprint(manifest) != FROZEN:
+JUNE = "5ac97e13e4655df000b6515dee7b7b31b0e748c3e7b554ad198286092eec6888"
+
+
+def identity(manifest, model, *, june=False):
+    expected = JUNE if june else FROZEN
+    if model not in LOGS or fingerprint(manifest) != expected:
         raise ValueError("Unrecognized title model or sample")
-    return dict(manifest=FROZEN, rendering=RENDERING_DIGEST, question=fingerprint(template()),
+    return dict(manifest=expected, rendering=RENDERING_DIGEST, question=fingerprint(template()),
                 model=model, profile=grid.DIGEST if model == "jev" else fingerprint(CPU))
 
 
@@ -49,13 +53,14 @@ def call(profiles, model, q, uid, title):
     return [uid, 0, w, perf_counter_ns()-start]
 
 
-def audit(data, manifest, model):
-    if ("failure" in data or data["identity"] != identity(manifest, model)
+def audit(data, manifest, model, *, june=False):
+    fit_n, train_n = (14822, 18528) if june else (18406, 23008)
+    if ("failure" in data or data["identity"] != identity(manifest, model, june=june)
             or not data["python"] or not data["version"]
             or type(data["warm_ns"]) is not int or data["warm_ns"] <= 0):
         raise ValueError("Changed title model, version, timing or partial run")
     if model == "cpu" and (type(data["fit_ns"]) is not int or data["fit_ns"] <= 0
-                           or data["fitted"] != 18406 or manifest["train_n"] != 23008):
+                           or data["fitted"] != fit_n or manifest["train_n"] != train_n):
         raise ValueError("Wrong title fit")
     rows = {uid: check_row(r, uid, 0)
             for (uid, *_), r in zip(manifest["stream"], data["rows"], strict=True)}
@@ -64,9 +69,13 @@ def audit(data, manifest, model):
     return rows
 
 
-def collect(archive, model, server, out):
-    manifest, train, stream = source.split(archive)
-    data = dict(identity=identity(manifest, model), python=platform.python_version(), rows=[])
+def collect(archive, model, server, out, *, june=False):
+    if june:
+        from trials import recall_data as dataset
+    else:
+        dataset = source
+    manifest, train, stream = dataset.split(archive)
+    data = dict(identity=identity(manifest, model, june=june), python=platform.python_version(), rows=[])
     q = template()
 
     def save():
@@ -108,7 +117,7 @@ def collect(archive, model, server, out):
                 data.update(fit_ns=perf_counter_ns()-start, fitted=fit.artifact["training"]["fit_count"])
                 print("Title fit", data["fitted"], data["fit_ns"]/1e9, flush=True)
                 measure(profiles, lambda: None)
-        audit(data, manifest, model)
+        audit(data, manifest, model, june=june)
         save()
     except Exception as exc:
         data["failure"] = type(exc).__name__
@@ -122,8 +131,9 @@ if __name__ == "__main__":
     cli.add_argument("--archive", type=Path, required=True)
     cli.add_argument("--ollama")
     cli.add_argument("--out", type=Path, required=True)
+    cli.add_argument("--june", action="store_true", help="Use the earlier recall study split")
     args = cli.parse_args()
     if bool(args.ollama) != (args.model == "jev"):
         cli.error("Supply --ollama only for JEV")
     with args.out.open("x", encoding="utf8", newline="\n") as stream:
-        collect(args.archive, args.model, args.ollama, stream)
+        collect(args.archive, args.model, args.ollama, stream, june=args.june)

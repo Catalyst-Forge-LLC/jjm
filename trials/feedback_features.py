@@ -85,8 +85,15 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--archive", type=Path, required=True)
     cli.add_argument("--out", type=Path, required=True)
+    cli.add_argument("--june", action="store_true", help="Use the earlier recall study split")
     args = cli.parse_args()
-    manifest, train, stream = split(args.archive)
+    if args.june:
+        from trials.recall_data import split as june_split
+
+        expected = june_split
+    else:
+        expected = split
+    manifest, train, stream = expected(args.archive)
     data = dict(manifest=fingerprint(manifest), **build(train, [(r[0], r[1]) for r in stream]))
     audit(data, manifest)
     with args.out.open("x", encoding="utf8", newline="\n") as f:
