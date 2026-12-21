@@ -151,14 +151,20 @@ class Learner:
                     else:
                         del self.support[key][story.uid]
 
+    def supported(self, key):
+        """The same evidence screen at nomination or before the first use of a draft."""
+        votes = self.support[key]
+        n = len(votes)
+        return (n >= 2 and n*2 >= self.exposures[key] and n >= 3*self.confirmed[key]
+                and len(set(votes.values())) >= 2)
+
     def promote(self, block):
         best = None
         for key, votes in self.support.items():
             if not votes or key in self.used:
                 continue
             n, fixes, losses = self.exposures[key], len(votes), self.confirmed[key]
-            if self.policy != "eager" and (fixes < 2 or fixes*2 < n or fixes < 3*losses
-                                            or len(set(votes.values())) < 2):
+            if self.policy != "eager" and not self.supported(key):
                 continue
             rank = (losses-fixes, -fixes, n, key)
             if best is None or rank < best:
