@@ -96,6 +96,26 @@ The totals combine timed operations and assumed human work with no overlap. Allo
 
 The calculator can assign 15 minutes per missed priority story. Priority is simulated. The CSV contains section decisions, original line numbers and queue positions. Derived from [English Wikinews contributors via MegaRhyme](https://www.megarhyme.com/blog/wikinews-dataset/) under [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/).
 
+## Can reviewers reuse a correction?
+
+We tried turning recurring disagreements into proposed exceptions. We used 700 earlier articles for discovery, 689 for validation and 391 new articles for testing. Each classifier generated eight proposals. A strict screen rejected them all. One exploratory policy kept four small-model rules that had fixed at least three cases per spoiled answer in validation and met minimum evidence requirements.
+
+| Method | Raw matches | Expected accuracy after 39 checks | Estimated first batch | Later batch |
+| --- | ---: | ---: | ---: | ---: |
+| AutoTrust JEV alone | 365 | 95.67% | 68m 21s | 68m 21s |
+| JEV, inspect and decline all eight | 365 | 95.67% | 85m 58s | 68m 21s |
+| JEV, apply all eight | 354 | 93.69% | 110m 41s | 93m 04s |
+| Small classifier alone | 301 | 80.98% | 241m 06s | 241m 06s |
+| Small classifier, exploratory four | 328 | 85.99% | 186m 59s | 178m 45s |
+
+The four exceptions saved an estimated 54 minutes against the small classifier alone. Two new mistakes fell outside the review queue. JEV alone still needed much less repair work. A separate assistant-drafted instruction for the politics and crime categories improved JEV by just one match. We would keep the stronger model's original policy.
+
+The first batch pays for computing historical decisions and checking every proposal once at a minute each. The estimates use the same review and repair assumptions above. Human approvals and labor are simulated. No proposal is active.
+
+[Compare approval costs and reuse](/rules-costs.html) · [Inspect all 3,910 decisions](/benchmarks/rules-decisions.csv)
+
+The calculator covers the mined rules and review alerts for both models. The separate editorial instruction was a follow-up. Derived from [English Wikinews contributors via MegaRhyme](https://www.megarhyme.com/blog/wikinews-dataset/) under [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/).
+
 ## Which answers changed on UCI?
 
 Compared with asking the larger model every time, JJM fixed **13 mistakes** and introduced **3**. All 13 gains came from headlines the small model handled alone. Two new errors came from that same group. The third came from a headline that went to the larger model with JJM’s standard input heading.

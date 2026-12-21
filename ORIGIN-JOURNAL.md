@@ -97,3 +97,9 @@ One obituary made the costs less straightforward. JEV filed it under health eith
 A basketball player died in a helicopter crash. The headline suggested sports, the lead described the accident and a later line mentioned a basketball game. The model looking for a change picked the crash. The model looking for a correction picked the game. The archive had filed it under disasters. That mistake was eighth in line by the gap between sections and 126th by estimated risk.
 
 In [198 new stories](docs/VERIFY.md), we could find every story where the answer might move. Of eight title misses, only two had a tested passage that would fix them. We spent more estimated time on the planned combination of rereading and verification than on the titles alone. What if the missing evidence for the editor is the desk's rule for filing a story that belongs in two places?
+
+## December 20, 2026 · A prison can be a political story
+
+The first promising rule sounded simple. If JEV filed a headline under politics and the lead mentioned prison, file it under crime. In discovery it would have fixed three stories and spoiled one. On the next period it would have spoiled all three stories it touched. A prison raid in a conflict gave us a reason to ask which event the story was about.
+
+The [rule study](docs/RULES.md) found the politics and crime ambiguity again and again. A sentence asking the model to choose by the main event gained one match on 391 stories. Four different rules helped the smaller classifier much more, yet it remained behind JEV. Before we build a system for approving exceptions, would two editors agree on the event that matters?

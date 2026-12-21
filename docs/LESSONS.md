@@ -78,6 +78,8 @@ A [test on 163 different stories](EVIDENCE.md) reversed the benefit of automatic
 
 [Anticipating changes](VERIFY.md) turned out to be easier than predicting improvements. The change predictor selected both stories where a paragraph could fix the title answer. It also spoiled three matches. The gain model selected those same two stories but missed the helpful paragraphs. Checking the smallest gaps found one more mistake than learned risk. Compare both the article and the passage on identical stories, and ask what the correct editorial rule would be when a story fits several sections.
 
+The [rule study](RULES.md) found 30 discovery disagreements between politics and crime on JEV, then 28 in validation. Some individual words associated with mistakes in the first period reversed direction in the second. Count what a proposed rule would undo on correct cases. Evaluate a change to the question against an unchanged reread, since the same model can vary between calls.
+
 ## How we worked
 
 1. **Frame one decision.** State the input, what the application can know before inference, allowed outcomes, observable label and the failure that most concerns the user. Compare against the alternative they actually use.

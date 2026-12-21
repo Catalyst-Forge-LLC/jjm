@@ -15,7 +15,7 @@ Just Judgment Machine lets a developer try that decision on past records, inspec
 | Two minutes | Read the comparison below and the [one-minute story](MESSAGING.md#the-one-minute-story). |
 | Ten minutes | Read [what changed our minds](LESSONS.md) and try the small demo below. |
 | A development session | Start with [the next experiment](ROADMAP.md#next-experiment) and the [routing contract](ROUTING.md#read-a-decision). |
-| A skeptical reviewer | Compare [evidence and review priorities](VERIFY.md), [evidence selection](EVIDENCE.md), [all 19 passes](../site/static/benchmarks/evidence-decisions.csv), [review costs](DESK.md) and [controls on a second task](PUBLIC-INCIDENTS.md#controls-that-change-the-pitch). |
+| A skeptical reviewer | Compare [proposed rules](RULES.md), [evidence and review priorities](VERIFY.md), [evidence selection](EVIDENCE.md), [all 19 passes](../site/static/benchmarks/evidence-decisions.csv), [review costs](DESK.md) and [controls on a second task](PUBLIC-INCIDENTS.md#controls-that-change-the-pitch). |
 | A release to prepare | Use the [release checklist](ROADMAP.md#release-checklist) and [claims guide](MESSAGING.md#what-we-can-say). |
 
 ## What we know
@@ -36,6 +36,8 @@ The [Wikinews](WIKINEWS.md) row shows first-round label matches. The median warm
 On [163 stories from the previously unused years](EVIDENCE.md), JJM opened 114 articles, picked a passage from each and asked JEV about every story. It matched **147 tags** against 142 with every lead and 145 with only titles. Using JEV only for the 114 opened articles matched 146. The [calculator](../site/static/evidence-costs.html) shows when retrieval delay and corrections change the answer. This experiment lives in the trials directory.
 
 The [verification experiment](VERIFY.md) tested 198 articles in four different sections. Only two of eight title misses could be fixed by the tested passages. Predicted gain with risk review took 26m 49s against 25m 32s for titles with mixed review, including assumed labor. [Change the assumptions](../site/static/verify-costs.html) or [inspect the queues](../site/static/benchmarks/verify-decisions.csv).
+
+In [391 held-out stories](RULES.md), repeated errors suggested different rules for different classifiers. The small model benefited from four exploratory exceptions. The stronger model did better with none of its mined rules. [Replay the cost of approval](../site/static/rules-costs.html) or [review proposed exceptions privately](RULES.md#reviewing-a-rule-privately).
 
 ## What exists today
 
@@ -82,7 +84,7 @@ For the site, use the [local build instructions](../site/README.md). From the re
 
 * [Origin journal](../ORIGIN-JOURNAL.md) tells the story. [Experiment log](EXPERIMENT_LOG.md) preserves dated findings and earlier uncertainties. [Lessons](LESSONS.md) explains how they changed the product.
 * [Original architecture brief](PHASE_1_BRIEF.md) and [spec pack](../specs/jjm-spec-pack/) preserve the starting commitments. Consult the current command guides and tests for live behavior.
-* [Wording](ASSERTIONS.md) → [90 paired claims](PAIRED.md) → [24 log claims](LOG-TRIAL.md) → [36 handoff claims](INCIDENT-TRIAL.md) → [public updates](PUBLIC-INCIDENTS.md) → [timed news](NEWS.md) → [second source](WIKINEWS.md) → [review and repair](DESK.md) → [choosing evidence](EVIDENCE.md) → [prioritizing checks](VERIFY.md). These answer different questions. Never pool the scores.
+* [Wording](ASSERTIONS.md) → [90 paired claims](PAIRED.md) → [24 log claims](LOG-TRIAL.md) → [36 handoff claims](INCIDENT-TRIAL.md) → [public updates](PUBLIC-INCIDENTS.md) → [timed news](NEWS.md) → [second source](WIKINEWS.md) → [review and repair](DESK.md) → [choosing evidence](EVIDENCE.md) → [prioritizing checks](VERIFY.md) → [reviewing reusable rules](RULES.md). These answer different questions. Never pool the scores.
 * [Roadmap](ROADMAP.md) separates proposals from measured features. [Messaging](MESSAGING.md) keeps examples and claims tied to the evidence. [Build backlog](../TODO.md) tracks implementation work.
 
 ## Maintain this handoff
