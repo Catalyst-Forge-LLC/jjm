@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none';
- script-src 'sha256-oqJ9XKK+N+Pyikfua5fMr3TfLc7Us6i+YN2R9ZHe2dg='; style-src 'sha256-iifLFIbMN92HrHCe3zGhfGZKfyAT3UmHvX/htfyvR8A='">
+ script-src 'sha256-ePxaTim/1sbl78Lu/QSe88/vCNSQbQ++may8y2yHQyQ='; style-src 'sha256-iifLFIbMN92HrHCe3zGhfGZKfyAT3UmHvX/htfyvR8A='">
 <title>When to request approval · JJM</title><style>* { box-sizing:border-box }
 [hidden] { display:none !important }
 :root {
@@ -381,7 +381,9 @@ function cumulative(blocks, rates, code) {
     for (const key of Object.keys(totals)) totals[key] += block[key];
     // Extra checks already contribute to reviews and declines to proposals.
     const counts = {...totals, reading:code === "case" ? totals.cards : 0};
-    const human = Object.keys(labor).reduce((s, k) => s + counts[k] * rates[k], 0) / 60;
+    const seconds = Object.keys(labor).reduce((s, k) => s + counts[k] * rates[k], 0);
+    // Remove accumulated floating-point noise before formatting minutes.
+    const human = Math.round(seconds * 1e6) / 1e6 / 60;
     const delay = totals.asks * rates.asks / 60;
     const machine = totals.machine_s / 60;
     return {...counts, active:block.active, human, machine, delay, serial:human + machine + delay,

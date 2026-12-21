@@ -1,5 +1,7 @@
 import csv
 import json
+import shutil
+import subprocess
 import sys
 
 import pytest
@@ -42,3 +44,26 @@ def test_saved_recall_exports_and_timeline_totals(tmp_path, monkeypatch):
             assert mean["serial_s"] == pytest.approx(mean["machine_s"] + 15*mean["reviews"]
                 + 30*(mean["edits"]+mean["retired"]) + 180*mean["residual"] + 60*mean["proposals"])
         assert means["case"]["cards"] >= means["case"]["extra"] == means["gap"]["extra"] == means["random"]["extra"]
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Node needed for display checks")
+def test_visible_times_across_real_block_means():
+    page = (STATIC/"recall-costs.html").read_text(encoding="utf8")
+    paths = json.loads(page.split('id="evidence">')[1].split("</script>")[0])
+    report = scores.read(ROOT/"recall-report.json")["windows"]
+    script = page.split("<script>")[1].split("</script>")[0] + """
+const {paths, report} = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const assert = require("node:assert/strict");
+const rates = {reviews:15, edits:30, residual:180, proposals:60, retired:30, asks:0, reading:0};
+for (const [period, stream] of Object.entries(paths)) {
+  for (const [key, path] of Object.entries(stream.paths)) {
+    const totals = cumulative(path.blocks, rates, key).at(-1);
+    const expected = report[period].means[key];
+    assert.equal(fmt(totals.human), fmt(expected.human_s / 60));
+    assert.equal(fmt(totals.serial), fmt(expected.serial_s / 60));
+    assert.equal(fmt(totals.post), fmt(100 * expected.post));
+  }
+}
+"""
+    result = subprocess.run([shutil.which("node"), "-e", script], text=True, encoding="utf8",
+                            input=json.dumps(dict(paths=paths, report=report)), capture_output=True, timeout=15)
+    assert result.returncode == 0, result.stderr
