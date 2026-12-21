@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none';
+  script-src 'sha256-hFxJWWznmPP5vvQ8oUrRryyFIMq/34BGnCEa9057FCg='; style-src 'sha256-CYwWVFShF/Kr5zsPifE3wxEoiGZpS157KxijCdFrSH4='">
+<title>When do draft rules save work? · JJM</title>
+<style>* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root {
+  color-scheme:light; --ink:#142e32; --muted:#515f60; --paper:#fbfaf4; --rule:#d5dbd2;
+  --accent:#99502c; --review:#426689; --change:#d0972e; --later:#146c60;
+  --tint:#e3f1eb; --space:clamp(18px,2.4vw,30px);
+}
+body {
+  color:var(--ink); background:var(--paper); margin:auto; max-width:78rem;
+  padding:clamp(12px,3vw,36px); font:1rem/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere
+}
+header,.heading,.presets,.scale,.legend,.pairs { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+header { border-block:4px solid var(--ink); border-bottom:1px solid var(--ink); padding:12px 0 }
+header strong { font:bold 2rem/1 Georgia,serif; letter-spacing:-.06em }
+header span { font-weight:700; padding-left:12px; border-left:1px solid var(--rule) }
+header small { margin-left:auto; color:var(--muted) }
+header small::before { content:""; display:inline-block; width:.5rem; height:.5rem; margin-right:.45rem;
+  border-radius:50%; background:var(--later) }
+h1,h2 { font:700 clamp(2.1rem,4.25vw,3.5rem)/1.08 Georgia,serif; letter-spacing:-.035em; text-wrap:balance }
+h1 { margin:clamp(24px,3vw,44px) 0 12px }
+h2 { font-size:clamp(1.5rem,2.3vw,1.95rem); margin:0 }
+h3 { margin:1.75rem 0 .5rem; font-size:1rem }
+p { margin:.55rem 0 1rem; color:var(--muted) }
+p:last-child { margin-bottom:0 }
+.intro { max-width:80ch; margin-bottom:1.6rem; font-size:1.07rem }
+.layout { display:grid; grid-template-columns:minmax(18.5rem,28%) minmax(0,1fr);
+  grid-template-areas:"form result" "form chart" "form ledger"; gap:1.25rem; align-items:start }
+form,section { background:white; border:1px solid var(--rule); padding:var(--space); border-radius:12px }
+button,select,input { font:inherit; color:inherit; accent-color:var(--later); min-width:0 }
+button,select,summary,input[type=range],.check,input[type=checkbox] { cursor:pointer; touch-action:manipulation }
+button,select,input[type=number] { border:1px solid #a1aea8; background:white; border-radius:6px; padding:.5rem }
+button { font-weight:600; font-size:.86rem; min-height:38px }
+button:hover { border-color:var(--later); background:#f3f8f4 }
+:focus-visible { outline:3px solid #0c719b; outline-offset:3px }
+.summary { grid-area:result; color:white; background:var(--ink); border:none }
+.pick { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px;
+  align-items:end; color:#e0ece7; font-size:.88rem }
+.pick select { display:block; width:100%; color:var(--ink); margin-top:5px; padding:.65rem .4rem;
+  font-weight:650; min-height:44px }
+.summary :focus-visible { outline-color:#73d7d3 }
+.summary button { color:white; border-color:#78908d; background:transparent; padding:.4rem .65rem }
+#swap { min-height:44px }
+.pairs { gap:.5rem; margin-top:.85rem }
+.pairs button { font-size:.8rem; font-weight:550 }
+.summary button:hover { background:#2e5155 }
+.pairs button[aria-pressed=true] { background:var(--tint); color:var(--ink); border-color:var(--tint) }
+.metrics { display:grid; grid-template-columns:repeat(3,1fr); margin-top:1.3rem; gap:1rem }
+.metrics div { color:#d0e3e0; font-size:.9rem }
+.metrics strong { display:block; color:white; font:500 clamp(1.65rem,2.9vw,2.35rem)/1.2 Georgia,serif;
+  letter-spacing:-.02em; margin:.25rem 0; font-variant-numeric:lining-nums }
+.metrics span { display:block; font-weight:650 }
+.less { color:#92ead0 }
+.more { color:#ffbe95 }
+#summaryNote { font-size:.86rem; padding-top:14px; margin-top:1.1rem; color:#d0e3e0; border-top:1px solid #446062 }
+form { grid-area:form; padding:clamp(16px,1.65vw,23px) }
+.heading,.scale { justify-content:space-between }
+.heading h2 { font-size:1.45rem }
+#restore { border:none; text-decoration:underline; text-underline-offset:.25rem; color:var(--accent) }
+fieldset { border:none; padding:0; margin:1.3rem 0 0; min-width:0 }
+legend,.headers h3 { padding:0; font:700 .77rem/1.35 system-ui,sans-serif; letter-spacing:.085em; text-transform:uppercase;
+  color:var(--muted); margin:0 0 .5rem }
+.field { display:grid; grid-template-columns:1fr 4.85rem 2.55rem; align-items:center; column-gap:.4rem;
+  margin:.4rem 0; font-size:.91rem; font-weight:500 }
+.field span,.scale { font-size:.78rem; color:var(--muted) }
+input[type=number] { text-align:right; font-size:1rem; padding:.4rem .25rem }
+input[type=number]:invalid { background:#fff1ed; border-color:#ba360b }
+input[type=range] { width:100%; margin:0; height:28px; display:block }
+.presets { gap:.5rem; margin-top:.4rem }
+.presets button { flex:1 }
+#perfect { width:100%; margin:.3rem 0 }
+.check { display:flex; align-items:flex-start; gap:10px; border-top:1px solid var(--rule); margin-top:1rem;
+  padding-top:1rem; font-size:.9rem }
+.check input { width:1.1rem; height:1.1rem; margin:.15rem 0; flex:none }
+#problem { color:#9a2806; font-size:.9rem }
+.compare { grid-area:chart }
+.legend { font-size:.84rem; color:var(--muted); gap:.4rem 1.25rem }
+.legend span::before { content:""; display:inline-block; width:.85rem; height:.7rem; margin-right:.4rem;
+  border-radius:2px; background:var(--review) }
+.legend span:nth-child(2)::before { background:var(--change) }
+.legend span:nth-child(3)::before { background:var(--later) }
+.columns { width:100%; display:grid; grid-template-columns:1.3fr 1fr 1fr .72fr .7fr; gap:.35rem;
+  align-items:center; text-align:right; padding:.78rem; font-size:.9rem }
+.headers { color:var(--muted); font-size:.78rem; margin-top:1rem; border-bottom:1px solid var(--rule) }
+.headers h3 { margin:0; text-align:left; color:var(--ink) }
+.method { border:1px solid transparent; border-bottom-color:var(--rule); border-radius:0;
+  font-weight:500; background:transparent }
+.method .name { text-align:left; font-weight:650 }
+.method small { display:block; color:var(--muted); font-weight:500; font-size:.76rem }
+button.method .name { text-decoration:underline; text-decoration-color:#9baea7; text-underline-offset:.24rem }
+.method:disabled { cursor:default; color:var(--ink); background:#f3f4f0; opacity:1; border-color:transparent }
+.method:disabled .name { text-decoration:none }
+.method[aria-pressed=true] { background:var(--tint); border-color:var(--later); border-radius:7px }
+.method[aria-pressed=true] .name { text-decoration:none }
+.method[aria-pressed=true] .name::before { content:"✓ "; color:var(--later) }
+.method svg { height:.55rem; width:100%; grid-column:1/-1; border-radius:2px; background:#e4e9e6 }
+.method rect { fill:var(--review) }
+.method rect:nth-child(2) { fill:var(--change) }
+.method rect:nth-child(3) { fill:var(--later) }
+.value b { font-weight:550 }
+.mobile,.jump { display:none }
+.note { margin-top:1.2rem; font-size:.875rem }
+.ledger { grid-area:ledger }
+table { width:100%; border-collapse:collapse; font-size:.93rem; text-align:right; table-layout:fixed }
+th,td { padding:.5rem .35rem; border-bottom:1px solid var(--rule) }
+th:first-child { text-align:left; width:39% }
+thead th { vertical-align:bottom; white-space:pre-line; line-height:1.35; font-size:.86rem }
+tbody th { font-weight:450 }
+.total { background:#f1f4ef }
+.total th,.total td { font-weight:700 }
+.about,footer { border-top:1px solid var(--rule); margin-top:1.5rem; padding:1rem 0 }
+.about p { max-width:84ch }
+summary { font-weight:650 }
+footer { font-size:.85rem; color:var(--muted); margin-top:0 }
+@media(max-width:61rem) {
+  .layout { grid-template-columns:100%; grid-template-areas:"result" "form" "chart" "ledger" }
+  form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:1rem }
+  .heading,.check,#problem { grid-column:1/-1 }
+  .field { grid-template-columns:1fr 4rem 2.4rem }
+}
+@media(max-width:47rem) {
+  form { display:block }
+  .jump { display:inline-block; color:var(--later); padding:.75rem 0 .25rem; font-weight:600; text-underline-offset:.25rem }
+  .field { grid-template-columns:1fr 5.1rem 2.75rem }
+  .layout { gap:.9rem }
+  .headers span { display:none }
+  .headers { display:block }
+  .method { grid-template-columns:repeat(4,minmax(0,1fr)); padding:.8rem .45rem; font-size:.88rem }
+  .name { grid-column:1/-1 }
+  .name small { display:inline-block; margin-left:.6rem }
+  .value { text-align:left }
+  .mobile { display:block; color:var(--muted); font-size:.74rem; font-weight:450 }
+  table { font-size:.85rem }
+}
+@media(max-width:39rem) {
+  .pick { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.6rem }
+  .pick label { grid-column:1 }
+  #swap { grid-area:1/2/3/3 }
+  .pairs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:34rem) {
+  .metrics { grid-template-columns:1fr; gap:.7rem }
+  .metrics div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center }
+  .metrics strong { font-size:1.45rem; margin:0 }
+  .metrics span { grid-column:1/-1; font-size:.83rem }
+  .pick { grid-template-columns:minmax(0,1fr) }
+  #swap { grid-area:3/1; min-height:36px }
+  .pairs button { height:100% }
+  .method { grid-template-columns:1fr 1fr; gap:.6rem }
+  .method .value { display:flex; justify-content:space-between; align-items:baseline; gap:.3rem; flex-wrap:wrap }
+  .value b { font-size:.82rem }
+  .mobile { font-size:.75rem }
+  .headers { margin-top:.6rem }
+  header { gap:9px }
+  header small { font-size:.75rem }
+  .legend { font-size:.78rem; column-gap:.7rem }
+  th,td { padding:.45rem .2rem }
+  thead th { font-size:.78rem }
+}
+@media print {
+  body { padding:0; max-width:none; print-color-adjust:exact }
+  .layout { display:block }
+  form,section { margin-bottom:1rem; break-inside:avoid }
+  form { display:none }
+  .summary { color:black; background:white; border:1px solid }
+  .summary * { color:black !important }
+}
+
+.pick { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.note { margin-top:.75rem }
+#matrix th:first-child { width:25% }
+#matrix button { text-align:left; width:100%; color:var(--ink); line-height:1.25 }
+#matrix button[aria-pressed=true] { background:var(--ink); color:white; border-color:var(--ink) }
+#matrix td { font-size:.88rem }
+.ledger table+table { margin-top:1.75rem }
+@media(min-width:47.01rem) and (max-width:61rem) {
+  form { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:39rem) {
+  .pick { grid-template-columns:minmax(0,1fr) }
+  .compare { padding-inline:.65rem }
+  #matrix th,#matrix td,#matrix button { font-size:.76rem; padding:.4rem .12rem }
+}
+@media print {
+  .ledger { break-inside:auto }
+  tr { break-inside:avoid }
+}
+</style>
+</head>
+<body>
+<header><strong>JJM</strong><span>Rule proposals</span><small>Offline simulation</small></header>
+<main>
+<h1>When do draft rules save work?</h1>
+<p class="intro">Compare each title model with its own results on 391 Wikinews stories without rules.
+<b>All proposals are drafts. This simulation cannot approve or apply them.</b>
+Human work and repeat batches are estimates.</p>
+<noscript>Enable JavaScript to calculate scenarios offline.</noscript>
+<div class="layout" id="app" hidden>
+<section class="summary" aria-label="Comparison with no rules">
+  <div class="pick">
+    <label>Title model<select id="model"><option value="jev">AutoTrust JEV</option><option value="cpu">JJM small title classifier</option></select></label>
+    <label>Compare with no rules<select id="choice"><option value="screen">Screened drafts</option><option value="all">All drafts</option><option value="alert">Alerts only</option><option value="balance">3-to-1 drafts</option></select></label>
+  </div>
+  <div class="metrics" role="status" aria-atomic="true">
+    <div>Human time<strong id="human"></strong><span id="humanDiff"></span></div>
+    <div>Serial completion<strong id="serial"></strong><span id="serialDiff"></span></div>
+    <div>After review<strong id="accuracy"></strong><span id="accuracyDiff"></span></div>
+  </div>
+  <p id="summaryNote"></p>
+</section>
+<form id="inputs" aria-label="Costs and review assumptions">
+  <div class="heading"><h2>Assumptions</h2><button id="restore" type="button">Reset</button></div>
+  <fieldset><legend>Reuse</legend>
+    <label class="field">Batches<input id="batches" type="number" min="1" max="10000" step="1" required value="1">
+    <span>× 391</span></label>
+    <div class="presets"><button type="button" id="one">1 batch</button>
+      <button type="button" id="ten">10 batches</button></div>
+    <label class="field">Inspect one draft
+      <input id="seconds_per_rule" type="number" min="0" max="86400" step="1" required value="60">
+      <span>sec</span></label>
+    <label class="check"><input type="checkbox" id="existing">Use existing labeled decision logs</label>
+    <p class="note">Existing logs remove the cost of generating past predictions.
+    Discovery, validation and inspection of every draft still count once.</p>
+  </fieldset>
+  <fieldset><legend>Review per batch</legend>
+    <label class="field">Stories to check
+      <input id="reviews" type="number" min="0" max="391" step="1" required value="39">
+      <span>of 391</span></label>
+    <input id="budget" type="range" min="0" max="391" value="39" aria-label="Stories to check">
+    <div class="presets"><button type="button" id="none">Check none</button>
+      <button type="button" id="all">Check all</button></div>
+    <label class="field">Check one story
+      <input id="review_s" type="number" min="0" max="86400" step="1" required value="15">
+      <span>sec</span></label>
+    <label class="field">Edit one answer
+      <input id="correction_s" type="number" min="0" max="86400" step="1" required value="30">
+      <span>sec</span></label>
+    <label class="field">Repair each miss
+      <input id="downstream_s" type="number" min="0" max="86400" step="1" required value="180">
+      <span>sec</span></label>
+  </fieldset>
+  <fieldset><legend>Reviewer performance</legend>
+    <label class="field">Errors fixed
+      <input id="fix_rate" type="number" min="0" max="100" step="1" required value="80">
+      <span>%</span></label>
+    <label class="field">Correct answers spoiled
+      <input id="spoil_rate" type="number" min="0" max="100" step="1" required value="2">
+      <span>%</span></label>
+    <button type="button" id="perfect">Try error-free review</button>
+  </fieldset>
+  <p id="problem" role="alert" hidden></p>
+  <a class="jump" href="#model">Back to comparison ↑</a>
+</form>
+<section class="compare" aria-labelledby="compareTitle">
+  <h2 id="compareTitle">Compare draft policies</h2>
+  <p id="screenNote"></p>
+  <p id="balanceNote" class="note" hidden><b>Exploratory 3-to-1 drafts</b> require at least two fixes,
+  a majority of triggers fixed and at least three fixes per loss in historical validation.
+  Zero losses also qualify when the first two conditions hold.</p>
+  <table id="matrix"><thead><tr><th scope="col">Scenario</th><th scope="col">Raw match</th>
+    <th scope="col">After review</th><th scope="col">Human time</th><th scope="col">Serial time</th></tr></thead>
+    <tbody id="rows"></tbody></table>
+  <p class="note">Select a scenario for details. Regular queues start with the smallest gaps between the
+  top two original scores. Alerts move screened matches ahead without changing answers.
+  Adjusting the review depth takes a longer or shorter prefix of each fixed queue.</p>
+</section>
+<section class="ledger" aria-labelledby="ledgerTitle">
+  <h2 id="ledgerTitle">Check the numbers</h2>
+  <p>Accuracy means agreement with historical section tags. Expected matches include review and
+  exclude later repairs. Fractional counts are averages under your assumptions.</p>
+  <table><thead><tr><th scope="col">Per batch</th><th scope="col" id="selected"></th>
+    <th scope="col">No rules</th></tr></thead><tbody id="quality"></tbody></table>
+  <table><thead><tr><th scope="col" id="horizon"></th><th scope="col" id="selectedTime"></th>
+    <th scope="col">No rules</th></tr></thead><tbody id="timeRows"></tbody></table>
+  <p class="note">The first cheaper batch count is the first number of comparable batches whose total
+  beats no rules. A tie saves nothing. “Never” means recurring costs are at least as high.</p>
+</section>
+</div>
+<details class="about"><summary>How the simulation works</summary>
+  <p>The default strict screen requires at least two fixes, no lost matches and a majority of triggers fixed
+  in validation. Every draft costs inspection time, including those the screen rejects.</p>
+  <p>Each change costs editing time, even when it spoils a correct answer. Later repairs cover unreviewed
+  errors, failed corrections and new mistakes. Serial completion adds machine and human time without overlap.
+  Estimates assume stable workloads and exclude common model fitting, startup and file access.</p>
+</details>
+</main>
+<footer>Wikinews contributors via MegaRhyme · CC BY 2.5 · Derived counts only</footer>
+<script type="application/json" id="evidence">{"jev":{"name":"AutoTrust JEV","proposals":8,"screened":0,"paths":{"base":{"flags":[0,1,0,1,0,1,0,0,1,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,1,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"machine_s":162.321619},"all":{"flags":[0,1,0,1,0,1,0,0,1,0,0,0,1,0,0,0,0,1,1,1,0,0,1,1,0,0,1,0,0,0,0,1,0,1,0,1,1,1,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"machine_s":162.51074069999999},"screen":{"flags":[0,1,0,1,0,1,0,0,1,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,1,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"machine_s":162.321619},"alert":{"flags":[0,1,0,1,0,1,0,0,1,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,1,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"machine_s":162.321619},"balance":{"flags":[0,1,0,1,0,1,0,0,1,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,1,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"machine_s":162.321619}},"setup_s":5.5606518,"history_s":571.3995856,"balanced":0},"cpu":{"name":"JJM small title classifier","proposals":8,"screened":0,"paths":{"base":{"flags":[0,0,1,0,0,0,1,1,1,1,0,0,1,0,0,0,0,0,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,1,0,1,0,0,0,0,0,0,0,0,1,0,1,1,1,1,0,0,1,0,1,0,0,0,0,1,1,1,1,0,1,1,1,1,1,1,0,1,0,0,1,1,0,0,0,1,0,1,1,0,1,1,1,1,1,0,1,0,1,1,0,1,0,0,0,0,1,0,1,0,1,0,0,1,0,1,0,0,0,1,0,0,1,0,1,0,0,1,0,0,0,0,0,1,0,0,1,0,1,1,0,0,1,0,0,0,0,1,1,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"machine_s":1.6971325},"all":{"flags":[0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,1,0,0,1,1,0,0,1,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,1,0,1,1,0,1,0,0,1,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,1,1,0,1,0,0,1,0,1,0,0,0,0,1,0,0,1,1,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0,0,1,1,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"machine_s":1.9541996},"screen":{"flags":[0,0,1,0,0,0,1,1,1,1,0,0,1,0,0,0,0,0,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,1,0,1,0,0,0,0,0,0,0,0,1,0,1,1,1,1,0,0,1,0,1,0,0,0,0,1,1,1,1,0,1,1,1,1,1,1,0,1,0,0,1,1,0,0,0,1,0,1,1,0,1,1,1,1,1,0,1,0,1,1,0,1,0,0,0,0,1,0,1,0,1,0,0,1,0,1,0,0,0,1,0,0,1,0,1,0,0,1,0,0,0,0,0,1,0,0,1,0,1,1,0,0,1,0,0,0,0,1,1,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"machine_s":1.6971325},"alert":{"flags":[0,0,1,0,0,0,1,1,1,1,0,0,1,0,0,0,0,0,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,1,0,1,0,0,0,0,0,0,0,0,1,0,1,1,1,1,0,0,1,0,1,0,0,0,0,1,1,1,1,0,1,1,1,1,1,1,0,1,0,0,1,1,0,0,0,1,0,1,1,0,1,1,1,1,1,0,1,0,1,1,0,1,0,0,0,0,1,0,1,0,1,0,0,1,0,1,0,0,0,1,0,0,1,0,1,0,0,1,0,0,0,0,0,1,0,0,1,0,1,1,0,0,1,0,0,0,0,1,1,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"machine_s":1.6971325},"balance":{"flags":[0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,1,0,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,1,0,0,0,0,1,0,1,1,0,1,0,1,1,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1,1,1,1,1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,1,1,0,0,1,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,1,1,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"machine_s":1.9886154}},"setup_s":7.045888,"history_s":7.5442489,"balanced":4}}</script>
+<script>'use strict';
+
+// Match desk_cost.estimate on one batch, with the queue fixed before review.
+function estimate(path, input) {
+  const {flags, machine_s} = path;
+  const {reviews, review_s, correction_s, downstream_s, fix_rate, spoil_rate} = input;
+  const sum = values => values.reduce((a,b) => a+b, 0);
+  const wrong = sum(flags);
+  const caught = sum(flags.slice(0, reviews));
+  const escaped = wrong - caught;
+  const fixed = caught * fix_rate;
+  const introduced = (reviews - caught) * spoil_rate;
+  const unrepaired = escaped + (caught - fixed) + introduced;
+  const inspection = reviews * review_s;
+  const editing = (fixed + introduced) * correction_s;
+  const repair = unrepaired * downstream_s;
+  const human_s = inspection + editing + repair;
+  return {wrong, caught, escaped, fixed, introduced, unrepaired, matches:flags.length-unrepaired,
+    raw:100*(1-wrong/flags.length), accuracy:100*(1-unrepaired/flags.length),
+    inspection, editing, repair, human_s, machine_s, serial_s:human_s + machine_s};
+}
+
+// As in rules_work.economics, compare the decimal times exactly at ties.
+function firstCheaper(base, ongoing, ...costs) {
+  if (ongoing >= base) return null;
+  const parts = [base, ongoing, ...costs].map(value => {
+    const [number, exp = '0'] = String(value).split('e');
+    const [whole, fraction = ''] = number.split('.');
+    return {digits:BigInt(whole + fraction), power:Number(exp) - fraction.length};
+  });
+  const scale = Math.min(...parts.map(p => p.power));
+  const [a, b, ...fees] = parts.map(p => p.digits * 10n ** BigInt(p.power - scale));
+  return Number(fees.reduce((x,y) => x+y, 0n) / (a-b) + 1n);
+}
+
+function project(model, input) {
+  const n = input.batches;
+  const base = estimate(model.paths.base, input);
+  const totals = {};
+  for (const [key, path] of Object.entries(model.paths)) {
+    const row = estimate(path, input);
+    const approval = key === 'base' ? 0 : model.proposals * input.seconds_per_rule;
+    const discovery = key === 'base' ? 0 : model.setup_s;
+    const history = key === 'base' || input.existing ? 0 : model.history_s;
+    const setup = discovery + history;
+    const human = row.human_s * n + approval;
+    const machine = row.machine_s * n + setup;
+    totals[key] = {...row, approval, discovery, history, human, machine, serial:human+machine,
+      checks:row.inspection*n, changes:row.editing*n, repairs:row.repair*n, run:row.machine_s*n,
+      human_saved_s:(base.human_s-row.human_s)*n - approval,
+      serial_saved_s:(base.serial_s-row.serial_s)*n - approval - setup,
+      human_break_even:firstCheaper(base.human_s, row.human_s, approval),
+      serial_break_even:firstCheaper(base.serial_s, row.serial_s, approval, setup)};
+  }
+  return totals;
+}
+
+function start() {
+  const $ = id => document.getElementById(id);
+  const models = JSON.parse($('evidence').textContent);
+  const add = (parent, tag, text = '') => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  };
+  const number = x => x > 0 && x < .01 ? '<0.01' : String(Number(x.toFixed(2)));
+  const time = x => x >= 60 ? number(x/60) + ' min' : number(x) + ' s';
+  const percent = x => number(x) + '%';
+  const savings = x => Math.abs(x) < 1e-9 ? 'No change' :
+    time(Math.abs(x)) + (x > 0 ? ' saved' : ' more');
+  const cheaper = x => x === null ? 'Never' : String(x);
+  const names = {base:'No rules'};
+  for (const o of $('choice').options) names[o.value] = o.textContent;
+  const rows = {};
+  for (const [key, name] of Object.entries(names)) {
+    const row = add($('rows'), 'tr');
+    const title = add(row, 'th');
+    title.scope = 'row';
+    let button;
+    if (key === 'base') title.textContent = name;
+    else {
+      button = add(title, 'button', name);
+      button.type = 'button';
+      button.onclick = () => { $('choice').value = key; render(); };
+    }
+    rows[key] = {row, button, cells:Array.from({length:4}, () => add(row,'td'))};
+  }
+
+  function metric(id, value, change, note) {
+    $(id).textContent = value;
+    const diff = $(id+'Diff');
+    diff.textContent = note;
+    diff.className = Math.abs(change) < 1e-9 ? '' : change > 0 ? 'less' : 'more';
+  }
+
+  function table(id, a, b, fields) {
+    $(id).replaceChildren();
+    for (const [label, key, format, total] of fields) {
+      const row = add($(id), 'tr');
+      if (total) row.className = 'total';
+      add(row, 'th', label).scope = 'row';
+      add(row, 'td', format(a[key]));
+      add(row, 'td', format === savings || format === cheaper ? '—' : format(b[key]));
+    }
+  }
+
+  let input;
+  function render() {
+    const invalid = $('inputs').querySelector('input:invalid');
+    $('problem').hidden = !invalid;
+    if (invalid) {
+      $('problem').textContent = 'Enter a whole number from ' + invalid.min + ' to ' + invalid.max +
+        '. Results use the last valid assumptions.';
+      if (!input) return;
+    } else {
+      input = {existing:$('existing').checked};
+      for (const field of $('inputs').querySelectorAll('input[type=number]')) {
+        input[field.id] = field.valueAsNumber / (field.id.endsWith('_rate') ? 100 : 1);
+      }
+      $('budget').value = input.reviews;
+    }
+    const model = models[$('model').value];
+    for (const option of $('choice').options) {
+      option.hidden = option.disabled = !model.paths[option.value];
+    }
+    if (!model.paths[$('choice').value]) $('choice').value = 'screen';
+    const key = $('choice').value;
+    const results = project(model, input);
+    const a = results[key], b = results.base;
+    metric('human', time(a.human), a.human_saved_s, savings(a.human_saved_s));
+    metric('serial', time(a.serial), a.serial_saved_s, savings(a.serial_saved_s));
+    const diff = a.accuracy - b.accuracy;
+    metric('accuracy', percent(a.accuracy), diff, Math.abs(diff) < 1e-9 ? 'Same as no rules' :
+      number(Math.abs(diff)) + (diff > 0 ? ' points higher' : ' points lower'));
+    const batches = input.batches + (input.batches === 1 ? ' batch' : ' batches');
+    $('summaryNote').textContent = (key === 'balance' ? 'Exploratory · ' : '') +
+      'Compared with no rules over ' + batches + ' · ' +
+      input.reviews + ' checks per batch · ' + time(a.approval) + ' for draft inspection once';
+    $('screenNote').textContent = model.name + ' · ' + model.screened + ' of ' + model.proposals +
+      ' drafts met the strict screen. ' +
+      (model.paths.balance ? model.balanced + ' met the exploratory 3-to-1 screen. ' : '') +
+      'Times cover ' + batches + '.';
+    $('balanceNote').hidden = !model.paths.balance;
+    for (const [code, {row, button, cells}] of Object.entries(rows)) {
+      const r = results[code];
+      row.hidden = !r;
+      if (!r) continue;
+      row.className = code === key ? 'total' : '';
+      if (button) button.setAttribute('aria-pressed', String(code === key));
+      [percent(r.raw), percent(r.accuracy), time(r.human), time(r.serial)]
+        .forEach((v, i) => { cells[i].textContent = v; });
+    }
+    $('selected').textContent = $('selectedTime').textContent = names[key];
+    $('horizon').textContent = 'Total for ' + batches;
+    table('quality', a, b, [
+      ['Raw accuracy','raw',percent], ['Errors before review','wrong',number],
+      ['Errors inside review','caught',number], ['Errors outside review','escaped',number],
+      ['Expected fixes','fixed',number], ['New mistakes','introduced',number],
+      ['Errors left','unrepaired',number], ['Matches after review','matches',number],
+      ['After-review accuracy','accuracy',percent,true]
+    ]);
+    table('timeRows', a, b, [
+      ['Past predictions','history',time], ['Discovery and validation','discovery',time],
+      ['Batch processing','run',time], ['Machine time','machine',time,true],
+      ['Inspect drafts once','approval',time], ['Check answers','checks',time],
+      ['Edit answers','changes',time], ['Later repairs','repairs',time],
+      ['Human time','human',time,true], ['Serial completion','serial',time,true],
+      ['Human time vs baseline','human_saved_s',savings], ['Serial time vs baseline','serial_saved_s',savings],
+      ['First cheaper batch count · human','human_break_even',cheaper],
+      ['First cheaper batch count · serial','serial_break_even',cheaper]
+    ]);
+  }
+
+  $('choice').onchange = $('model').onchange = render;
+  $('inputs').oninput = event => {
+    if (event.target === $('budget')) $('reviews').value = $('budget').value;
+    render();
+  };
+  $('inputs').onsubmit = event => event.preventDefault();
+  $('restore').onclick = () => {
+    $('inputs').reset();
+    $('model').value = 'jev';
+    $('choice').value = 'screen';
+    render();
+  };
+  $('none').onclick = () => { $('reviews').value = 0; render(); };
+  $('all').onclick = () => { $('reviews').value = $('budget').max; render(); };
+  $('one').onclick = () => { $('batches').value = 1; render(); };
+  $('ten').onclick = () => { $('batches').value = 10; render(); };
+  $('perfect').onclick = () => { $('fix_rate').value = 100; $('spoil_rate').value = 0; render(); };
+  render();
+  $('app').hidden = false;
+}
+
+if (typeof document !== 'undefined') start();
+</script>
+</body></html>
