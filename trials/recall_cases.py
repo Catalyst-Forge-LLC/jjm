@@ -16,7 +16,8 @@ from trials.news_timing import OPTIONS
 PERIODS = {"june": "June 2014", "repeat": "July–August 2014 replay"}
 ARMS = {
     "wait": ("Wait", "Ask on the first later match. Assume every request is accepted."),
-    "case": ("Case", "Check only this headline. Matching drafts stay inactive."),
+    "case": ("Case", "Show earlier evidence for each matching headline with current support. "
+             "Check it once, using the ordinary queue when possible. Matching drafts stay inactive."),
     "selective": ("Selective", "Accept only if earlier support still qualifies and the proposed "
                    "section ranks second on this headline. Discard declined drafts."),
 }
@@ -81,14 +82,15 @@ def _outcome(event, row, case):
     retired, impact = event["retired"], event["impact"]
     original, answer, after = (event[k] for k in ("original", "answer", "after"))
     if (type(queued) is not bool or (accepted is None) != case or not case and type(accepted) is not bool
-            or case and (queued or answer != original) or not (case or queued) and after != answer
+            or case and answer != original or not (case or queued) and after != answer
             or retired is not None and (not accepted or type(retired) is not int or retired < row.block)):
         raise ValueError("Inconsistent decision or check")
     if case:
         decision = "One case only · No rule activated"
+        check = "Ordinary check, already queued" if queued else "Additional check"
     else:
         decision = "Rule accepted" if accepted else "Rule declined"
-    check = "Ordinary check" if queued else "Extra check" if case else "No check"
+        check = "Ordinary check" if queued else "No check"
     if answer == original:
         result = "Original choice kept"
     elif answer == row.tag:
@@ -126,6 +128,7 @@ def _history(key, period, arm, events, rows):
     case = arm == "case"
     title, description = ARMS[arm]
     cards = []
+    item = "Match" if case else "Request"
     for index, event in enumerate(events, 1):
         uid = event["uid"]
         if type(uid) is not int or uid not in rows:
@@ -133,17 +136,22 @@ def _history(key, period, arm, events, rows):
         row = rows[uid]
         evidence = _evidence(event, row, rows)
         outcome = _outcome(event, row, case)
-        cards.append(f"""<details><summary><span class="tag">Request {index}</span>{row.heading()}</summary>
+        cards.append(f"""<details><summary><span class="tag">{item} {index}</span>{row.heading()}</summary>
 <div class="inside">{evidence}{outcome}</div></details>""")
     if case:
-        totals = f"Extra inspection time {15*len(events)} s"
+        if len({e["uid"] for e in events}) != len(events):
+            raise ValueError("Only one case check per headline")
+        queued = sum(e["queued"] for e in events)
+        extra = len(events) - queued
+        totals = (f"Matches {len(events)} · Already queued {queued} · Additional checks {extra} · "
+                  f"Extra inspection time {15*extra} s")
     else:
         accepted = sum(e["accepted"] for e in events)
         retired = sum(e["retired"] is not None for e in events)
-        totals = (f"Accepted {accepted} · Declined {len(events)-accepted} · Withdrawn {retired} · "
+        totals = (f"Requests {len(events)} · Accepted {accepted} · Declined {len(events)-accepted} · Withdrawn {retired} · "
                   f"Decision and withdrawal time {60*len(events)+30*retired} s")
     return f"""<section id="{key}"><h2>{period} · {title}</h2>
-<p>{description}</p><p class="meta">Requests {len(cards)} · {totals}</p>
+<p>{description}</p><p class="meta">{totals}</p>
 {''.join(cards) or '<p>No requests in this history.</p>'}
 <a href="#top">Back to histories ↑</a></section>"""
 
@@ -187,7 +195,8 @@ section retires the rule after that block.</p>
 <p class="intro">Modeled human time is 60 seconds per rule decision including declines, 30 per
 withdrawal, 15 per inspection, 30 per edit and 180 per remaining error to repair.
 The subtotals below cover only policy decisions and withdrawals or extra inspections.
-An ordinary check is a separate task from a rule decision.</p>
+An ordinary check is a separate task from a rule decision. Showing prior evidence for an
+already queued headline adds no inspection charge.</p>
 </div></details>{''.join(sections)}
 </main><footer>Local inspection only. Includes headlines from UCI News Aggregator by Fabio Gasparetti ·
 CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/</footer>

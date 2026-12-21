@@ -70,6 +70,29 @@ def test_case_inspection_decline_and_multiple_rule_requests(tmp_path, histories)
     assert wait.count("Widget &amp; Co") == 2 and "Requests 2" in wait and "Active at the end" in wait
 
 
+@pytest.mark.parametrize("already_queued", [False, True])
+def test_case_matches_use_the_existing_queue_once(tmp_path, histories, already_queued):
+    cases = histories[1]["june"]["case"]
+    cases[0]["queued"] = already_queued
+    cases.append(dict(cases[0], uid=NOW+1, queued=True, after=C))
+    html = write_cases(tmp_path / "queued.html", *histories).read_text(encoding="utf8")
+    case = _section(html, "june-case")
+    assert "Ordinary check, already queued · Corrected a miss" in case
+    assert case.count("No rule activated") == 2 and "Unreviewed" not in case
+    if already_queued:
+        assert "Matches 2 · Already queued 2 · Additional checks 0 · Extra inspection time 0 s" in case
+    else:
+        assert "Additional check · Spoiled a match" in case
+        assert "Matches 2 · Already queued 1 · Additional checks 1 · Extra inspection time 15 s" in case
+
+
+def test_reject_duplicate_case_checks(tmp_path, histories):
+    cases = histories[1]["june"]["case"]
+    cases.append(dict(cases[0], rule=[A, B, "runner", "", False]))
+    with pytest.raises(ValueError, match="one case check"):
+        write_cases(tmp_path / "duplicate.html", *histories)
+
+
 @pytest.mark.parametrize("change", [
     dict(uid=999), dict(block=3), dict(lag=1), dict(fixes=[NOW+1]), dict(uid=NOW+1, losses=[NOW]),
     dict(fixes=[2, 2]), dict(losses=[2]), dict(retired=1), dict(impact=[1, 1, 1]),
