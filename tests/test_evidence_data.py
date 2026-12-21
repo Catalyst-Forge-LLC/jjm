@@ -25,3 +25,13 @@ def test_new_sample_disjoint_from_earlier_test_manifests():
         assert 1 <= len(candidates) <= d.LIMIT
         assert sorted(set(n for n, _ in candidates)) == [n for n, _ in candidates]
     assert len({tuple(d.order(i, ids)) for i in range(3)}) == 3
+
+def test_extraction_change_invalidates_training_digest():
+    from datetime import date
+
+    row = (1, date(2012, 1, 1), "A title", "health")
+    body = "Researchers presented their study to an audience on Friday at the annual meeting."
+    # Earlier manifest entries include a null when the title alone was used.
+    assert d.training_digest([row], [{"text": "Health"}]) == d.fingerprint(
+        [d.wiki_data.identity(row) + [None]])
+    assert d.training_digest([row], [{"text": body}]) != d.training_digest([row], [{"text": body + " New."}])

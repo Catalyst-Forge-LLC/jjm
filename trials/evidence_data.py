@@ -39,6 +39,15 @@ def order(rnd, ids):
     return sorted(ids, key=lambda i: fingerprint(["evidence", rnd, i]))
 
 
+def training_digest(train, raw):
+    """Bind the extracted prose as well as the title to the earlier desk manifest."""
+    entries = []
+    for row in train:
+        value = desk_data.lead(raw[row[0]-1]["text"])
+        entries.append(wiki_data.identity(row) + [fingerprint(value) if value else None])
+    return fingerprint(entries)
+
+
 def split(archive, freeze=False):
     raw = wiki_data.records(archive)
     train, test, later = [], [], []
@@ -58,7 +67,7 @@ def split(archive, freeze=False):
     prior = json.loads(wiki_data.MANIFEST.read_bytes())
     identity = wiki_data.identity
     if (fingerprint(desk) != PLAN["previous"] or fingerprint(prior) != desk["plan"]["prior"]
-            or prior["plan"] != wiki_data.PLAN
+            or prior["plan"] != wiki_data.PLAN or training_digest(train, raw) != desk["train"]
             or fingerprint(list(map(identity, train))) != prior["train_digest"]
             or list(map(identity, later)) != prior["test"] + [row[:4] for row in desk["sample"]]
             or len(test) != N or {r[0] for r in test} & {r[0] for r in train + later}):

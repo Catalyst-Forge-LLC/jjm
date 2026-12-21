@@ -48,7 +48,8 @@ def check_decision(m, uid, row, lines):
 def audit(data, manifest):
     if (manifest["plan"] != PLAN or data["manifest"] != fingerprint(manifest)
             or data["model"] != DIGEST or not data["ollama"] or not positive(data["warm_ns"])
-            or any(not positive(data["fits"][key]["ns"]) or data["fits"][key]["fitted"] != 3677
+            or any(not positive(data["fits"][key]["ns"]) or not positive(data["fits"][key]["fitted"])
+                   or data["fits"][key]["fitted"] != 3677
                    for key in ("cpu", "passage"))):
         raise ValueError("Invalid manifest, fit or runtime identity")
     labels = {i: y for i, y, *_ in manifest["sample"]}
