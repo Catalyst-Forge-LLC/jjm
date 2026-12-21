@@ -1,0 +1,59 @@
+.controls {grid-area:form}
+.layout > * {min-width:0}
+.pick {grid-template-columns:repeat(3,minmax(0,1fr))}
+#period {display:block;font-weight:600;margin-top:1.2rem}
+.timeline {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;margin-top:.45rem}
+.timeline button {min-width:42px;font-size:1.25rem;line-height:1}
+.timeline button:disabled {opacity:.55;cursor:default}
+.timeline input {accent-color:#9bdfc6}
+.metrics {grid-template-columns:repeat(4,minmax(0,1fr));margin-top:1rem}
+.metrics strong {font-size:clamp(1.35rem,2.25vw,1.9rem)}
+.field {margin:.8rem 0}
+form .note {margin-top:1rem}
+.compare label,.compare p,details {font-size:.9rem}
+.compare label {display:flex;align-items:center;gap:.5rem}
+.plot {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35rem .65rem;margin:1.3rem 0 .65rem}
+.axis,.plot .scale {color:var(--muted);font-size:.8rem}
+.axis {display:flex;flex-direction:column;justify-content:space-between;align-items:end;margin-block:-.58rem}
+.plot .scale {grid-column:2}
+#trend {width:100%;height:10rem;border-block:1px solid var(--rule);overflow:visible}
+.marker {fill:#e7e0c8}
+.zero {fill:#728784}
+rect.less {fill:#096957}
+rect.more {fill:#a24c24}
+#point {font-weight:650;color:var(--ink)}
+.compare table th:first-child {width:14%}
+.compare table {table-layout:auto}
+.scroll,.compare details {overflow-x:auto}
+#costs {min-width:32rem}
+#costs th:first-child {width:30%}
+.picked {background:var(--tint)}
+.picked th,.picked td {font-weight:700}
+.ledger details,.compare details {padding-top:.85rem;border-top:1px solid var(--rule)}
+details table {margin-top:.75rem}
+.about {grid-area:about;margin-top:1.1rem;padding-inline:.3rem}
+dl {margin:1rem 0 0}
+dt {font-weight:650;margin-top:.65rem}
+dd {margin:0;color:var(--muted)}
+@media(max-width:61rem) {
+  .controls {display:contents}
+  .layout {grid-template-areas:"result" "chart" "form" "ledger" "about"}
+  form {display:block}
+  fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
+  .field {margin:.35rem 0}
+}
+@media(max-width:44rem) {
+  .pick {grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+  .pick label:first-child {grid-column:1/-1}
+  .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics div {display:block}
+  .metrics strong {margin:.15rem 0}
+  fieldset {display:block}
+}
+@media(max-width:39rem) {
+  .pick label {grid-column:auto}
+}
+@media(max-width:25rem) {
+  .pick {grid-template-columns:1fr}
+  .metrics strong {font-size:1.22rem}
+}
