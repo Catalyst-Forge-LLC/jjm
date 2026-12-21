@@ -48,7 +48,26 @@ def test_review_shows_original_matches_and_misses_and_no_automatic_decisions(tmp
         write_review(out, packet)
 
 
-@pytest.mark.parametrize("bad", ["study", "duplicate", "counts", "negative", "boolean", "blank"])
+def test_optional_word_lists_and_rule_conditions_stay_readable_and_escaped(tmp_path, packet):
+    packet.update(model="Classifier <A>", vocabulary={"First & second": ["zebra", "apple", "A&B"], "Other": []})
+    first, second = packet["rules"][0]["examples"]
+    first.update(lead="Short <lead> & </p>", runner="Local & city", gap=.049999,
+                 cues=["zebra", "</strong><script>"])
+    second.update(gap=0.0, cues=[])
+    html = write_review(tmp_path / "with-evidence.html", packet).read_text(encoding="utf8")
+    assert "Original classifier <strong>Classifier &lt;A&gt;" in html
+    assert "Title and lead count once together" in html and "at least 70%" in html
+    assert "<details><summary>First &amp; second (3)</summary>" in html
+    assert "<ol><li>zebra</li><li>apple</li><li>A&amp;B</li></ol>" in html
+    assert "Other (0)" in html and "No words qualified." in html
+    assert "Short &lt;lead&gt; &amp; &lt;/p&gt;" in html and "Runner-up <strong>Local &amp; city" in html
+    assert "Top two score gap <strong>0.049999" in html and "Top two score gap <strong>0.0" in html
+    assert "Matched words <strong>zebra, &lt;/strong&gt;&lt;script&gt;" in html
+    assert "Matched words <strong>None" in html and html.count('<p class="lead">') == 1
+    assert html.count("<script>") == 1
+
+
+@pytest.mark.parametrize("bad", ["study", "duplicate", "counts", "negative", "boolean", "blank", "gap", "cues"])
 def test_bad_packets_do_not_create_files(tmp_path, packet, bad):
     first = packet["rules"][0]
     if bad == "study":
@@ -61,6 +80,10 @@ def test_bad_packets_do_not_create_files(tmp_path, packet, bad):
         first["discovery"]["losses"] = -1
     elif bad == "boolean":
         first["validation"]["fixes"] = True
+    elif bad == "gap":
+        first["examples"][0]["gap"] = float("nan")
+    elif bad == "cues":
+        first["examples"][0]["cues"] = "not an array"
     else:
         first["proposal"] = " "
     out = tmp_path / "invalid.html"
@@ -81,6 +104,8 @@ def test_empty_packet_and_no_examples(tmp_path, packet):
 @pytest.mark.skipif(not shutil.which("node"), reason="Node needed for local download test")
 @pytest.mark.parametrize("n", [0, 4])
 def test_download_exact_draft_and_changes_without_a_browser(tmp_path, packet, n):
+    packet.update(model="Sample", vocabulary={"Local": ["town"]})
+    packet["rules"][0]["examples"][0].update(gap=.25, runner="Other", lead="Town news.", cues=["town"])
     packet["rules"] = packet["rules"][:n]
     html = write_review(tmp_path / "draft.html", packet).read_text(encoding="utf8")
     script = html.split("<script>")[1].split("</script>")[0]

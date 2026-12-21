@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from html import escape
+from math import isfinite
 from pathlib import Path
 import re
 
@@ -26,14 +27,46 @@ def _evidence(period, counts):
 <td><strong>{delta}</strong></td></tr>"""
 
 
+def _words(items):
+    if not isinstance(items, list):
+        raise ValueError("Expected a list of words")
+    return [_text(item) for item in items]
+
+
+def _vocabulary(sections):
+    if not sections:
+        return ""
+    lists = []
+    for name, words in sections.items():
+        items = "".join(f"<li>{word}</li>" for word in _words(words))
+        content = f"<ol>{items}</ol>" if items else "<p>No words qualified.</p>"
+        lists.append(f"<details><summary>{_text(name)} ({len(words)})</summary>{content}</details>")
+    return f"""<section class="vocabulary" aria-labelledby="words">
+<h2 id="words">Section word lists</h2>
+<p>Words seen in at least five training articles, at least 70% in that section.
+Title and lead count once together. The lead is the first eligible paragraph.</p>
+{''.join(lists)}</section>"""
+
+
 def _example(example):
     title, answer, tag, period = (_text(example[k]) for k in ("title", "choice", "tag", "period"))
     status = ('<b class="match">Original match</b>' if answer == tag
               else '<b class="miss">Original miss</b>')
+    lead = f'<p class="lead"><b>Lead</b> {_text(example["lead"])}</p>' if example.get("lead") else ""
+    labels = [("Original answer", answer), ("Archive tag", tag)]
+    if example.get("runner"):
+        labels.append(("Runner-up", _text(example["runner"])))
+    if "gap" in example:
+        gap = example["gap"]
+        if type(gap) not in (int, float) or not isfinite(gap) or gap < 0:
+            raise ValueError("Invalid score gap")
+        labels.append(("Top two score gap", gap))
+    if "cues" in example:
+        labels.append(("Matched words", ", ".join(_words(example["cues"])) or "None"))
+    info = "".join(f"<span>{label} <strong>{value}</strong></span>" for label, value in labels)
     return f"""<li><div class="meta">{period} · {status}</div>
-<div class="headline">{title}</div>
-<div class="labels"><span>Original answer <strong>{answer}</strong></span>
-<span>Archive tag <strong>{tag}</strong></span></div></li>"""
+<div class="headline">{title}</div>{lead}
+<div class="labels">{info}</div></li>"""
 
 
 def _proposal(rule, number):
@@ -51,7 +84,7 @@ def _proposal(rule, number):
 <thead><tr><th scope="col">Period</th><th scope="col">Cases</th><th scope="col">Fixes</th>
 <th scope="col">Losses</th><th scope="col">Net</th></tr></thead>
 <tbody>{_evidence("Discovery", rule["discovery"])}{_evidence("Validation", rule["validation"])}</tbody></table>
-<h3>Example headlines</h3>{examples}
+<h3>Examples</h3>{examples}
 <fieldset disabled>
 <legend>Your decision for {key}</legend>
 <div class="actions">{actions}</div>
@@ -71,6 +104,7 @@ def write_review(path: Path, packet: dict) -> Path:
     ids = [_text(rule["id"]) for rule in rules]
     if len(ids) != len(set(ids)) or any("\n" in key or "\r" in key for key in ids):
         raise ValueError("Each proposal needs a unique single-line ID")
+    model = f'<p>Original classifier <strong>{_text(packet["model"])}</strong></p>' if "model" in packet else ""
     cards = "".join(_proposal(rule, i) for i, rule in enumerate(rules, 1))
     if not cards:
         cards = '<article><h2>No proposals in this packet</h2><p>You can download an empty decision list.</p></article>'
@@ -101,13 +135,15 @@ Download before leaving or reloading. Changes stay in this tab until you downloa
 <details><summary>Study digest</summary><code id="study">{study}</code></details>
 </aside>
 <div>
-<p class="guide"><b>Read the evidence.</b> Cases count stories that met the rule.
+{model}
+<p class="guide">Cases count stories that met the rule.
 A fix turns a miss into an archive tag match. A loss does the reverse. Net is fixes minus losses.
 Check the original matches for counterexamples. A miss alone does not mean the rule would help.</p>
+{_vocabulary(packet.get("vocabulary"))}
 <form id="proposals" autocomplete="off" aria-label="Proposed rules">{cards}</form>
 </div></div>
 </main>
-<footer>Example headlines by English Wikinews contributors via MegaRhyme · CC BY 2.5<br>
+<footer>Headlines and any shortened leads by English Wikinews contributors via MegaRhyme · CC BY 2.5<br>
 https://www.megarhyme.com/blog/wikinews-dataset/ · https://creativecommons.org/licenses/by/2.5/</footer>
 <script>{script}</script></body></html>
 """
