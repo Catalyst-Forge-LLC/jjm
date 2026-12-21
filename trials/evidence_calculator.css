@@ -1,0 +1,23 @@
+/* The evidence study uses the desk layout with one extra count per row. */
+.presets button[data-fetch] { padding-inline:.2rem; white-space:nowrap }
+.presets button[aria-pressed=true] { color:white; background:var(--later); border-color:var(--later) }
+#fetchPoint { background:var(--tint); padding:.85rem 1rem; border-left:3px solid var(--later); color:var(--ink) }
+.pairs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)) }
+.pairs button { height:100%; line-height:1.35 }
+.method small { padding-top:.15rem }
+@media(min-width:47.01rem) {
+  .columns { grid-template-columns:1.5fr 1fr 1fr .8fr .54fr .75fr; padding-inline:.6rem }
+}
+@media(min-width:47.01rem) and (max-width:61rem) {
+  form { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:47rem) {
+  .pairs { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .pairs button:first-child { grid-column:1/-1 }
+  .method { grid-template-columns:repeat(5,minmax(0,1fr)) }
+}
+@media(max-width:38rem) {
+  .method { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .method .value { display:flex; justify-content:space-between; gap:.3rem; align-items:baseline; flex-wrap:wrap }
+  .method .value:last-of-type { grid-column:1/-1 }
+}
