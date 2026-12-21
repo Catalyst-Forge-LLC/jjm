@@ -73,3 +73,23 @@ def audit(data, manifest):
             seen.add(uid)
             index[name][uid] = check_row(row, uid, 0)
     return index
+
+if __name__ == "__main__":
+    import argparse
+
+    from trials.rules_data import split
+    from trials.rules_jev import FROZEN
+
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--archive", type=Path, required=True)
+    cli.add_argument("--out", type=Path, required=True)
+    args = cli.parse_args()
+    manifest, train, batches, raw = split(args.archive)
+    if fingerprint(manifest) != FROZEN:
+        raise ValueError("Unrecognized sample")
+    with args.out.open("x", encoding="utf8", newline="\n") as stream:
+        data = run(train, batches, raw, FROZEN)
+        audit(data, manifest)
+        json.dump(data, stream, separators=(",", ":"), allow_nan=False)
+        stream.write("\n")
+    print("Available", data["available"], "fitted", data["fitted"])

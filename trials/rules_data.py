@@ -60,14 +60,27 @@ def split(archive, *, freeze=False):
     return m, train, batches, raw
 
 
+def check_overlap(train, batches, raw):
+    """Check the actual leads used for training, validation and rule application."""
+    from trials.evidence_overlap import overlap
+
+    earlier = train + batches["discovery"] + batches["validation"]
+    result = overlap(earlier, batches["test"], raw, extract=lambda text: source.passages(text)[:1])
+    result["passage_limit"] = 1
+    return result
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("archive", type=Path)
     cli.add_argument("--freeze", action="store_true")
+    cli.add_argument("--overlap", action="store_true")
     args = cli.parse_args()
-    manifest, *_ = split(args.archive, freeze=args.freeze)
+    manifest, *rows = split(args.archive, freeze=args.freeze)
     if args.freeze:
         with MANIFEST.open("x", encoding="utf8", newline="\n") as stream:
             json.dump(manifest, stream, separators=(",", ":"), ensure_ascii=False)
             stream.write("\n")
     print(fingerprint(manifest), manifest["counts"])
+    if args.overlap:
+        print(json.dumps(check_overlap(*rows), indent=2))
