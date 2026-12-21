@@ -59,7 +59,7 @@ def passages(text):
     return result
 
 
-def partition(raw):
+def eligible_groups(raw):
     """Form components before excluding records so old articles can veto an entire group."""
     keys = [" ".join(re.findall(r"\w+", row["title"].casefold())) for row in raw]
     frequency = Counter(keys)
@@ -76,10 +76,12 @@ def partition(raw):
             label = SECTIONS[matches.pop()]
         dated.append((uid, date.fromisoformat(record["date"]), title, label))
 
+    return (g for g in wiki_data.story_groups(dated) if all(row[3] is not None for row in g))
+
+
+def partition(raw):
     train, calibration, test = [], [], []
-    for group in wiki_data.story_groups(dated):
-        if any(row[3] is None for row in group):
-            continue
+    for group in eligible_groups(raw):
         years = {row[1].year for row in group}
         latest = max(group, key=lambda r: (r[1], -r[0]))
         if max(years) <= PLAN["train_through"]:
