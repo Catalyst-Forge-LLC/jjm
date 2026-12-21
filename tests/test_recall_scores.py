@@ -35,3 +35,11 @@ def test_evidence_replay_and_unobserved_end(monkeypatch):
     result["paths"]["case"]["proof"][1] = "different"
     with pytest.raises(ValueError, match="replay"):
         scores.audit(result, "june", material, full=True)
+
+def test_precedent_reading_cost_only_applies_to_extra_items():
+    case = [dict(extra=2, serial_s=100), dict(extra=4, serial_s=160)]
+    usual = [dict(serial_s=145), dict(serial_s=235)]
+    d = scores.reading_costs(case, usual)
+    assert d["break_even_s"] == 20
+    assert d["serial_s_saved"] == {"0": 60, "15": 15, "30": -30, "60": -120}
+    assert scores.reading_costs([dict(extra=0, serial_s=100)], usual[:1])["break_even_s"] is None

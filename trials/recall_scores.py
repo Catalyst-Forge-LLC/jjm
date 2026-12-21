@@ -6,6 +6,7 @@ import csv
 import io
 import json
 from pathlib import Path
+from statistics import fmean
 
 from trials import feedback_scores as prior, recall_stream as stream
 from trials.feedback_run import read
@@ -78,6 +79,16 @@ def contrasts(histories, ref):
     return summary
 
 
+def reading_costs(case, other):
+    """Exploratory cost of reading the precedent beyond an ordinary inspection."""
+    checks = fmean(r["extra"] for r in case)
+    savings = [b["serial_s"]-a["serial_s"] for a, b in zip(case, other, strict=True)]
+    return dict(break_even_s=fmean(savings)/checks if checks else None,
+                serial_s_saved={str(price): fmean(delta-price*row["extra"]
+                                                  for delta, row in zip(savings, case, strict=True))
+                                for price in (0, 15, 30, 60)})
+
+
 def summarize(record):
     histories, means, paths, cases = {}, {}, {}, {}
     seeds = record["seeds"]
@@ -106,7 +117,9 @@ def summarize(record):
     passes["case"] &= all(c["post"]["mean"] > 0 and c["serial_s"]["mean"] > 0 for c in controls.values())
     wait = means["wait"]
     saved = vs_now["serial_s"]["mean"]
+    reading = {k: reading_costs(histories["case"], histories[k]) for k in ("base", "gap", "random")}
     report = dict(means=means, calls=record["calls"], vs_base=against_base, wait_vs_immediate=vs_now,
+                  case_reading=reading,
                   case_vs_controls=controls, passes=passes, delay_break_even_s=saved/wait["asks"] if wait["asks"] else None,
                   timing_test=vs_now["human_s"]["mean"] > 0 and saved > 0)
     return report, paths, cases
