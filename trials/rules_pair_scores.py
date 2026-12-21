@@ -7,6 +7,7 @@ from pathlib import Path
 from trials import rules_apply as engine, rules_draft as d, rules_pair as pair
 from trials.rules_data import MANIFEST, fingerprint, split
 from trials.rules_review import write_review
+from trials.rules_work import economics
 from trials.rules_scores import BUDGET, batch, compare
 from trials.verify_data import OPTIONS
 from trials.verify_policy import choice, gap, KEYS, ranked
@@ -67,6 +68,8 @@ def score(manifest, log, run, data):
         stats, _ = compare(tags, base, after, measured, (machine, seconds), int(instruction),
                            data["find_ns"]/1e9 if instruction else 0, history if instruction else 0)
         report[mode] = stats
+    report["decline"] = economics(report["base"], report["base"], 1,
+                                  setup_s=history + data["find_ns"]/1e9)
     report["instruction_vs_repeat"] = dict(
         changed=sum(choices["repeat"][i] != choices["instruction"][i] for i in tags),
         fixes=sum(choices["repeat"][i] != y == choices["instruction"][i] for i, y in tags.items()),
@@ -94,8 +97,8 @@ if __name__ == "__main__":
     result = score(m, log, d.read(args.run), d.read(args.pair))
     if args.decisions:
         approved = d.approved(dict(**proposal(m, rows), rules=[dict(id="P01")]), d.read(args.decisions))
-        result = result["instruction" if approved else "base"]
-        print("Offline replay only", approved, result.get("batch", result))
+        result = result["instruction"] if approved else dict(batch=result["base"], first=result["decline"])
+        print("Offline replay only", approved, result["batch"], result["first"])
     else:
         print("Rereads", result["triggered"], result["instruction_vs_repeat"])
         for k in ("repeat", "instruction"):
