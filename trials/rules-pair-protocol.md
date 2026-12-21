@@ -1,0 +1,11 @@
+# Exploratory editorial tie-breaker
+
+Added after looking at JEV discovery and validation examples, before seeing test outcomes. The [main plan](rules-protocol.md) and [small-model sensitivity](rules-sensitivity.md) remain unchanged. None of JEV's eight discovery drafts survived validation. Literal words like "prison" reversed direction.
+
+Use the most frequently confused unordered section pair in discovery and require the same pair to lead in validation. Politics and conflicts versus Crime and law accounted for 30 of 51 discovery disagreements and 28 of 42 validation disagreements. Archive rows 14833 and 18312 describe politicians jailed for specific crimes. Row 18544 describes a prison raid during a conflict. Row 17814 is a counterexample to treating reports of a politician’s arrest as crime. JJM finds the pair. The assistant drafted this proposed policy from earlier cases. It is neither machine-induced wording nor a human approval.
+
+> For Politics and conflicts versus Crime and law, file by the main event. Prefer Crime and law for a specific offense or legal proceeding, even involving a politician. Prefer Politics and conflicts for government policy, protests or organized hostilities, even if police or prisons are involved. Other sections remain available.
+
+Keep every test title decision unless JEV’s original top two sections are exactly that pair. For those titles, measure two independent new requests, an unchanged repeat and the original question with the above instruction appended. Vary which comes first by stable hash. The same four options remain available. Neither request sees a tag, other answer or passage. Accept the second answer in the corresponding simulation. Keep the original 39 review positions. Use the same pin, guards, data and cost assumptions. Stop on incomplete requests.
+
+Report actual reread counts, changes, losses, errors missed, expected matches and time for both paths. Charge one minute once for reviewing the single policy, plus historical model work where decision logs are unavailable. Show how much room remains for drafting time. No human drafting time is available. Treat this as an independent exploratory path using the same historical data, with no automatic activation or retrospective search for better wording.
