@@ -22,7 +22,7 @@ def shingles(text):
     return tokens, {tokens[i:i+WORDS] for i in range(len(tokens)-WORDS+1)}
 
 
-def overlap(train, test, raw):
+def overlap(train, test, raw, *, extract=passages):
     """Index test shingles only. Count each pair of passages once, even across repeated words."""
     test_index = defaultdict(list)
     indexed = {}
@@ -32,7 +32,7 @@ def overlap(train, test, raw):
     for cohort, stories in (("test", test), ("train", train)):
         total = 0
         for row, *_ in stories:
-            for line, value in passages(raw[row-1]["text"] or ""):
+            for line, value in extract(raw[row-1]["text"] or ""):
                 total += 1
                 tokens, grams = shingles(value)
                 shared = Counter(key for gram in grams for key in test_index.get(gram, ()))
