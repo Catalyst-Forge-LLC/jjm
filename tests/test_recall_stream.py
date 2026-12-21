@@ -23,14 +23,17 @@ def test_lag_budget_and_no_double_charging():
     assert now[0][3]["proposals"] == 1 and not wait[0][3]["proposals"]
     assert wait[0][4]["proposals"] == 1
     assert all(r["proposals"] == 0 and r["changed"] == 0 for r in case[0])
-    assert len(case[2]) == sum(row["extra"] for row in case[0]) > 0
+    assert len(case[2]) == sum(row["cards"] for row in case[0]) > 0
     assert len({x["uid"] for x in case[2]}) == len(case[2])
     assert not wait[0][-1]["returns"]
     for i, row in enumerate(case[0]):
         for mode in ("random", "gap"):
             assert row["reviews"] == result[mode][0][i]["reviews"]
             assert row["extra"] == result[mode][0][i]["extra"]
-    assert sum(row["reviews"] for row in case[0]) == 43 + len(case[2])
+    extra = sum(row["extra"] for row in case[0])
+    assert sum(row["reviews"] for row in case[0]) == 43 + extra
+    assert 0 < extra < len(case[2])
+    assert sum(c["queued"] for c in r.annotate(case[2], case[3], case[1])) == len(case[2])-extra
     cards = r.annotate(wait[2], wait[3], wait[1])
     assert cards[0]["impact"][0] > 0 and cards[0]["queued"]
     assert not any(k in wait[2][0] for k in ("after", "impact"))

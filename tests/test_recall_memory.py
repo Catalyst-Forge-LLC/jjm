@@ -80,7 +80,7 @@ def test_overlapping_drafts_do_not_turn_into_duplicate_edits():
         else:
             assert a.story.queued and not s.queued and not m.active
             m.decide(replace(s, uid=4, queued=True))
-            assert len(m.requests) == 1
+            assert [r["uid"] for r in m.requests] == [3, 4]
 
 
 def test_fixed_budget_controls_exclude_already_checked_items():

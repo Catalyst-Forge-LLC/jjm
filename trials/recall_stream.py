@@ -19,7 +19,7 @@ FEATURES = run.HERE/"recall-features.json"
 CPU = run.HERE/"recall-cpu.json"
 JEV = run.HERE/"recall-jev.json"
 KEYS = (*old.COUNT_KEYS, "drafts", "asks", "declines", "lag", "extra", "extra_wrong",
-        "ask_items", "ask_queued", "pending_end", "ns")
+        "ask_items", "ask_queued", "cards", "pending_end", "ns")
 
 
 def inputs(window, cpu=CPU, jev=JEV, features=FEATURES):
@@ -121,6 +121,7 @@ def replay(blocks, tags, seed, mode, budgets=None):
             counts["pending_end"] = len(agent.pending)
             proposals = [r for r in agent.requests[start:] if r["accepted"] is not None]
             asked = {r["uid"] for r in proposals if r["uid"] is not None}
+            counts["cards"] = len(agent.requests)-start-len(proposals)
             counts["proposals"] = len(proposals)
             counts["declines"] = sum(not r["accepted"] for r in proposals)
             counts["asks"] = sum(r["uid"] is not None for r in proposals)

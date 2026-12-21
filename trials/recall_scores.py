@@ -23,7 +23,7 @@ def validate(row):
         raise ValueError("Invalid counts")
     prior.validate_counts({k: row[k] for k in prior.FIELDS})
     if (row["reviews"] > row["n"] or row["extra_wrong"] > row["extra"]
-            or row["extra"] > row["reviews"] or row["outside"] > row["n"]-row["reviews"]
+            or row["cards"] > row["reviews"] or row["extra"] > row["reviews"] or row["outside"] > row["n"]-row["reviews"]
             or row["ask_queued"] > row["ask_items"] or row["ask_items"] > row["asks"]
             or row["declines"] > row["asks"] or row["asks"] > row["proposals"]
             or row["lag"] < row["asks"]):
@@ -55,6 +55,7 @@ def audit(record, window, material, *, full=False):
             now = dict(zip(stream.KEYS, paths["immediate"]["seeds"][i], strict=True))
             if (row["n"] != len(tags) or row["reviews"]-row["extra"] != base_checks
                     or row["correct"]-row["fixes"]+row["losses"] != base["correct"]
+                    or (row["cards"] < row["extra"] if mode == "case" else row["cards"] != 0)
                     or row["extra"] and mode not in EXTRA or row["declines"] and mode != "selective"
                     or mode == "wait" and (row["proposals"] > now["proposals"] or
                         any(row[k] != now[k] for k in ("drafts", "after", "correct", "edits", "retired", "outside")))):
@@ -81,10 +82,10 @@ def contrasts(histories, ref):
 
 def reading_costs(case, other):
     """Exploratory cost of reading the precedent beyond an ordinary inspection."""
-    checks = fmean(r["extra"] for r in case)
+    checks = fmean(r["cards"] for r in case)
     savings = [b["serial_s"]-a["serial_s"] for a, b in zip(case, other, strict=True)]
     return dict(break_even_s=fmean(savings)/checks if checks else None,
-                serial_s_saved={str(price): fmean(delta-price*row["extra"]
+                serial_s_saved={str(price): fmean(delta-price*row["cards"]
                                                   for delta, row in zip(savings, case, strict=True))
                                 for price in (0, 15, 30, 60)})
 

@@ -58,10 +58,11 @@ class Memory(Learner):
         if self.mode == "case":
             # An example can send an item to inspection. It cannot select the item's label.
             choices = [r for r in hits if self.support[r]]
-            if choices and not story.queued:
+            if choices:
                 rule = min(choices, key=lambda r: (self.pending[r], r))
                 self.request(rule, self.pending[rule], story.block, story, None)
-                story = replace(story, queued=True)
+                if not story.queued:
+                    story = replace(story, queued=True)
             return Action(story, story.original, (), False)
         for rule in sorted(hits):
             drafted = self.pending.pop(rule)

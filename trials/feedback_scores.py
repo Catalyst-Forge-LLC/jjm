@@ -111,7 +111,10 @@ def block_means(sums, seeds):
     blocks = []
     for row in sums:
         mean = {k: v/seeds for k, v in row.items() if k != "ns"}
-        mean.update(n=row["n"]//seeds, reviews=row["reviews"]//seeds, machine_s=row["ns"]/seeds/1e9)
+        mean.update(n=row["n"]//seeds, machine_s=row["ns"]/seeds/1e9)
+        # Fixed queues have integral review counts. Variable inspection budgets can have fractional means.
+        if mean["reviews"].is_integer():
+            mean["reviews"] = int(mean["reviews"])
         mean["human_s"] = (mean["reviews"]*15 + mean["edits"]*30 + mean["residual"]*180
                            + mean["proposals"]*60 + mean["retired"]*30)
         mean["serial_s"] = mean["human_s"] + mean["machine_s"]
