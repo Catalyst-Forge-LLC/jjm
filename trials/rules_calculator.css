@@ -1,0 +1,19 @@
+.pick { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.note { margin-top:.75rem }
+#matrix th:first-child { width:25% }
+#matrix button { text-align:left; width:100%; color:var(--ink); line-height:1.25 }
+#matrix button[aria-pressed=true] { background:var(--ink); color:white; border-color:var(--ink) }
+#matrix td { font-size:.88rem }
+.ledger table+table { margin-top:1.75rem }
+@media(min-width:47.01rem) and (max-width:61rem) {
+  form { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:39rem) {
+  .pick { grid-template-columns:minmax(0,1fr) }
+  .compare { padding-inline:.65rem }
+  #matrix th,#matrix td,#matrix button { font-size:.76rem; padding:.4rem .12rem }
+}
+@media print {
+  .ledger { break-inside:auto }
+  tr { break-inside:avoid }
+}
