@@ -2,7 +2,7 @@
 
 [Project guide](README.md) · [Why we changed direction](LESSONS.md) · [What we can say](MESSAGING.md)
 
-**Planning snapshot · December 20, 2026.** The [current router](ROUTING.md) is implemented. The experiments, capabilities and release sequence below are proposals unless linked to a completed study. No release date or version is assigned.
+**Planning snapshot · December 21, 2026.** The [current router](ROUTING.md) is implemented. The experiments, capabilities and release sequence below are proposals unless linked to a completed study. No release date or version is assigned.
 
 ## What we aim to make possible
 
@@ -18,7 +18,7 @@ The [198-story verification study](VERIFY.md) then found that six of eight title
 
 The [rule approval experiment](RULES.md) identified politics versus crime as a recurring ambiguity. A separate explicit tie-breaker gained one match on 391 stories. Ask two editors to draft and adjudicate a rule independently, record which sections they would accept, and reserve fresh groups for testing. Compare plain titles, an unchanged reread and a rule-assisted answer. Include time to decline proposals, monitor drift and withdraw bad rules.
 
-In the [correction study](FEEDBACK.md) the existing router was fastest. Adding guarded rules raised its raw accuracy slightly but cost 22 extra minutes and lost the gain after simulated checks. On fresh work, keep proposed exceptions silent until the next match. Ask whether an editor wants to apply one then, show earlier counterexamples and measure how often the rule prevents a mistake outside ordinary review. Include decisions to decline and the cost of monitoring in the comparison.
+The [correction study](FEEDBACK.md) found many unused proposals. [Deferring approval](RECALL.md) avoided their cost. Checking individual matches also saved estimated time, but did not consistently beat checking the closest scores. Next, keep the number of reviews fixed. Test whether memory can identify important errors outside that queue without displacing more valuable checks. Time how long a reviewer actually spends reading earlier examples and separate related coverage of the same event.
 
 Start with actual time per completed item at comparable quality. Compare the current process, JEV with the same evidence on every item, and routed suggestions. Randomly assign comparable work across reviewers and conditions. Keep any one reviewer from seeing the same case twice. Have a separate editor who cannot see the assignments judge final quality, including valid alternative labels. Track time spent obtaining evidence, waiting, checking, changing answers and repairing mistakes during a fixed follow-up window. Record interruptions and unfinished cases. The [offline exercise](DESK.md#optional-blind-timing-exercise) can pilot the timing interface. It measures unaided classification and a second look at one’s own answers. A live suggestion study needs separate assignments and follow-up.
 

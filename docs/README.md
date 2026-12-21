@@ -15,7 +15,7 @@ Just Judgment Machine lets a developer try that decision on past records, inspec
 | Two minutes | Read the comparison below and the [one-minute story](MESSAGING.md#the-one-minute-story). |
 | Ten minutes | Read [what changed our minds](LESSONS.md) and try the small demo below. |
 | A development session | Start with [the next experiment](ROADMAP.md#next-experiment) and the [routing contract](ROUTING.md#read-a-decision). |
-| A skeptical reviewer | Compare [learning from corrections](FEEDBACK.md), [proposed rules](RULES.md), [evidence and review priorities](VERIFY.md), [evidence selection](EVIDENCE.md), [all 19 passes](../site/static/benchmarks/evidence-decisions.csv), [review costs](DESK.md) and [controls on a second task](PUBLIC-INCIDENTS.md#controls-that-change-the-pitch). |
+| A skeptical reviewer | Compare [when to ask](RECALL.md), [learning from corrections](FEEDBACK.md), [proposed rules](RULES.md), [evidence and review priorities](VERIFY.md), [evidence selection](EVIDENCE.md), [all 19 passes](../site/static/benchmarks/evidence-decisions.csv), [review costs](DESK.md) and [controls on a second task](PUBLIC-INCIDENTS.md#controls-that-change-the-pitch). |
 | A release to prepare | Use the [release checklist](ROADMAP.md#release-checklist) and [claims guide](MESSAGING.md#what-we-can-say). |
 
 ## What we know
@@ -40,6 +40,8 @@ The [verification experiment](VERIFY.md) tested 198 articles in four different s
 In [391 held-out stories](RULES.md), repeated errors suggested different rules for different classifiers. The small model benefited from four exploratory exceptions. The stronger model did better with none of its mined rules. [Replay the cost of approval](../site/static/rules-costs.html) or [review proposed exceptions privately](RULES.md#reviewing-a-rule-privately).
 
 In [1,143 fresh UCI stories](FEEDBACK.md), JJM tracked corrections over time. Half the routed proposals never changed a later decision. Keeping the existing router saved an estimated 22 minutes over applying guarded rules. [Follow the decisions by block](../site/static/feedback-costs.html).
+
+[Waiting for a similar headline](RECALL.md) cut rule requests from 19.8 to 8.8 in the June replay. Checking individual cases worked better than approving reusable exceptions. The same extra review budget spent on the closest model scores performed better in June and worse in July–August. [Change the cost of reading examples and waiting for approval](../site/static/recall-costs.html).
 
 ## What exists today
 
@@ -86,7 +88,7 @@ For the site, use the [local build instructions](../site/README.md). From the re
 
 * [Origin journal](../ORIGIN-JOURNAL.md) tells the story. [Experiment log](EXPERIMENT_LOG.md) preserves dated findings and earlier uncertainties. [Lessons](LESSONS.md) explains how they changed the product.
 * [Original architecture brief](PHASE_1_BRIEF.md) and [spec pack](../specs/jjm-spec-pack/) preserve the starting commitments. Consult the current command guides and tests for live behavior.
-* [Wording](ASSERTIONS.md) → [90 paired claims](PAIRED.md) → [24 log claims](LOG-TRIAL.md) → [36 handoff claims](INCIDENT-TRIAL.md) → [public updates](PUBLIC-INCIDENTS.md) → [timed news](NEWS.md) → [second source](WIKINEWS.md) → [review and repair](DESK.md) → [choosing evidence](EVIDENCE.md) → [prioritizing checks](VERIFY.md) → [reviewing reusable rules](RULES.md) → [learning from corrections](FEEDBACK.md). These answer different questions. Never pool the scores.
+* [Wording](ASSERTIONS.md) → [90 paired claims](PAIRED.md) → [24 log claims](LOG-TRIAL.md) → [36 handoff claims](INCIDENT-TRIAL.md) → [public updates](PUBLIC-INCIDENTS.md) → [timed news](NEWS.md) → [second source](WIKINEWS.md) → [review and repair](DESK.md) → [choosing evidence](EVIDENCE.md) → [prioritizing checks](VERIFY.md) → [reviewing reusable rules](RULES.md) → [learning from corrections](FEEDBACK.md) → [first-match approval](RECALL.md). These answer different questions. Never pool the scores.
 * [Roadmap](ROADMAP.md) separates proposals from measured features. [Messaging](MESSAGING.md) keeps examples and claims tied to the evidence. [Build backlog](../TODO.md) tracks implementation work.
 
 ## Maintain this handoff

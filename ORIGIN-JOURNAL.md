@@ -109,3 +109,9 @@ The [rule study](docs/RULES.md) found the politics and crime ambiguity again and
 In one simulated history, two corrections said that a business headline mentioning cars belonged in science and technology. Two others said the same about an entertainment headline mentioning a record. One rule fixed two later answers. The other made two new mistakes before the first correction came back.
 
 In the [chronological test](docs/FEEDBACK.md), about half of the router’s proposals never changed a later answer. We paid to consider them all. What if we saved the correction and waited until a new case gave an editor a concrete reason to decide whether it applied again?
+
+## December 21, 2026 · What did the word “space” predict?
+
+Two Lockheed contract headlines pointed to business. Different story IDs and two different blocks seemed like independent reasons to trust the correction. When a similar headline arrived, it was about astronauts and soccer. By the time the first repair came back, the rule had also moved a story about coffee in space to business.
+
+We [waited before asking](docs/RECALL.md) and saved the cost of eleven unnecessary approvals in June. We also tried using memory to choose individual cases for review. That helped in both periods, though checking the next closest scores did better in June. Could a reminder earn a place in a limited review queue if it has to displace another check?

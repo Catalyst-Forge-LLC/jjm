@@ -21,6 +21,8 @@ In the [rule approval study](docs/RULES.md), JJM proposed eight exceptions per c
 
 In [1,143 other UCI stories](docs/FEEDBACK.md), the router reached 90.93% after simulated checks. Reusing corrections with safeguards gave 90.88% and added 22 minutes. The same method helped JEV on its own. [Explore the six strategies over time](site/static/feedback-costs.html).
 
+In a [June replay](docs/RECALL.md), asking about a rule only when a similar story arrived saved 11 minutes over immediate approval with identical outcomes. Using past corrections to flag individual cases saved an estimated 7.6 minutes over ordinary review, though checking the next closest scores saved 9.5 minutes. [Compare review strategies](site/static/recall-costs.html).
+
 On [253 public service updates](docs/PUBLIC-INCIDENTS.md), JJM matched the larger model’s 244 correct answers in total with **77% fewer calls**. The two methods made different mistakes.
 
 **Alpha · Apache 2.0.** [Project guide, studies and roadmap](docs/README.md) · [Routing guide](docs/ROUTING.md) · [Review queue](docs/REPLAY.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)

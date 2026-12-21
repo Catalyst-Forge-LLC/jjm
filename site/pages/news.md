@@ -137,6 +137,29 @@ These are averages across 200 simulations of the same stories. Each run checks 1
 
 Derived from Fabio Gasparetti’s [News Aggregator](https://doi.org/10.24432/C5F61C) in the UCI Machine Learning Repository under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original 240 UCI stories below were excluded.
 
+## Can approval wait until the next match?
+
+**Yes.** In a separate replay of 1,125 June headlines, waiting for a similar case cut the average number of rule inspections from 19.8 to 8.8. The reviewer always approved in this comparison. Both policies changed exactly the same decisions. Waiting saved **11 minutes** over immediate approval, yet still took 21 minutes longer than keeping the original router.
+
+One draft grew out of two Lockheed contract stories. It suggested moving technology headlines mentioning “space” to business. When the condition next matched, the story concerned astronauts playing soccer. Another was about coffee in space. Accepting that proposal spoiled both decisions in the first simulation.
+
+| Strategy for the June replay | After checks | Total minutes |
+| --- | ---: | ---: |
+| Ordinary review | 90.27% | 382.00 |
+| Approve every draft immediately | 90.04% | 413.67 |
+| Approve at first match | 90.04% | 402.67 |
+| Check matching cases individually | 90.70% | 374.37 |
+| Spend the same extra checks on close calls | 90.76% | 372.49 |
+| Spend the same extra checks at random | 90.34% | 384.52 |
+
+Reviewing individual matches also helped on the earlier July–August sample of 1,143 stories. There, it beat the closest scores by nearly 11 minutes. The better way to spend extra checks depended on the period. An extra 11 seconds to read each example would erase June’s savings against ordinary review.
+
+We refit the small model using only stories before June. June stories had served as training data in earlier studies. Each period has 200 simulated histories, using the same review and correction costs as above. These serial totals include model processing, human work and repairs, with no added delay before an approval. No rule was deployed.
+
+[Compare the two periods, including reading and waiting time](/recall-costs.html) · [Download block results](/benchmarks/recall-blocks.csv)
+
+Derived from Fabio Gasparetti’s [News Aggregator](https://doi.org/10.24432/C5F61C), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Which answers changed on UCI?
 
 Compared with asking the larger model every time, JJM fixed **13 mistakes** and introduced **3**. All 13 gains came from headlines the small model handled alone. Two new errors came from that same group. The third came from a headline that went to the larger model with JJM’s standard input heading.

@@ -84,6 +84,10 @@ The [rule study](RULES.md) found 30 discovery disagreements between politics and
 
 In the [chronological replay](FEEDBACK.md), two routed rules had the same early support. One fixed two more stories. The other spoiled two before a late repair withdrew it. Half the proposals never changed another answer. Count avoided repairs outside the regular review queue separately. A correction inside that queue may save an edit while a new error outside costs a full repair.
 
+### Separate the value of a reminder from the value of a rule
+
+In the [approval replay](RECALL.md), two different Lockheed contract headlines supported the same change for the word “space”. That proposal spoiled two decisions on other subjects. Waiting saved 11 minutes across the June stream by avoiding approvals for drafts that never recurred. It could not improve decisions under identical acceptance. Test reminders against the same number of extra checks using simpler selection methods.
+
 ## How we worked
 
 1. **Frame one decision.** State the input, what the application can know before inference, allowed outcomes, observable label and the failure that most concerns the user. Compare against the alternative they actually use.
