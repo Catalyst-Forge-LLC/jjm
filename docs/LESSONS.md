@@ -74,6 +74,8 @@ A policy can outperform random referrals without beating a larger model on every
 
 On [105 more articles](DESK.md), a short excerpt gave JEV four more matches and the small model fourteen more. Two obituaries showed how the same change could hurt. The small model became more confident in its mistaken section and kept both stories. Neither reached the ten-item review queue. With identical excerpts, 13 seconds of machine time saved would disappear if each additional mistake took 6.5 seconds to fix later. Measure what a person actually needs to repair.
 
+A [test on 163 different stories](EVIDENCE.md) reversed the benefit of automatically adding the lead. JEV lost three matches compared with titles. Selecting the passage that separated two plausible sections gained two against titles. A single changed score can move a mistake in or out of a review queue, changing the repair estimate even if the final answer stays the same. Record the queue on every pass.
+
 ## How we worked
 
 1. **Frame one decision.** State the input, what the application can know before inference, allowed outcomes, observable label and the failure that most concerns the user. Compare against the alternative they actually use.

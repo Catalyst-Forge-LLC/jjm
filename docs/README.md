@@ -6,7 +6,7 @@ A team has a thousand messages to sort. A small model trained on past decisions 
 
 Just Judgment Machine lets a developer try that decision on past records, inspect the mistakes, then run the same policy locally. You define the possible answers, evidence and checks. Your application owns the next action.
 
-**Handoff · December 20, 2026** · Local alpha · Apache 2.0 · Python package `jjm-engine` at `0.1.0.dev0` · Latest news experiment frozen at `a960a5d` with a separate exploratory replay at `1443a37`. The routing work is committed locally. This snapshot makes no assumption about what is on the public site or package index.
+**Handoff · December 20, 2026** · Local alpha · Apache 2.0 · Python package `jjm-engine` at `0.1.0.dev0` · Latest news experiment frozen at `683ab54` with the separate rereading comparison at `70a9c52`. The routing work is committed locally. This snapshot makes no assumption about what is on the public site or package index.
 
 ## Pick up the work
 
@@ -15,7 +15,7 @@ Just Judgment Machine lets a developer try that decision on past records, inspec
 | Two minutes | Read the comparison below and the [one-minute story](MESSAGING.md#the-one-minute-story). |
 | Ten minutes | Read [what changed our minds](LESSONS.md) and try the small demo below. |
 | A development session | Start with [the next experiment](ROADMAP.md#next-experiment) and the [routing contract](ROUTING.md#read-a-decision). |
-| A skeptical reviewer | Compare [the cost of corrections](DESK.md), [all 18 passes](../site/static/benchmarks/desk-decisions.csv) and [controls on a second task](PUBLIC-INCIDENTS.md#controls-that-change-the-pitch). |
+| A skeptical reviewer | Compare [evidence selection](EVIDENCE.md), [all 19 passes](../site/static/benchmarks/evidence-decisions.csv), [review costs](DESK.md) and [controls on a second task](PUBLIC-INCIDENTS.md#controls-that-change-the-pitch). |
 | A release to prepare | Use the [release checklist](ROADMAP.md#release-checklist) and [claims guide](MESSAGING.md#what-we-can-say). |
 
 ## What we know
@@ -32,6 +32,8 @@ The first four samples used the same routing cutoff. A small model trained for t
 Both headline studies timed all three approaches. On UCI the median warm batch took **37.7 seconds with JJM versus 68.9 with the larger model alone**. The small model alone took **0.56 seconds**. Training took 6.95 seconds once. The time saved depends on what you would otherwise run. Across the two service studies we counted calls. We did not measure staff time, financial savings or energy use.
 
 The [Wikinews](WIKINEWS.md) row shows first-round label matches. The median warm batch took 27.4 seconds with routing and 77.6 seconds with direct JEV. The two later rounds tied at 216, and the timing gap narrowed to 5.1 seconds in the last round. Direct JEV saw the same rendered title as JJM, while the earlier UCI baseline used raw titles. The [technology advantage](NEWS.md#where-the-models-helped) did not repeat. On the 163 referrals the larger model matched 56 more labels than the small model, but the classifier still kept six mistakes. The [review study](DESK.md) then used the remaining 105 Wikinews articles. Giving JEV an excerpt raised matches from 89 to 93. Routing with excerpts matched 91 and used 63 calls. It saved 13 seconds against JEV on the same evidence, while two extra misses fell outside review. At three minutes per later repair that adds six minutes of human work. [Compare assumptions](../site/static/desk-costs.html) or [time a blind exercise](DESK.md#optional-blind-timing-exercise). No human timings were collected.
+
+On [163 stories from the previously unused years](EVIDENCE.md), JJM opened 114 articles, picked a passage from each and asked JEV about every story. It matched **147 tags** against 142 with every lead and 145 with only titles. Using JEV only for the 114 opened articles matched 146. The [calculator](../site/static/evidence-costs.html) shows when retrieval delay and corrections change the answer. This experiment lives in the trials directory.
 
 ## What exists today
 
@@ -59,6 +61,7 @@ uv run python -m trials.news_scores
 uv run python -m trials.wiki_scores
 uv run python -m trials.desk_scores
 uv run python -m trials.desk_gate
+uv run python -m trials.evidence_scores
 uv run python -m trials.status_scores
 uv run python -m trials.status_scores --stress
 ~~~
@@ -77,7 +80,7 @@ For the site, use the [local build instructions](../site/README.md). From the re
 
 * [Origin journal](../ORIGIN-JOURNAL.md) tells the story. [Experiment log](EXPERIMENT_LOG.md) preserves dated findings and earlier uncertainties. [Lessons](LESSONS.md) explains how they changed the product.
 * [Original architecture brief](PHASE_1_BRIEF.md) and [spec pack](../specs/jjm-spec-pack/) preserve the starting commitments. Consult the current command guides and tests for live behavior.
-* [Wording](ASSERTIONS.md) → [90 paired claims](PAIRED.md) → [24 log claims](LOG-TRIAL.md) → [36 handoff claims](INCIDENT-TRIAL.md) → [public updates](PUBLIC-INCIDENTS.md) → [timed news](NEWS.md) → [second source](WIKINEWS.md) → [review and repair](DESK.md). These answer different questions. Never pool the scores.
+* [Wording](ASSERTIONS.md) → [90 paired claims](PAIRED.md) → [24 log claims](LOG-TRIAL.md) → [36 handoff claims](INCIDENT-TRIAL.md) → [public updates](PUBLIC-INCIDENTS.md) → [timed news](NEWS.md) → [second source](WIKINEWS.md) → [review and repair](DESK.md) → [choosing evidence](EVIDENCE.md). These answer different questions. Never pool the scores.
 * [Roadmap](ROADMAP.md) separates proposals from measured features. [Messaging](MESSAGING.md) keeps examples and claims tied to the evidence. [Build backlog](../TODO.md) tracks implementation work.
 
 ## Maintain this handoff

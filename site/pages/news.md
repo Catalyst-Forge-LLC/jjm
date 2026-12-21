@@ -55,6 +55,29 @@ Human times are scenarios. Each ten-item queue above included six mistakes. We a
 
 The CSV includes S and C for the small model alone on titles and on titles with excerpts. Review rank 1 is first in line. Source and license are the same as for the Wikinews sample above.
 
+## Can JJM choose the useful part of a story?
+
+On 163 different Wikinews articles from 2013–14, JJM opened 114 stories and left 49 closed. **Choosing a passage matched five more section tags than always sending the opening paragraph.** Against titles alone the difference was two. Both gains are small enough to warrant another test.
+
+A small model named the two most likely sections for each headline. When its top weight fell below 0.70, JJM looked for a passage that distinguished those sections. It considered up to five passages from the same article. On a story about sanctions, the lead described a meeting. A later paragraph explained restrictions on trade. Showing that paragraph moved the larger model from technology to the archive’s business tag. On an obituary, choosing a tribute over the cause of death cost a match.
+
+| Evidence sent | Reads | JEV calls | Matches / 163 | Estimated human time | Total with machine time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| T · Titles only | 0 | 163 | 145 | 44m 38s | 45m 35s |
+| L · Every lead | 163 | 163 | 142 | 51m 34s | 52m 30s |
+| F · Lead if uncertain | 114 | 163 | 142 | 51m 34s | 52m 37s |
+| P · Rank on every story | 163 | 163 | 147 | 42m 46s | 43m 56s |
+| A · Rank if uncertain | 114 | 163 | 147 | 40m 42s | 41m 27s |
+| R · Rank and route | 114 | 114 | 146 | 43m 42s | 44m 9s |
+
+R kept the small model’s answer on closed stories. All other methods asked JEV about every title. A and P gave the same answers in the first round. Their review queues differed. A put one more mistake within the 16 reviews, worth about two minutes of estimated labor. That advantage disappeared in round two. With the same number of articles opened at random and ranked passages, the average was 146.4 matches. JJM scored 147. The strongest result here is that the choice of passage mattered. The trigger for opening the article still needs testing.
+
+The same review rates and unit costs from the 105-article study apply here. Counts use the first run. Serial totals combine estimated labor with median warm machine time across three rounds. The article bodies were in memory. The calculator lets you add a delay for getting each story.
+
+[Compare evidence and review costs](/evidence-costs.html) · [Download all 3,097 decisions](/benchmarks/evidence-decisions.csv)
+
+The CSV includes one extra comparison, X, which picked one passage per story by a fixed random ordering. Each line number refers to the archived article. Source text is excluded. Derived from [English Wikinews contributors via MegaRhyme](https://www.megarhyme.com/blog/wikinews-dataset/) under [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/).
+
 ## Which answers changed on UCI?
 
 Compared with asking the larger model every time, JJM fixed **13 mistakes** and introduced **3**. All 13 gains came from headlines the small model handled alone. Two new errors came from that same group. The third came from a headline that went to the larger model with JJM’s standard input heading.

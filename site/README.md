@@ -6,6 +6,8 @@ The [homepage](pages/about.md) compares elapsed time on news headlines with call
 
 The [review calculator](static/desk-costs.html) compares all six paths in the [105-article study](../docs/DESK.md). The [CSV](static/benchmarks/desk-decisions.csv) contains all 18 timed passes. Use `uv run python -m trials.desk_scores --calculator new.html --csv new.csv` with unused paths to reproduce both. The personal timing exercise and response files stay outside the site.
 
+The [evidence selector](../docs/EVIDENCE.md) adds a [six-way calculator](static/evidence-costs.html) with retrieval delay and [19 passes](static/benchmarks/evidence-decisions.csv) to the news page. Rebuild from the saved log with `uv run python -m trials.evidence_scores --calculator evidence.html --csv evidence.csv`. Keep the separate story viewer under the ignored runs directory.
+
 The expandable service comparison covers two samples and four policies. Only the 0.90 result is simulated. Check all eight against [the public study](../docs/PUBLIC-INCIDENTS.md) when updating the numbers. The [walkthrough](pages/routing.md) uses the same offline demo as the [CLI and Python guide](../docs/ROUTING.md).
 
 ```bash

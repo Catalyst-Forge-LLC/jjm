@@ -13,6 +13,8 @@ On [240 English Wikinews titles](docs/WIKINEWS.md), the same cutoff sent 163 to 
 
 On [105 more Wikinews articles](docs/DESK.md), giving the larger model an excerpt raised its score from 89 to 93. Routing with excerpts matched 91 tags and saved 13 seconds. The two extra mistakes would take six minutes to fix at three minutes each. [Try different review and repair costs](site/static/desk-costs.html). Human times are scenarios.
 
+In a [separate test of 163 stories](docs/EVIDENCE.md), choosing a passage only when the headline was uncertain matched 147 tags. Titles alone matched 145 and always sending the lead matched 142. The selector opened 114 stories. [Compare processing, review and correction time](site/static/evidence-costs.html).
+
 On [253 public service updates](docs/PUBLIC-INCIDENTS.md), JJM matched the larger model’s 244 correct answers in total with **77% fewer calls**. The two methods made different mistakes.
 
 **Alpha · Apache 2.0.** [Project guide, studies and roadmap](docs/README.md) · [Routing guide](docs/ROUTING.md) · [Review queue](docs/REPLAY.md) · [Measured results](#real-model-results-so-far) · [Limits](#limits-of-the-numbers) · [Origin journal](ORIGIN-JOURNAL.md)

@@ -85,3 +85,9 @@ One headline about antibody research made the comparison hard to summarize. The 
 One headline described a melting ice cube in a Seattle park. The larger model filed it under technology. The first lines of the story revealed an art installation, and the model switched to the archive’s entertainment section. On [105 more stories](trials/desk-protocol.md), that little bit of context helped both models.
 
 Then we gave both approaches the same excerpt. Routing saved thirteen seconds on the median batch and missed two tags that the larger model got right. Neither story made the ten-item review queue. If each needed three minutes to fix later, a person would spend six extra minutes on that batch. We measured the machine time and [saved every decision](site/static/benchmarks/desk-decisions.csv). The repair time is still an assumption. Would an editor change those two decisions at all?
+
+## December 20, 2026 · The answer stayed the same and the work changed
+
+The [next 163 stories](docs/EVIDENCE.md) challenged a simple lesson from the previous run. Adding the lead every time now cost three matches. Choosing a paragraph that separated the two likely sections did better. We could leave 49 stories closed and still get all the same first-round answers as opening every story and choosing a paragraph.
+
+One obituary made the costs less straightforward. JEV filed it under health either way. The archive tagged it entertainment. In the selective run JEV saw only the title of that story, and its uncertainty put it eleventh in line for review. An extra paragraph made it more confident and pushed the mistake to 28th. We had budgeted 16 reviews. Even the same classifier on another pass could reorder that line. Would an editor want to spend one of those slots on a story where several sections might fit?
