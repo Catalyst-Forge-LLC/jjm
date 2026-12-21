@@ -1,0 +1,79 @@
+* {box-sizing:border-box}
+:root {
+  --ink:#153336; --muted:#4c6063; --paper:#fbfaf4; --rule:#d3ddd7; --green:#106854;
+  --rust:#943b26; --tint:#e5f2ec; --pad:clamp(1rem,2.4vw,1.8rem);
+}
+body {
+  max-width:73rem; margin:auto; padding:clamp(.75rem,3vw,2.5rem);
+  color:var(--ink); background:var(--paper); font:1rem/1.5 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere
+}
+header {display:flex; gap:.85rem; align-items:center; flex-wrap:wrap; padding:.85rem 0;
+  border-top:4px solid; border-bottom:1px solid; font-weight:650}
+header strong {font:bold 1.95rem/1 Georgia,serif; letter-spacing:-.05em}
+header span {border-left:1px solid var(--rule); padding-left:.85rem}
+header small {margin-left:auto; color:var(--green)}
+h1,h2 {margin:0; font:bold clamp(2.25rem,5vw,3.65rem)/1.07 Georgia,serif;
+  letter-spacing:-.04em; text-wrap:balance}
+h1 {margin-top:clamp(1.4rem,3vw,2.4rem)}
+h2 {font-size:clamp(1.35rem,2.6vw,1.7rem); letter-spacing:-.015em; line-height:1.2}
+h3,legend,caption {font-size:1rem; font-weight:700; color:var(--ink); margin:1.45rem 0 .55rem}
+p {margin:.65rem 0; color:var(--muted)}
+.intro {font-size:1.08rem; max-width:75ch; margin-bottom:1.6rem}
+.guide {font-size:.93rem; margin:0 0 1rem}
+.layout {display:grid; grid-template-columns:minmax(0,1fr) minmax(17.5rem,28%); gap:var(--pad); align-items:start}
+aside,article {border-radius:.8rem; padding:var(--pad); scroll-margin-block-start:1rem}
+aside {grid-column:2; grid-row:1; position:sticky; top:1rem; color:white; background:var(--ink); font-size:.9rem}
+aside p {color:#d4e2df}
+#counts {font-size:1rem; color:white; line-height:1.65}
+a {color:var(--green); text-underline-offset:.2em}
+#next {color:#abead4}
+button,summary,label:has(input),input {cursor:pointer}
+button,textarea {font:inherit; width:100%; border:1px solid #8fa5a2; border-radius:.45rem; padding:.75em}
+button {border:none; color:var(--ink); background:#adedd6; font-weight:700; margin-top:1rem; min-height:44px}
+button:hover {background:white}
+button:disabled {background:var(--rule); cursor:default}
+details {border-top:1px solid #547070; padding-top:.85rem; margin-top:1.1rem}
+code {display:block; color:#d4e2df; margin-top:.4rem; font-size:.86rem}
+article {background:white; border:1px solid var(--rule); margin-bottom:1.3rem}
+.code {display:block; font:700 .88rem/1.5 system-ui,sans-serif; letter-spacing:.07em;
+  margin-bottom:.4rem; color:var(--green)}
+table {width:100%; text-align:right; border-collapse:collapse; table-layout:fixed; font-size:.94rem}
+caption,th:first-child {text-align:left}
+th:first-child {width:35%}
+th,td {padding:.45rem; border-bottom:1px solid var(--rule)}
+thead {color:var(--muted); background:#f4f6f2; font-size:.88rem}
+tbody th {font-weight:550}
+ul {padding:0; margin:0; list-style:none}
+li {border-left:3px solid var(--rule); padding-left:.9rem; margin:.9rem 0}
+.meta,.labels,.note span,.return,footer {color:var(--muted); font-size:.88rem}
+.match {color:var(--green)}
+.miss {color:var(--rust)}
+.headline {margin:.2rem 0; font-weight:600}
+.labels {display:flex; flex-wrap:wrap; column-gap:1.25rem}
+.labels strong {color:var(--ink); font-weight:600}
+fieldset {padding:0; border:none; margin:1.4rem 0 .65rem; min-width:0}
+legend {margin-top:0; padding:0}
+.actions {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem}
+.actions label {display:flex; justify-content:center; align-items:center; gap:.4rem;
+  border:1px solid #8fa5a2; border-radius:.45rem; font-size:.94rem; padding:.4rem; min-height:44px}
+.actions label:has(:checked) {background:var(--tint); border-color:var(--green); font-weight:700}
+.actions label:hover {border-color:var(--ink)}
+input {accent-color:var(--green); margin:0; width:1rem; height:1rem}
+.note {display:block; font-weight:600; margin-top:1rem}
+.note span {font-weight:400; margin-left:.25rem}
+textarea {display:block; margin-top:.3rem; resize:vertical; font-weight:400; color:var(--ink)}
+footer {padding-top:1rem; border-top:1px solid var(--rule)}
+:focus-visible {outline:3px solid #1475a3; outline-offset:3px}
+aside :focus-visible {outline-color:#9ee9e2}
+@media(max-width:62rem),(max-height:38rem) {
+  .layout {display:block}
+  aside {position:static; margin-bottom:1.2rem}
+  button {max-width:24rem; display:block}
+}
+@media(max-width:41rem) {
+  .actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+  th,td {padding:.45rem .08rem}
+  table,thead {font-size:.81rem}
+  th:first-child {width:31%}
+}
