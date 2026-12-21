@@ -1,0 +1,86 @@
+{
+  "cpu": {
+    "guarded": {
+      "proposals": 19.0,
+      "unused": 12.855,
+      "helpful": 2.82,
+      "even": 0.995,
+      "harmful": 2.33,
+      "changes": 16.16,
+      "shared": 0.82,
+      "fix_in": 2.015,
+      "fix_out": 5.805,
+      "loss_in": 0.385,
+      "loss_out": 6.925
+    },
+    "checked": {
+      "proposals": 19.0,
+      "unused": 13.15,
+      "helpful": 2.8,
+      "even": 0.38,
+      "harmful": 2.67,
+      "changes": 34.66,
+      "shared": 2.335,
+      "fix_in": 4.0,
+      "fix_out": 10.795,
+      "loss_in": 4.0,
+      "loss_out": 14.83
+    }
+  },
+  "jev": {
+    "guarded": {
+      "proposals": 18.795,
+      "unused": 8.16,
+      "helpful": 5.72,
+      "even": 0.79,
+      "harmful": 4.125,
+      "changes": 32.62,
+      "shared": 7.75,
+      "fix_in": 8.73,
+      "fix_out": 15.22,
+      "loss_in": 3.6,
+      "loss_out": 4.515
+    },
+    "checked": {
+      "proposals": 18.795,
+      "unused": 10.765,
+      "helpful": 4.705,
+      "even": 0.115,
+      "harmful": 3.21,
+      "changes": 71.19,
+      "shared": 50.545,
+      "fix_in": 12.9,
+      "fix_out": 34.52,
+      "loss_in": 4.97,
+      "loss_out": 17.705
+    }
+  },
+  "route": {
+    "guarded": {
+      "proposals": 17.845,
+      "unused": 8.99,
+      "helpful": 3.96,
+      "even": 0.275,
+      "harmful": 4.62,
+      "changes": 17.005,
+      "shared": 4.57,
+      "fix_in": 4.205,
+      "fix_out": 4.95,
+      "loss_in": 2.005,
+      "loss_out": 5.845
+    },
+    "checked": {
+      "proposals": 17.845,
+      "unused": 10.925,
+      "helpful": 4.02,
+      "even": 0.085,
+      "harmful": 2.815,
+      "changes": 35.91,
+      "shared": 5.81,
+      "fix_in": 7.225,
+      "fix_out": 11.965,
+      "loss_in": 2.24,
+      "loss_out": 14.44
+    }
+  }
+}
