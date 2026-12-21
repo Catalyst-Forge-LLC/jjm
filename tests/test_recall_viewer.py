@@ -103,21 +103,23 @@ def _node(script, data):
 @pytest.mark.skipif(not shutil.which("node"), reason="Node needed for arithmetic parity")
 def test_extra_checks_declines_and_delays_are_charged_once(tmp_path, sample):
     html = viewer.write_viewer(tmp_path / "costs.html", sample).read_text(encoding="utf8")
-    paths = [p["blocks"] for model in _data(html).values() for p in model["paths"].values()]
+    paths = [(code, p["blocks"]) for model in _data(html).values() for code, p in model["paths"].items()]
     script = html.split("<script>")[1].split("</script>")[0] + """
 const data = JSON.parse(require("fs").readFileSync(0, "utf8"));
-console.log(JSON.stringify(data.rates.flatMap(r => data.paths.flatMap(p => cumulative(p, r)))));
+console.log(JSON.stringify(data.rates.flatMap(r => data.paths.flatMap(([code,p]) => cumulative(p, r, code)))));
 """
-    rates = [dict(reviews=15, edits=30, residual=180, proposals=60, retired=30, asks=0),
-             dict(reviews=15, edits=30, residual=180, proposals=60, retired=30, asks=75),
-             dict(reviews=0, edits=4, residual=0, proposals=120, retired=0, asks=10)]
+    rates = [dict(reviews=15, edits=30, residual=180, proposals=60, retired=30, asks=0, reading=0),
+             dict(reviews=15, edits=30, residual=180, proposals=60, retired=30, asks=75, reading=40),
+             dict(reviews=0, edits=4, residual=0, proposals=120, retired=0, asks=10, reading=120)]
     expected = []
     for rate in rates:
-        for blocks in paths:
+        for code, blocks in paths:
             for i, block in enumerate(blocks):
                 counts = {key: sum(row[key] for row in blocks[:i+1]) for key in viewer.FIELDS}
                 counts["active"] = block["active"]
                 human = sum(rate[key]*counts[key] for key in ("reviews", "edits", "residual", "proposals", "retired"))
+                counts["reading"] = counts["extra"] if code == "case" else 0
+                human += rate["reading"]*counts["reading"]
                 delay = rate["asks"]*counts["asks"]
                 expected.append(dict(**counts, human=human/60, delay=delay/60, machine=counts["machine_s"]/60,
                                      serial=(human+delay+counts["machine_s"])/60,
@@ -152,6 +154,7 @@ ui.inputs.reset();
 ui.inputs.checkValidity=()=>ui.asks.valueAsNumber>=0;
 SCRIPT
 assert.equal(ui.rows.children.length,7);
+assert.equal(ui.reading.valueAsNumber,0);
 assert.match(ui.through.textContent,/75 headlines/);
 assert.equal(ui.humanDiff.textContent,"−0.38 min");
 const before=ui.human.textContent;
@@ -172,11 +175,24 @@ buttons.find(b=>b.dataset.pair==="case gap").onclick();
 assert.equal(ui.lineA.textContent,"repeat case");
 assert.equal(ui.lineB.textContent,"repeat gap");
 assert.match(ui.summaryNote.textContent,/Extra checks 0.75 vs 0.75/);
+const controls=()=>ui.rows.children.slice(4,6).map(row=>row.children.slice(1).map(cell=>cell.textContent));
+const originalControls=controls();
+assert.equal(ui.humanDiff.textContent,"0 min");
+ui.reading.valueAsNumber=40; ui.inputs.oninput();
+assert.equal(ui.humanDiff.textContent,"+0.5 min");
+assert.equal(ui.serialDiff.textContent,"+0.5 min");
+assert.deepEqual(controls(),originalControls);
+buttons.find(b=>b.dataset.pair==="case random").onclick();
+assert.equal(ui.humanDiff.textContent,"+0.5 min");
+assert.equal(ui.serialDiff.textContent,"+0.5 min");
 ui.asks.valueAsNumber=-1; ui.inputs.oninput();
 assert.equal(ui.problem.hidden,false);
 assert.equal(ui.metrics.hidden,true);
 ui.restore.onclick();
 assert.equal(ui.asks.valueAsNumber,0);
+assert.equal(ui.reading.valueAsNumber,0);
+assert.equal(ui.humanDiff.textContent,"0 min");
+assert.equal(ui.serialDiff.textContent,"0 min");
 assert.equal(ui.metrics.hidden,false);
 console.log(JSON.stringify(ui.app.hidden));
 """

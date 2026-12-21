@@ -115,7 +115,11 @@ Each period averages {data["seeds"]:,} histories on its own set of headlines.
 <aside class="controls" aria-label="Assumptions and strategies">
   <form id="inputs" aria-label="Time assumptions">
     <div class="heading"><h2>Time assumptions</h2><button id="restore" type="button">Reset</button></div>
-    <fieldset><legend>Human time per action</legend>{inputs}</fieldset>
+    <fieldset><legend>Human time per action</legend>{inputs}
+      {_input("reading", "Read a past example", 0, "sec", 86400)}
+    </fieldset>
+    <p class="note">The case strategy adds reading time to each extra check. It counts as active work.
+    Random and close-call checks skip this step.</p>
     <div id="delay">
       {_input("asks", "Delay per mid-block request", 0, "sec", 86400)}
       <div class="presets" role="group" aria-label="Delay per mid-block request">

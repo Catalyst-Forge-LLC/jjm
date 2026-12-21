@@ -10,18 +10,19 @@ const strategies = {
   selective:"Wait for a match. Approve only if the evidence still qualifies and the proposed section ranks second. Never resubmit."
 };
 const labor = {reviews:"Checks", edits:"Changes", residual:"Later repairs", proposals:"Proposal inspections",
-               retired:"Retirement inspections"};
+               retired:"Retirement inspections", reading:"Past examples read"};
 
-function cumulative(blocks, rates) {
+function cumulative(blocks, rates, code) {
   const totals = {n:0, correct:0, after:0, reviews:0, edits:0, residual:0, proposals:0, retired:0,
                   machine_s:0, extra:0, asks:0, declines:0};
   return blocks.map(block => {
     for (const key of Object.keys(totals)) totals[key] += block[key];
     // Extra checks already contribute to reviews and declines to proposals.
-    const human = Object.keys(labor).reduce((s, k) => s + totals[k] * rates[k], 0) / 60;
+    const counts = {...totals, reading:code === "case" ? totals.extra : 0};
+    const human = Object.keys(labor).reduce((s, k) => s + counts[k] * rates[k], 0) / 60;
     const delay = totals.asks * rates.asks / 60;
     const machine = totals.machine_s / 60;
-    return {...totals, active:block.active, human, machine, delay, serial:human + machine + delay,
+    return {...counts, active:block.active, human, machine, delay, serial:human + machine + delay,
       raw:100 * totals.correct / totals.n, post:100 * totals.after / totals.n};
   });
 }
@@ -51,7 +52,7 @@ function show() {
     if (invalid) return;
     const rates = Object.fromEntries(Object.keys(charges).map(k => [k, byId(k).valueAsNumber]));
     const history = {};
-    for (const [code, path] of Object.entries(paths)) history[code] = cumulative(path.blocks, rates);
+    for (const [code, path] of Object.entries(paths)) history[code] = cumulative(path.blocks, rates, code);
     const a = history[choice.value][index], b = history[reference.value][index];
     const period = "Through block " + pos + " of " + slider.max + " · " + fmt(a.n) + " headlines";
     text("period", period);
