@@ -395,6 +395,6 @@ uv run jjm evaluate --request examples/route-ticket.json
 
 JJM depends on [AnyJev](https://github.com/nokia-applied-research/AnyJev), Apache-2.0. JJM is not affiliated with TypeSafe AI or Jev.
 
-Built by [Catalyst Forge LLC](https://www.catalystforge.com).
+Built by [Catalyst Forge LLC](https://catalystforge.com/tools/).
 
 </details>

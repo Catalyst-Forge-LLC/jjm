@@ -1029,3 +1029,14 @@ html:has(.opening) header.site-header .site-logo { display: none; }
 	.opening .cols { padding-top: 1.9rem; }
 	.opening .proof-card label { padding: 0.35rem 0.8rem; font-size: 1rem; }
 }
+
+/* Phones: one row of navigation, a left-aligned footer, and commands that wrap. */
+@media (max-width: 40rem) {
+	header.site-header .site-nav { gap: 0 1.1rem; }
+	header.site-header .site-nav a.nav-github .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	.site-footer .wrap, .site-footer .footer-end { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; text-align: left; }
+	.site-footer :is(.footer-links, .footer-collections) { justify-content: flex-start; margin: 0; padding: 0; }
+	.site-footer .footer-links a.nav-github { padding-left: 0; }
+	.prose pre, .prose pre code { font-size: 0.9375rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+	.prose table { display: block; overflow-x: auto; }
+}
