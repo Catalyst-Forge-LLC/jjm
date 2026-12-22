@@ -4,21 +4,15 @@ description: "Use a small model for everyday decisions. Bring in a larger one wh
 order: 1
 ---
 
-<section class="value-hero" aria-label="Just Judgment Machine">
-<div class="value-intro">
-<div class="value-headline">
-<p class="value-kind">Open source · Runs locally</p>
-<h1>Every model wants to answer your question. <span>JJM helps you decide which model should.</span></h1>
-<p class="value-lede">Imagine sorting a thousand support tickets. A small model handles the familiar ones. When it’s unsure, JJM asks a larger model you choose.</p>
-<ul class="benefits">
-<li>Spend less time waiting on routine decisions.</li>
-<li>Preview what the larger model would see.</li>
-<li>See which mistakes JJM catches on your past work.</li>
-<li>Keep your records on machines you control.</li>
-</ul>
-<div class="cta-row"><a class="cta cta-primary" href="/routing">See how it works</a><a class="cta cta-secondary" href="/bike-shop.html">Try a sample report</a></div>
+<section class="opening" aria-label="Just Judgment Machine">
+<svg viewBox="0 0 154 41" aria-hidden="true"><g fill="#101010"><path d="M9 0H30V7H9Z M20 11H30V41H0V33H20Z"></path><path d="M56 0H77V7H56Z M67 11H77V41H47V33H67Z"></path><path d="M94 0H106L124 23L142 0H154V41H143V17L127 37H121L105 17V41H94Z"></path></g></svg>
+<div class="cols">
+<div class="copy">
+<h1>Every model wants to answer your question. JJM helps you decide which model should.</h1>
+<p class="lede">Imagine sorting a thousand support tickets. A small model handles the familiar ones. When it’s unsure, JJM asks a larger model you choose.</p>
+<div class="cta-row"><a class="cta" href="/routing">See how it works</a><a href="/bike-shop.html">Try a sample report</a></div>
 </div>
-<div class="value-proof proof-card">
+<div class="proof-card">
 <fieldset><legend>Compare real results</legend>
 <input type="radio" name="proof" id="proof-news" checked><label for="proof-news">News headlines</label>
 <input type="radio" name="proof" id="proof-service"><label for="proof-service">Service updates</label>
@@ -31,7 +25,7 @@ order: 1
 <span class="measure">Larger model</span><span class="measure number">68.9s</span><span class="measure number">206</span>
 <span class="track" aria-hidden="true" style="--pct:100.00%;--fill:#ad542b"></span>
 <span class="measure chosen">JJM chooses</span><span class="measure chosen number">37.7s</span><span class="measure chosen number">216</span>
-<span class="track" aria-hidden="true" style="--pct:54.76%;--fill:#176e61"></span>
+<span class="track jjm" aria-hidden="true" style="--pct:54.76%;--fill:#176e61"></span>
 <span class="measure">Small model</span><span class="measure number">0.56s</span><span class="measure number">202</span>
 <span class="track" aria-hidden="true" style="--pct:0.81%;--fill:#817568"></span>
 </div>
@@ -45,7 +39,7 @@ order: 1
 <span class="measure">Larger model</span><span class="measure number">253</span><span class="measure number">244</span>
 <span class="track" aria-hidden="true" style="--pct:100.00%;--fill:#ad542b"></span>
 <span class="measure chosen">JJM chooses</span><span class="measure chosen number">58</span><span class="measure chosen number">244</span>
-<span class="track" aria-hidden="true" style="--pct:22.92%;--fill:#176e61"></span>
+<span class="track jjm" aria-hidden="true" style="--pct:22.92%;--fill:#176e61"></span>
 <span class="measure">Small model</span><span class="measure number">0</span><span class="measure number">224</span>
 <span class="track" aria-hidden="true" style="--pct:0.00%;--fill:#817568"></span>
 </div>
@@ -56,6 +50,13 @@ order: 1
 </div>
 </div>
 </section>
+
+<ul class="benefits">
+<li>Spend less time waiting on routine decisions.</li>
+<li>Preview what the larger model would see.</li>
+<li>See which mistakes JJM catches on your past work.</li>
+<li>Keep your records on machines you control.</li>
+</ul>
 
 ## What would you like to try?
 

@@ -13,7 +13,6 @@ export default defineFilepressConfig({
 	ogImage: '/og.png',
 	homePage: 'about',
 	nav: [
-		{ label: 'Home', href: '/' },
 		{ label: 'How it works', href: '/routing' },
 		{ label: 'Timing', href: '/news' },
 		{ label: 'Studies', href: '/routing-benchmark' },
